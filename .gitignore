@@ -1,0 +1,23 @@
+# Node (code/editor builds code/static/editor.js, which is committed)
+node_modules/
+
+# Built binaries (go build ./<app> at the repo root)
+/authenticator/authenticator
+/pgp/pgp
+/code/code
+/git/git
+/filetools/filetools
+/bin/
+/out/
+
+# Tests and coverage
+*.test
+*.out
+coverage*
+cover.html
+
+# Local state from `go run` without -state
+authdata/
+pgpdata/
+codedata/
+gitdata/

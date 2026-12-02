@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+# File Tools: needs pdftoppm and pdftotext from poppler-utils at runtime, so
+# the runtime is Alpine.
+#
+# Build from the repository root (the build context must include go.mod and
+# internal/):
+#   podman build --platform linux/arm64 -f filetools/Containerfile -t uc1-filetools .
+#
+# TODO: pin both base images by digest (image@sha256:...) before the first
+# signed release.
+
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY filetools/ filetools/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./filetools
+
+FROM alpine:3.22
+# pdftoppm and pdftotext (redaction, text search). The app writes scratch
+# files to /tmp, which the platform mounts as tmpfs.
+RUN apk add --no-cache poppler-utils
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]

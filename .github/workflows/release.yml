@@ -1,0 +1,79 @@
+name: Release image
+
+# Builds one app's linux/arm64 image, pushes it to
+# ghcr.io/6626-labs/uc1-<app>, and prints the digest to paste into
+# <app>/manifest.json (or run `./build.sh <app> --push` locally, which
+# rewrites the manifest for you).
+#
+# TODO: sign the image (cosign) once the platform's signing ADR settles the
+# key and verification flow. Until then releases are unsigned.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to release
+        required: true
+        type: choice
+        options:
+          - authenticator
+          - pgp
+          - code
+          - git
+          - filetools
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from manifest
+        id: meta
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$APP/manifest.json")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "repo=ghcr.io/6626-labs/uc1-$APP" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ inputs.app }}/Containerfile
+          platforms: linux/arm64
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.repo }}:${{ steps.meta.outputs.version }}
+
+      - name: Print digest
+        env:
+          REPO: ${{ steps.meta.outputs.repo }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          APP: ${{ inputs.app }}
+        run: |
+          echo "$REPO@$DIGEST"
+          {
+            echo "### $APP image"
+            echo
+            echo "\`$REPO@$DIGEST\`"
+            echo
+            echo "Next: put this digest in \`$APP/manifest.json\` and open a PR."
+            echo "Signing (cosign) is pending the platform's signing ADR."
+          } >> "$GITHUB_STEP_SUMMARY"

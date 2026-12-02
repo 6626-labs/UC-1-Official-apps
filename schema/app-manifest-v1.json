@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://platform.local/schemas/app-manifest/v1.json",
+  "title": "Platform app manifest v1",
+  "description": "Declarative package description of one logical app: identity, containers, private volumes, web route, network policy, permissions, health, optional CLI hooks and lifecycle metadata. Runtime-neutral: nothing here names a container runtime, a host path or a device. Unknown fields are rejected everywhere.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "version", "containers"],
+  "properties": {
+    "schemaVersion": { "const": 1, "description": "Manifest format version. Breaking changes bump it; the platform refuses versions it does not know." },
+    "id": { "$ref": "#/$defs/appId" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]{1,32})?$", "description": "Semantic version of the app package." },
+    "description": { "type": "string", "maxLength": 512 },
+    "icon": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.(svg|png)$", "description": "Icon file name inside the package (no directories)." },
+    "containers": {
+      "type": "object",
+      "description": "Cooperating OCI containers keyed by member name; the runtime ID is <id>-<member>.",
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": { "$ref": "#/$defs/memberName" },
+      "additionalProperties": { "$ref": "#/$defs/container" }
+    },
+    "volumes": {
+      "type": "object",
+      "description": "Private persistent volumes the app owns, keyed by logical name. Only declared volumes can be mounted; the platform places them under its per-app storage root.",
+      "maxProperties": 8,
+      "propertyNames": { "$ref": "#/$defs/volumeName" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string", "maxLength": 256 }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "description": "The app's web UI, served by the platform at /apps/<id>/ behind SSO. Paths are never chosen by the app.",
+      "additionalProperties": false,
+      "required": ["container", "port"],
+      "properties": {
+        "container": { "$ref": "#/$defs/memberName" },
+        "port": { "$ref": "#/$defs/port" }
+      }
+    },
+    "network": {
+      "type": "object",
+      "description": "Per-interface WAN policy. Omitted or empty allow list = no Internet.",
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": { "type": "string", "enum": ["usb-host", "wifi", "lte"] }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "description": "Capabilities beyond the private-by-default sandbox; each must be granted by the platform. Unknown permissions are rejected.",
+      "uniqueItems": true,
+      "maxItems": 8,
+      "items": { "type": "string", "enum": ["shared-storage"] }
+    },
+    "cli": {
+      "type": "object",
+      "description": "Optional commands exposed through the platform CLI as `<id> <name>`; each runs inside a member container.",
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": { "$ref": "#/$defs/memberName" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["container", "command"],
+            "properties": {
+              "container": { "$ref": "#/$defs/memberName" },
+              "command": { "$ref": "#/$defs/argv" },
+              "description": { "type": "string", "maxLength": 128 }
+            }
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "description": "Lifecycle metadata: platform compatibility and an optional migration hook run once inside a member before the app starts after an update.",
+      "additionalProperties": false,
+      "properties": {
+        "minPlatformVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "migrate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["container", "command"],
+          "properties": {
+            "container": { "$ref": "#/$defs/memberName" },
+            "command": { "$ref": "#/$defs/argv" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "appId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$", "description": "Stable logical app identifier; also the route segment /apps/<id>/." },
+    "memberName": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+    "volumeName": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "argv": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "type": "string", "maxLength": 4096, "pattern": "^[^\u0000-\u0008\u000A-\u001F]*$" } },
+    "imageRef": {
+      "type": "string",
+      "description": "OCI image pinned by digest: <repository>@sha256:<64 hex>. Tags are not accepted; the platform resolves catalog tags to digests at install time.",
+      "pattern": "^[a-z0-9]([a-z0-9._-]*[a-z0-9])?(:[0-9]+)?(/[a-z0-9]([a-z0-9._-]*[a-z0-9])?)*@sha256:[0-9a-f]{64}$"
+    },
+    "containerPath": {
+      "type": "string",
+      "description": "Absolute path inside the container; no '..' segments.",
+      "pattern": "^/([A-Za-z0-9._-]+/)*[A-Za-z0-9._-]*$",
+      "maxLength": 128
+    },
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image"],
+      "properties": {
+        "image": { "$ref": "#/$defs/imageRef" },
+        "command": { "$ref": "#/$defs/argv" },
+        "env": {
+          "type": "object",
+          "description": "Non-secret environment; secrets are injected by the platform by reference, never written here.",
+          "maxProperties": 64,
+          "propertyNames": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" },
+          "additionalProperties": { "type": "string", "maxLength": 4096, "pattern": "^[^\u0000-\u0008\u000A-\u001F]*$" }
+        },
+        "ports": {
+          "type": "array",
+          "description": "Container ports the platform may publish on device loopback for the proxy. Never host-facing.",
+          "uniqueItems": true,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/port" }
+        },
+        "mounts": {
+          "type": "object",
+          "description": "Declared volume name → container path. Only names listed in top-level `volumes`.",
+          "maxProperties": 8,
+          "propertyNames": { "$ref": "#/$defs/volumeName" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "$ref": "#/$defs/containerPath" },
+              "readOnly": { "type": "boolean" }
+            }
+          }
+        },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command"],
+          "properties": {
+            "command": { "$ref": "#/$defs/argv" },
+            "intervalSeconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+            "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+            "retries": { "type": "integer", "minimum": 1, "maximum": 20 }
+          }
+        },
+        "memoryLimitMiB": { "type": "integer", "minimum": 8, "maximum": 4096 }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go vet and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # filetools tests need pdftoppm/pdftotext (they skip without them);
+      # git tests need the git binary.
+      - name: Install runtime tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils git
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test ./...
+
+  editor-bundle:
+    name: Code editor bundle is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: code/editor/package-lock.json
+      - name: Rebuild code/static from code/editor
+        working-directory: code/editor
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code ../static

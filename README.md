@@ -1,0 +1,94 @@
+# UC-1 official apps
+
+The apps 6626 Labs ships for the UC-1, a portable USB Linux computer
+(Orange Pi Zero 2W, arm64, 512 MB RAM). Each app runs as one container on the
+device and is opened from the UC-1 dashboard in the host computer's browser.
+
+| App | What it does | Memory limit | Network |
+| --- | --- | --- | --- |
+| [Authenticator](authenticator/) | Two-factor codes (TOTP/HOTP) from secrets kept encrypted on the device | 128 MiB | No |
+| [PGP](pgp/) | OpenPGP keys that stay on the device: encrypt, decrypt, sign, verify | 160 MiB | No |
+| [Code](code/) | Lightweight code editor; editing runs in the browser, files stay on the device | 64 MiB | No |
+| [Git](git/) | Private Git repositories: browse in the browser, clone and push over HTTP | 192 MiB | Yes (USB host, Wi-Fi) for imports |
+| [File Tools](filetools/) | See and strip file metadata, redact PDFs and pictures, hash files, merge/split PDFs | 256 MiB | No |
+
+## Layout
+
+```
+<app>/                 one folder per app: Go package main, manifest.json,
+                       icon.svg, Containerfile, README.md
+internal/              code shared by the apps (web helpers, vault, ...)
+schema/app-manifest-v1.json
+                       copy of the platform SDK's manifest schema; keep it in
+                       sync with the SDK (tests validate every manifest.json
+                       against it)
+build.sh               builds (and pushes) the arm64 images
+.github/workflows/     CI and the manual release workflow
+```
+
+All apps share one Go module (`github.com/6626-labs/UC-1-Official-apps`).
+Each app binary is `/app` in its image and answers `/app --health`.
+
+## Run an app locally
+
+Needs Go (the version in `go.mod`).
+
+```sh
+go run ./pgp -listen 127.0.0.1:8302 -state /tmp/pgp
+```
+
+Then open http://127.0.0.1:8302/. Every app takes `-listen`; the others
+take `-state` (or `-tmp` for File Tools) and, for Authenticator and Git,
+`-base`. Flags default to the environment variables listed in each app's
+README. Git needs `git` installed; File Tools needs `pdftoppm` and
+`pdftotext` (poppler-utils) for redaction.
+
+## Test
+
+```sh
+go vet ./...
+go test ./...
+```
+
+File Tools tests skip the PDF rendering cases when poppler-utils is not
+installed. CI also checks that `code/static/editor.js` matches a fresh build
+of `code/editor` (`cd code/editor && npm ci && npm run build`).
+
+## Build
+
+```sh
+./build.sh pgp          # one app
+./build.sh all          # all five
+./build.sh git --push   # push and write the digest into git/manifest.json
+```
+
+Images are linux/arm64, built with podman from the repo root, and tagged
+`ghcr.io/6626-labs/uc1-<app>:<manifest version>`. Building on an x86 machine
+needs qemu-user-static.
+
+## Release
+
+Run the **Release image** workflow in GitHub Actions and pick the app. It
+builds the arm64 image, pushes it to `ghcr.io/6626-labs/uc1-<app>`, and
+prints the digest. Put that digest in the app's `manifest.json` in a pull
+request. Image signing (cosign) is pending the platform's signing decision.
+
+Base images are not pinned by digest yet; pin them before the first signed
+release.
+
+## Known platform limitations
+
+- **8 MB request limit.** The platform proxy caps request bodies at 8 MB
+  (`client_max_body_size`). This limits uploads in File Tools and PGP, and
+  the size of a single git push.
+- **Git from a terminal needs the session cookie.** The proxy strips the
+  `Authorization` header, so `git clone`/`git push` over HTTP must send the
+  `platform_session` cookie until the platform offers access tokens.
+- **Placeholder digests.** The image digests in the manifests are all zeros
+  until the first release.
+- **No shared files between apps.** Code and Git cannot see each other's
+  files yet; the platform has no cross-app storage.
+
+## License
+
+Not chosen yet. A license will be added by the owner.

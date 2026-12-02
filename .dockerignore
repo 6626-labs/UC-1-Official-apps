@@ -1,0 +1,6 @@
+# Keep the build context small; images build from the repo root.
+.git
+.github
+**/node_modules
+**/*.test
+coverage*
