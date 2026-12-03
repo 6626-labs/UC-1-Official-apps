@@ -2,8 +2,9 @@ name: Release image
 
 # Builds one app's linux/arm64 image, pushes it to
 # ghcr.io/6626-labs/uc1-<app>, and prints the digest to paste into
-# <app>/manifest.json (or run `./build.sh <app> --push` locally, which
-# rewrites the manifest for you).
+# <app>/manifest.json, then regenerate catalog.json with
+# `go run ./internal/cmd/catalog` (or run `./build.sh <app> --push` locally,
+# which does both for you).
 #
 # TODO: sign the image (cosign) once the platform's signing ADR settles the
 # key and verification flow. Until then releases are unsigned.
@@ -74,6 +75,6 @@ jobs:
             echo
             echo "\`$REPO@$DIGEST\`"
             echo
-            echo "Next: put this digest in \`$APP/manifest.json\` and open a PR."
+            echo "Next: put this digest in \`$APP/manifest.json\`, run \`go run ./internal/cmd/catalog\` to regenerate \`catalog.json\`, and open a PR with both files."
             echo "Signing (cosign) is pending the platform's signing ADR."
           } >> "$GITHUB_STEP_SUMMARY"

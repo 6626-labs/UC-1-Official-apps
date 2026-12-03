@@ -6,9 +6,11 @@
 # Without --push the image is only built locally and its local image ID is
 # printed. A registry digest only exists once the image is pushed, so with
 # --push the image is pushed, <repo>@<digest> is printed, and the digest is
-# written into <app>/manifest.json (only the "image" value changes).
+# written into <app>/manifest.json (only the "image" value changes), after
+# which catalog.json is regenerated.
 #
-# Needs podman, and qemu-user-static (binfmt) when the build host is not arm64.
+# Needs podman, Go (for the catalog with --push), and qemu-user-static
+# (binfmt) when the build host is not arm64.
 set -euo pipefail
 
 APPS=(authenticator pgp code git filetools)
@@ -82,3 +84,8 @@ for app in "${selected[@]}"; do
 	set_digest "$app/manifest.json" "$repo" "$digest"
 	echo "$repo@$digest"
 done
+
+if $push; then
+	echo "==> regenerating catalog.json" >&2
+	go run ./internal/cmd/catalog >&2
+fi

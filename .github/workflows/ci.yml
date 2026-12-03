@@ -26,6 +26,8 @@ jobs:
         run: go vet ./...
       - name: go test
         run: go test ./...
+      - name: catalog.json is up to date
+        run: go run ./internal/cmd/catalog -check
 
   editor-bundle:
     name: Code editor bundle is up to date

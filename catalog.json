@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "apps": [
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "authenticator",
+        "name": "Authenticator",
+        "version": "0.1.0",
+        "description": "Two-factor codes (TOTP and HOTP) from secrets kept encrypted on this device. The host browser only ever sees the current code. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "AUTH_LISTEN": "0.0.0.0:8080",
+              "AUTH_STATE": "/data",
+              "AUTH_BASE": "/apps/authenticator/"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "vault": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 128
+          }
+        },
+        "volumes": {
+          "vault": {
+            "description": "Encrypted two-factor secrets."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxZjZmZWIiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjM0IiByPSIxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMzIgMzRWMjQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIyNiIgeT0iOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg==",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/authenticator"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "code",
+        "name": "Code",
+        "version": "0.1.0",
+        "description": "A lightweight code editor for projects kept on this device. Editing runs in the host browser; the UC-1 only stores the files. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-code@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "CODE_LISTEN": "0.0.0.0:8080",
+              "CODE_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "workspace": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 64
+          }
+        },
+        "volumes": {
+          "workspace": {
+            "description": "Your projects and their files."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyNDI5MmYiLz48cGF0aCBkPSJNMjQgMjBMMTIgMzJsMTIgMTJNNDAgMjBsMTIgMTItMTIgMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzUgMTZsLTYgMzIiIHN0cm9rZT0iIzRjOGRmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/code"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "filetools",
+        "name": "File Tools",
+        "version": "0.1.0",
+        "description": "See and remove the metadata in photos, videos, PDFs and Office files, redact PDFs and pictures for real, hash files, and combine or split PDFs. Nothing is stored. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "FILETOOLS_LISTEN": "0.0.0.0:8080",
+              "FILETOOLS_TMP": "/tmp"
+            },
+            "ports": [
+              8080
+            ],
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 256
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiM4MjUwZGYiLz48cGF0aCBkPSJNMTggMTBoMjBsMTAgMTB2MzRIMTh6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTM4IDEwdjEwaDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiM4MjUwZGYiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjIzIiB5PSIyOCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjUiIGZpbGw9IiMyNDI5MmYiLz48cmVjdCB4PSIyMyIgeT0iMzgiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1IiBmaWxsPSIjMjQyOTJmIi8+PC9zdmc+Cg==",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/filetools"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "git",
+        "name": "Git",
+        "version": "0.1.0",
+        "description": "Private Git repositories on this device. Browse code and history from any browser; clone and push over HTTP. Imports public repositories over USB-host or Wi-Fi.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-git@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "GIT_LISTEN": "0.0.0.0:8080",
+              "GIT_STATE": "/data",
+              "GIT_BASE": "/apps/git/"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "repos": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 192
+          }
+        },
+        "volumes": {
+          "repos": {
+            "description": "Your Git repositories."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "network": {
+          "allow": [
+            "usb-host",
+            "wifi"
+          ]
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNiYzRjMDAiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMjIgMTR2MzYiLz48cGF0aCBkPSJNNDIgMjRjMCAxMi0yMCAxMC0yMCAyMCIvPjwvZz48ZyBmaWxsPSIjZmZmIj48Y2lyY2xlIGN4PSIyMiIgY3k9IjE0IiByPSI2Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSI1MCIgcj0iNiIvPjxjaXJjbGUgY3g9IjQyIiBjeT0iMjAiIHI9IjYiLz48L2c+PC9zdmc+Cg==",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/git"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "pgp",
+        "name": "PGP",
+        "version": "0.1.0",
+        "description": "OpenPGP keys that never leave this device: encrypt, decrypt, sign and verify text and files from any browser. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "PGP_LISTEN": "0.0.0.0:8080",
+              "PGP_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "keys": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 160
+          }
+        },
+        "volumes": {
+          "keys": {
+            "description": "Your keyring. Private keys are stored locked with their passphrase."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxYTdmMzciLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjMyIiByPSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMzQgMzJoMjBNNDYgMzJ2OE01MiAzMnY2IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/pgp"
+    }
+  ]
+}

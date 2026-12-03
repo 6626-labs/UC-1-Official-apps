@@ -22,6 +22,8 @@ schema/app-manifest-v1.json
                        copy of the platform SDK's manifest schema; keep it in
                        sync with the SDK (tests validate every manifest.json
                        against it)
+catalog.json           generated app catalog the UC-1 reads (see Catalog)
+internal/cmd/catalog/  its generator
 build.sh               builds (and pushes) the arm64 images
 .github/workflows/     CI and the manual release workflow
 ```
@@ -70,11 +72,36 @@ needs qemu-user-static.
 
 Run the **Release image** workflow in GitHub Actions and pick the app. It
 builds the arm64 image, pushes it to `ghcr.io/6626-labs/uc1-<app>`, and
-prints the digest. Put that digest in the app's `manifest.json` in a pull
-request. Image signing (cosign) is pending the platform's signing decision.
+prints the digest. Put that digest in the app's `manifest.json`, regenerate
+`catalog.json`, and open a pull request with both. Image signing (cosign) is pending the platform's signing decision.
 
 Base images are not pinned by digest yet; pin them before the first signed
 release.
+
+## Catalog
+
+`catalog.json` is the one file the UC-1 fetches to list and install
+official apps. The device reads it from the `main` branch over HTTPS
+(`https://raw.githubusercontent.com/6626-labs/UC-1-Official-apps/main/catalog.json`).
+Each entry holds an app's `manifest.json` verbatim, its icon as a `data:`
+URL (64 KiB cap) and a link to its folder here.
+
+It is generated, never edited by hand. Regenerate it after any manifest or
+icon change:
+
+```sh
+go run ./internal/cmd/catalog
+```
+
+CI fails if it is stale (`go run ./internal/cmd/catalog -check`);
+`./build.sh <app> --push` regenerates it for you.
+
+**The repository and the GHCR packages (`ghcr.io/6626-labs/uc1-*`) must be
+public** for devices to fetch the catalog and pull the images anonymously.
+The repository is private today, so devices cannot use it yet.
+
+Entries whose image digest is all zeros are shown by the device as "not
+released yet".
 
 ## Known platform limitations
 
