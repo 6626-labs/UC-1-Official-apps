@@ -1,6 +1,7 @@
 name: Release image
 
-# Builds one app's linux/arm64 image, pushes it to
+# Builds one app's multi-arch image (linux/arm64 for devices, linux/amd64
+# for the x86-64 development VM), pushes it to
 # ghcr.io/6626-labs/uc1-<app>, and prints the digest to paste into
 # <app>/manifest.json, then regenerate catalog.json with
 # `go run ./internal/cmd/catalog` (or run `./build.sh <app> --push` locally,
@@ -58,7 +59,7 @@ jobs:
         with:
           context: .
           file: ${{ inputs.app }}/Containerfile
-          platforms: linux/arm64
+          platforms: linux/arm64,linux/amd64
           push: true
           provenance: false
           tags: ${{ steps.meta.outputs.repo }}:${{ steps.meta.outputs.version }}

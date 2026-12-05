@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Build the arm64 container image for one app, or for all of them.
+# Build the container image for one app, or for all of them.
 #
 #   ./build.sh <app>|all [--push]
 #
-# Without --push the image is only built locally and its local image ID is
-# printed. A registry digest only exists once the image is pushed, so with
+# Without --push only the linux/arm64 image (the device's) is built locally
+# and its local image ID is printed. With --push a multi-arch image
+# (linux/arm64 for devices, linux/amd64 for the x86-64 development VM) is
+# built and pushed. A registry digest only exists once the image is pushed, so with
 # --push the image is pushed, <repo>@<digest> is printed, and the digest is
 # written into <app>/manifest.json (only the "image" value changes), after
 # which catalog.json is regenerated.
 #
 # Needs podman, Go (for the catalog with --push), and qemu-user-static
-# (binfmt) when the build host is not arm64.
+# (binfmt) for whichever of arm64/amd64 is not the build host's.
 set -euo pipefail
 
 APPS=(authenticator pgp code git filetools)
@@ -72,14 +74,17 @@ for app in "${selected[@]}"; do
 	version=$(manifest_version "$app/manifest.json")
 	tag=$repo:$version
 	echo "==> building $tag" >&2
-	podman build --platform linux/arm64 -f "$app/Containerfile" \
-		--iidfile "$tmp/$app.iid" -t "$tag" .
 	if ! $push; then
+		podman build --platform linux/arm64 -f "$app/Containerfile" \
+			--iidfile "$tmp/$app.iid" -t "$tag" .
 		echo "$tag $(cat "$tmp/$app.iid") (local image ID; push to get a registry digest)"
 		continue
 	fi
+	podman manifest rm "$tag" >/dev/null 2>&1 || true
+	podman build --platform linux/arm64,linux/amd64 -f "$app/Containerfile" \
+		--manifest "$tag" .
 	echo "==> pushing $tag" >&2
-	podman push --digestfile "$tmp/$app.digest" "$tag"
+	podman manifest push --all --digestfile "$tmp/$app.digest" "$tag" "docker://$tag"
 	digest=$(cat "$tmp/$app.digest")
 	set_digest "$app/manifest.json" "$repo" "$digest"
 	echo "$repo@$digest"

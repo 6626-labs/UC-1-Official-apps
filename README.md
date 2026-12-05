@@ -24,7 +24,7 @@ schema/app-manifest-v1.json
                        against it)
 catalog.json           generated app catalog the UC-1 reads (see Catalog)
 internal/cmd/catalog/  its generator
-build.sh               builds (and pushes) the arm64 images
+build.sh               builds (and pushes) the images
 .github/workflows/     CI and the manual release workflow
 ```
 
@@ -64,14 +64,17 @@ of `code/editor` (`cd code/editor && npm ci && npm run build`).
 ./build.sh git --push   # push and write the digest into git/manifest.json
 ```
 
-Images are linux/arm64, built with podman from the repo root, and tagged
-`ghcr.io/6626-labs/uc1-<app>:<manifest version>`. Building on an x86 machine
-needs qemu-user-static.
+Released images are multi-arch: linux/arm64 for devices and linux/amd64 for
+the platform's x86-64 development VM, so apps can be installed and opened
+there too. They are built with podman from the repo root and tagged
+`ghcr.io/6626-labs/uc1-<app>:<manifest version>`; the manifest pins the
+multi-arch index digest. A local build without `--push` builds arm64 only.
+Building for the other architecture needs qemu-user-static.
 
 ## Release
 
 Run the **Release image** workflow in GitHub Actions and pick the app. It
-builds the arm64 image, pushes it to `ghcr.io/6626-labs/uc1-<app>`, and
+builds the arm64 and amd64 images, pushes them to `ghcr.io/6626-labs/uc1-<app>`, and
 prints the digest. Put that digest in the app's `manifest.json`, regenerate
 `catalog.json`, and open a pull request with both. Image signing (cosign) is pending the platform's signing decision.
 
