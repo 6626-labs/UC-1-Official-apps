@@ -33,7 +33,8 @@ const maxUpload = 9 << 20
 
 type app struct {
 	ws     *workspace
-	bundle asset
+	bundle asset // editor.js
+	css    asset // editor.css
 	page   []byte
 }
 
@@ -66,18 +67,17 @@ func newApp(dir string) (*app, error) {
 	if err != nil {
 		return nil, err
 	}
-	raw, err := static.ReadFile("static/editor.js")
+	js, err := loadAsset("static/editor.js")
 	if err != nil {
 		return nil, err
 	}
-	var gz bytes.Buffer
-	zw, _ := gzip.NewWriterLevel(&gz, gzip.BestCompression)
-	zw.Write(raw)
-	zw.Close()
-	sum := sha256.Sum256(raw)
-	a := &app{ws: &workspace{root: root}, bundle: asset{raw: raw, gz: gz.Bytes(), hash: hex.EncodeToString(sum[:8])}}
+	css, err := loadAsset("static/editor.css")
+	if err != nil {
+		return nil, err
+	}
+	a := &app{ws: &workspace{root: root}, bundle: js, css: css}
 	var page bytes.Buffer
-	if err := pageTmpl.Execute(&page, map[string]any{"Hash": a.bundle.hash, "Style": web.Style}); err != nil {
+	if err := pageTmpl.Execute(&page, map[string]any{"Hash": a.bundle.hash, "CSSHash": a.css.hash, "Style": web.Style}); err != nil {
 		return nil, err
 	}
 	a.page = page.Bytes()
@@ -89,6 +89,7 @@ func (a *app) handler() http.Handler {
 	mux.HandleFunc("GET /healthz", web.Healthz)
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("GET /editor.js", a.script)
+	mux.HandleFunc("GET /editor.css", a.style)
 	mux.HandleFunc("GET /LICENSES.txt", a.licenses)
 	mux.HandleFunc("GET /api/projects", a.apiProjects)
 	mux.HandleFunc("POST /api/projects", a.apiNewProject)
@@ -102,6 +103,9 @@ func (a *app) handler() http.Handler {
 	mux.HandleFunc("POST /api/upload", a.apiUpload)
 	mux.HandleFunc("GET /api/download", a.apiDownload)
 	mux.HandleFunc("GET /api/search", a.apiSearch)
+	mux.HandleFunc("POST /api/replace", a.apiReplace)
+	mux.HandleFunc("GET /api/stat", a.apiStat)
+	mux.HandleFunc("GET /api/raw", a.apiRaw)
 	mux.HandleFunc("GET /api/files", a.apiFiles)
 	return web.Guard(mux)
 }
@@ -112,20 +116,43 @@ func (a *app) index(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write(a.page)
 }
 
-// script serves the editor bundle. It is the same public code for every
-// user, so unlike app data it may be cached; the URL carries its hash.
-func (a *app) script(w http.ResponseWriter, r *http.Request) {
+// loadAsset reads an embedded file and keeps a gzipped copy and a short
+// content hash for its cache-busting URL.
+func loadAsset(name string) (asset, error) {
+	raw, err := static.ReadFile(name)
+	if err != nil {
+		return asset{}, err
+	}
+	var gz bytes.Buffer
+	zw, _ := gzip.NewWriterLevel(&gz, gzip.BestCompression)
+	zw.Write(raw)
+	zw.Close()
+	sum := sha256.Sum256(raw)
+	return asset{raw: raw, gz: gz.Bytes(), hash: hex.EncodeToString(sum[:8])}, nil
+}
+
+// serve sends a bundle file. It is the same public code for every user, so
+// unlike app data it may be cached; the URL carries its hash.
+func (s asset) serve(w http.ResponseWriter, r *http.Request, typ string) {
 	web.Headers(w, web.SelfScript)
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	w.Header().Set("Content-Type", typ)
 	w.Header().Set("Vary", "Accept-Encoding")
-	body := a.bundle.raw
+	body := s.raw
 	if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
 		w.Header().Set("Content-Encoding", "gzip")
-		body = a.bundle.gz
+		body = s.gz
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	_, _ = w.Write(body)
+}
+
+func (a *app) script(w http.ResponseWriter, r *http.Request) {
+	a.bundle.serve(w, r, "text/javascript; charset=utf-8")
+}
+
+func (a *app) style(w http.ResponseWriter, r *http.Request) {
+	a.css.serve(w, r, "text/css; charset=utf-8")
 }
 
 func (a *app) licenses(w http.ResponseWriter, _ *http.Request) {
@@ -157,6 +184,8 @@ func fail(w http.ResponseWriter, err error) {
 		status, msg = http.StatusConflict, "The file changed since it was opened."
 	case errors.Is(err, errNotText):
 		status, msg = http.StatusUnsupportedMediaType, "That is not a text file."
+	case errors.Is(err, errBadQuery):
+		status, msg = http.StatusBadRequest, "The search pattern is not valid."
 	case errors.Is(err, errTooBig):
 		status, msg = http.StatusRequestEntityTooLarge, "The file is larger than 2 MB. Download it instead."
 	default:
@@ -432,13 +461,95 @@ func (a *app) apiSearch(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	needle := r.URL.Query().Get("q")
-	if strings.TrimSpace(needle) == "" || len(needle) > 200 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Type something to search for."})
+	v := r.URL.Query()
+	q := query{Text: v.Get("q"), MatchCase: v.Get("case") == "1", Word: v.Get("word") == "1", Regex: v.Get("regex") == "1", Include: v.Get("include"), Exclude: v.Get("exclude")}
+	matches, truncated, err := a.ws.search(p, q)
+	if err != nil {
+		fail(w, err)
 		return
 	}
-	matches, truncated := a.ws.search(p, needle, r.URL.Query().Get("case") == "1")
 	writeJSON(w, http.StatusOK, map[string]any{"matches": matches, "truncated": truncated})
+}
+
+// apiReplace replaces every match of a search in the listed files of a
+// project. The editor sends only the files the person kept in the results.
+func (a *app) apiReplace(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		query
+		Path    string   `json:"path"`
+		Replace string   `json:"replace"`
+		Files   []string `json:"files"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	p, err := clean(req.Path)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	changed, count, err := a.ws.replace(p, req.query, req.Replace, req.Files)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]int{"files": changed, "replacements": count})
+}
+
+// apiStat reports a file's content version without sending the content, so
+// the editor can notice files that changed on the device.
+func (a *app) apiStat(w http.ResponseWriter, r *http.Request) {
+	p, err := pathParam(r, "path")
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	info, err := a.ws.root.Stat(p)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	if info.IsDir() || info.Size() > maxEditable {
+		writeJSON(w, http.StatusOK, map[string]string{"mtime": ""})
+		return
+	}
+	data, err := a.ws.root.ReadFile(p)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"mtime": version(data)})
+}
+
+// imageTypes are the files the editor previews instead of editing.
+var imageTypes = map[string]string{
+	".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
+	".webp": "image/webp", ".bmp": "image/bmp", ".ico": "image/x-icon", ".avif": "image/avif",
+	".svg": "image/svg+xml",
+}
+
+// apiRaw serves an image for the preview. The sandbox CSP keeps an SVG
+// opened on its own from running scripts.
+func (a *app) apiRaw(w http.ResponseWriter, r *http.Request) {
+	p, err := pathParam(r, "path")
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	typ, ok := imageTypes[strings.ToLower(path.Ext(p))]
+	if !ok {
+		fail(w, errNotText)
+		return
+	}
+	data, err := a.ws.root.ReadFile(p)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	web.Headers(w, "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox")
+	w.Header().Set("Content-Type", typ)
+	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+	_, _ = w.Write(data)
 }
 
 func (a *app) apiFiles(w http.ResponseWriter, r *http.Request) {
@@ -457,69 +568,10 @@ var pageTmpl = template.Must(template.New("page").Funcs(web.Funcs()).Parse(`<!DO
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code</title>
-<style>{{.Style}}
-/* The editor fills the window under the shared top bar. */
-:root { --side: var(--surface-2); --sel: color-mix(in srgb, var(--accent) 16%, transparent); font-size: 14px; }
-@media (prefers-color-scheme: dark) { :root { --side: #1c1c1e; } }
-html, body { height: 100%; }
-body { display: flex; flex-direction: column; }
-.uc-bar-in { max-width: none; padding: 8px 16px; min-height: 48px; }
-#app { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr; }
-/* Editor buttons are small and plain, not the shared pills. */
-:where(#app) button { background: none; color: inherit; padding: 0; border-radius: 6px; font-size: inherit; font-weight: inherit; display: inline; }
-:where(#app) button:hover { background: none; }
-:where(#app) button:active { transform: none; }
-.side { background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
-.side .head { display: flex; gap: 6px; padding: 8px; }
-.side .head select { flex: 1; font: inherit; font-size: 13px; padding: 5px 8px; }
-.tools { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px; border-bottom: 1px solid var(--border); }
-.tool { font: inherit; font-size: 12px; font-weight: 500; padding: 3px 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--accent); cursor: pointer; }
-.tool:hover { background: var(--fill-hover); }
-.tree { flex: 1; overflow: auto; padding: 4px 0; }
-.tree.drop { outline: 2px dashed var(--accent); outline-offset: -4px; }
-.tree ul { list-style: none; margin: 0; padding: 0; }
-.node { padding: 3px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.node:hover { background: var(--sel); }
-.node.sel { background: var(--sel); outline: 1px solid var(--accent); outline-offset: -1px; }
-.node.open { font-weight: 650; }
-.tw { display: inline-block; width: 14px; color: var(--muted); }
-.foot { padding: 6px 8px; border-top: 1px solid var(--border); }
-.link { color: var(--bad); font-size: 12px; cursor: pointer; }
-.search { padding: 8px; border-bottom: 1px solid var(--border); max-height: 45%; overflow: auto; }
-.search form { display: flex; gap: 6px; align-items: center; }
-.search input:not([type]) { flex: 1; font-size: 13px; padding: 5px 8px; }
-.case { font-size: 12px; display: flex; align-items: center; gap: 2px; }
-.results { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; }
-.results li { padding: 4px 2px; cursor: pointer; border-top: 1px solid var(--border); }
-.results code { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-.rp { color: var(--accent); }
-main { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
-.tabs { display: flex; overflow-x: auto; background: var(--side); border-bottom: 1px solid var(--border); min-height: 34px; }
-.tab { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-right: 1px solid var(--border); cursor: pointer; white-space: nowrap; color: var(--muted); }
-.tab.on { background: var(--surface); color: var(--text); }
-.tab .dot { color: var(--accent); font-size: 10px; }
-.tab .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
-.editor { min-height: 0; overflow: hidden; background: var(--surface); }
-.editor .cm-editor { height: 100%; }
-.editor .cm-scroller { font-family: var(--mono); font-size: 13px; }
-.welcome { padding: 48px; color: var(--muted); }
-.welcome h2 { color: var(--text); margin-top: 0; }
-.status { display: flex; gap: 16px; padding: 3px 10px; font-size: 12px; background: var(--side); border-top: 1px solid var(--border); color: var(--muted); }
-.status .grow { flex: 1; }
-.msg.bad, .bad { color: var(--bad); }
-.muted { color: var(--muted); }
-.pad { padding: 12px; }
-.qo { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: flex; justify-content: center; align-items: flex-start; padding-top: 10vh; }
-.qo[hidden] { display: none; }
-.qo-box { width: min(560px, 90vw); background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-pop); overflow: hidden; }
-.qo-box input { width: 100%; font: inherit; font-size: 15px; padding: 12px 14px; border: 0; border-radius: 0; border-bottom: 1px solid var(--separator); background: var(--surface); box-shadow: none; }
-.qo-box ul { list-style: none; margin: 0; padding: 4px 0; max-height: 50vh; overflow: auto; }
-.qo-box li { padding: 6px 12px; cursor: pointer; font-family: var(--mono); font-size: 13px; }
-.qo-box li.on, .qo-box li:hover { background: var(--sel); }
-@media (max-width: 720px) { #app { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; } }
-</style>
+<style>{{.Style}}</style>
+<link rel="stylesheet" href="editor.css?v={{.CSSHash}}">
 <script src="editor.js?v={{.Hash}}" defer></script>
 </head>
-<body>{{bar "Code" "./"}}{{barEnd}}<div id="app"><p style="padding:24px">Loading the editor…</p></div></body>
+<body class="code">{{bar "Code" "./"}}{{barEnd}}<div id="app" class="wb"><p class="loading">Loading the editor…</p></div></body>
 </html>
 `))

@@ -2,7 +2,6 @@ package main
 
 import (
 	"archive/zip"
-	"bufio"
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
@@ -26,7 +25,7 @@ type workspace struct {
 
 const (
 	maxEditable = 2 << 20 // larger files are offered as downloads
-	maxSearch   = 500     // matches returned by one search
+	maxSearch   = 2000    // matches returned by one search
 	maxFiles    = 20000   // paths returned for quick open
 )
 
@@ -221,58 +220,6 @@ func (w *workspace) files(dir string) ([]string, bool) {
 		return nil
 	})
 	return out, len(out) >= maxFiles
-}
-
-type match struct {
-	Path string `json:"path"`
-	Line int    `json:"line"`
-	Text string `json:"text"`
-}
-
-func (w *workspace) search(dir, needle string, matchCase bool) ([]match, bool) {
-	if !matchCase {
-		needle = strings.ToLower(needle)
-	}
-	out := []match{}
-	truncated := false
-	_ = w.walk(dir, func(p string, d fs.DirEntry) error {
-		info, err := d.Info()
-		if err != nil || info.Size() > maxEditable {
-			return nil
-		}
-		f, err := w.root.Open(p)
-		if err != nil {
-			return nil
-		}
-		defer f.Close()
-		sc := bufio.NewScanner(f)
-		sc.Buffer(make([]byte, 64<<10), 1<<20)
-		n := 0
-		for sc.Scan() {
-			n++
-			line := sc.Bytes()
-			if bytes.IndexByte(line, 0) >= 0 {
-				return nil // binary
-			}
-			hay := string(line)
-			if !matchCase {
-				hay = strings.ToLower(hay)
-			}
-			if strings.Contains(hay, needle) {
-				text := strings.TrimSpace(string(line))
-				if len(text) > 200 {
-					text = text[:200]
-				}
-				out = append(out, match{Path: p, Line: n, Text: text})
-				if len(out) >= maxSearch {
-					truncated = true
-					return errStop
-				}
-			}
-		}
-		return nil
-	})
-	return out, truncated
 }
 
 // zipDir streams dir as a ZIP archive.

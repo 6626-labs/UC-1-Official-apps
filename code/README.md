@@ -4,8 +4,34 @@ A lightweight code editor for projects kept on the UC-1. Editing runs in the
 host browser with CodeMirror 6; the device only stores and serves files, so
 it costs almost nothing there. No network.
 
-Features: projects in a workspace volume, quick open (Ctrl+P), search across
-a project, upload files, download a project as ZIP.
+It looks and works like VS Code without its heavy parts: no terminal,
+extensions or language servers, so it stays light on the device and in the
+browser.
+
+- **Workbench**: activity bar, resizable sidebar (Ctrl+B), tabs with preview
+  tabs, breadcrumbs, a status bar (cursor, indentation, line endings,
+  language) and a welcome page. Follows the system light/dark appearance.
+- **Explorer**: file tree with keyboard navigation, inline New File/Folder
+  (paths like `src/lib/a.ts` create the folders) and rename (F2), right-click
+  menus, drag to move, and drop files or whole folders from the computer to
+  upload them.
+- **Editor** (CodeMirror 6): VS Code colours and keys (multi-cursor with
+  Alt+click and Ctrl+D, move/copy lines, toggle comment, folding), a floating
+  find/replace widget with case/word/regex, indent guides, bracket matching,
+  word suggestions, and indentation and line-ending detection.
+- **Search** (Ctrl+Shift+F): project-wide find and replace with case, whole
+  word, regular expressions and include/exclude filters, results grouped by
+  file with a replace preview.
+- **Quick open** (Ctrl+P) with fuzzy matching, `:line` to go to a line, and a
+  **command palette** (Ctrl+Shift+P or F1).
+- **Files**: save (Ctrl+S), save all, auto save, conflict detection when a
+  file changed elsewhere, automatic reload of unchanged open files, image
+  preview, download a file or a project as ZIP.
+- **Projects**: several projects in the workspace volume; open editors are
+  restored per project. Settings (Ctrl+,) are kept in the browser.
+
+Keys the browser reserves use Alt instead: Alt+W closes an editor, Alt+N
+makes a new file, Alt+PageUp/PageDown switch editors.
 
 ## Security model
 
@@ -26,8 +52,8 @@ a project, upload files, download a project as ZIP.
 
 ## Editor bundle
 
-`static/editor.js` (about 350 KB gzipped) is built from `editor/` and
-committed, so building the image needs no Node.js. After changing `editor/`:
+`static/editor.js` and `static/editor.css` (about 360 KB gzipped together)
+are built from `editor/` and committed, so building the image needs no Node.js. After changing `editor/`:
 
 ```sh
 cd code/editor && npm ci && npm run build

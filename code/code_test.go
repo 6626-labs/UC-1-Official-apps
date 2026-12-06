@@ -155,3 +155,93 @@ func TestManifest(t *testing.T) {
 		t.Fatal("the editor needs no network")
 	}
 }
+
+func TestSearchOptionsAndReplace(t *testing.T) {
+	c, _ := setup(t)
+	write := func(p, s string) {
+		if rec, _ := c.call("PUT", "/api/file?path="+p, map[string]string{"content": s}); rec.Code != 200 {
+			t.Fatalf("write %s: %d %s", p, rec.Code, rec.Body)
+		}
+	}
+	write("site/a.go", "func Foo() {}\nfoo := Foobar\n")
+	write("site/b.txt", "foo\r\nFOO\r\n")
+	c.call("POST", "/api/new", map[string]string{"path": "site/vendor/c.go"})
+	write("site/vendor/c.go", "foo\n")
+	count := func(query string) int {
+		rec, out := c.call("GET", "/api/search?path=site&"+query, nil)
+		if rec.Code != 200 {
+			t.Fatalf("search %s: %d %s", query, rec.Code, rec.Body)
+		}
+		return len(out["matches"].([]any))
+	}
+	cases := map[string]int{
+		"q=foo":                             5, // matching lines, case-insensitive
+		"q=foo&case=1":                      3,
+		"q=foo&word=1":                      5, // not Foobar
+		"q=F.o%5Cb&regex=1&case=1":          1, // Foo( only: Foobar has no word end, foo is lowercase
+		"q=%5Efoo&regex=1":                  4, // anchored lines
+		"q=foo&include=*.go":                3,
+		"q=foo&exclude=vendor":              4,
+		"q=foo&include=vendor/&case=1":      1,
+		"q=foo&include=*.txt&exclude=b.txt": 0,
+	}
+	for query, want := range cases {
+		if got := count(query); got != want {
+			t.Errorf("%s: %d matches, want %d", query, got, want)
+		}
+	}
+	if rec, _ := c.call("GET", "/api/search?path=site&q=(&regex=1", nil); rec.Code != http.StatusBadRequest {
+		t.Errorf("bad regex = %d", rec.Code)
+	}
+
+	rec, out := c.call("POST", "/api/replace", map[string]any{
+		"path": "site", "q": "foo(\\w*)", "regex": true, "replace": "bar$1", "files": []string{"site/a.go", "site/b.txt"},
+	})
+	if rec.Code != 200 || out["files"].(float64) != 2 || out["replacements"].(float64) != 5 {
+		t.Fatalf("replace %d %v", rec.Code, out)
+	}
+	_, f := c.call("GET", "/api/file?path=site/a.go", nil)
+	if f["content"] != "func bar() {}\nbar := barbar\n" {
+		t.Errorf("a.go = %q", f["content"])
+	}
+	_, f = c.call("GET", "/api/file?path=site/b.txt", nil)
+	if f["content"] != "bar\r\nbar\r\n" {
+		t.Errorf("b.txt = %q (line endings must survive)", f["content"])
+	}
+	_, f = c.call("GET", "/api/file?path=site/vendor/c.go", nil)
+	if f["content"] != "foo\n" {
+		t.Errorf("unlisted file changed: %q", f["content"])
+	}
+	// Literal replace does not expand $.
+	c.call("POST", "/api/replace", map[string]any{"path": "site", "q": "bar", "case": true, "replace": "$1", "files": []string{"site/b.txt"}})
+	if _, f = c.call("GET", "/api/file?path=site/b.txt", nil); f["content"] != "$1\r\n$1\r\n" {
+		t.Errorf("literal replace = %q", f["content"])
+	}
+	if rec, _ := c.call("POST", "/api/replace", map[string]any{"path": "site", "q": "x", "replace": "y", "files": []string{"other/a.go"}}); rec.Code != http.StatusBadRequest {
+		t.Errorf("replace outside the project = %d", rec.Code)
+	}
+}
+
+func TestStatAndRaw(t *testing.T) {
+	c, dir := setup(t)
+	c.call("PUT", "/api/file?path=site/x.txt", map[string]string{"content": "one"})
+	_, f := c.call("GET", "/api/file?path=site/x.txt", nil)
+	_, st := c.call("GET", "/api/stat?path=site/x.txt", nil)
+	if st["mtime"] != f["mtime"] {
+		t.Fatalf("stat %v vs %v", st, f)
+	}
+	_ = os.WriteFile(filepath.Join(dir, "site", "logo.svg"), []byte(`<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`), 0o644)
+	rec, _ := c.call("GET", "/api/raw?path=site/logo.svg", nil)
+	if rec.Code != 200 || rec.Header().Get("Content-Type") != "image/svg+xml" || !strings.Contains(rec.Header().Get("Content-Security-Policy"), "sandbox") {
+		t.Fatalf("raw svg %d %v", rec.Code, rec.Header())
+	}
+	if rec, _ := c.call("GET", "/api/raw?path=site/x.txt", nil); rec.Code == 200 {
+		t.Error("raw served a non-image")
+	}
+	req := httptest.NewRequest("GET", "/editor.css", nil)
+	r := httptest.NewRecorder()
+	c.h.ServeHTTP(r, req)
+	if r.Code != 200 || !strings.HasPrefix(r.Header().Get("Content-Type"), "text/css") {
+		t.Fatalf("editor.css %d", r.Code)
+	}
+}
