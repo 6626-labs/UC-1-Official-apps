@@ -6,7 +6,7 @@
         "schemaVersion": 1,
         "id": "authenticator",
         "name": "Authenticator",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "description": "Two-factor codes (TOTP and HOTP) from secrets kept encrypted on this device. The host browser only ever sees the current code. No network.",
         "icon": "icon.svg",
         "containers": {
@@ -58,7 +58,7 @@
         "schemaVersion": 1,
         "id": "code",
         "name": "Code",
-        "version": "0.4.1",
+        "version": "0.5.0",
         "description": "A lightweight editor in the style of VS Code for projects kept on this device: file tree, tabs, search and replace, command palette. Editing runs in the host browser; the UC-1 only stores the files. No network.",
         "icon": "icon.svg",
         "containers": {
@@ -109,7 +109,7 @@
         "schemaVersion": 1,
         "id": "filetools",
         "name": "File Tools",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "description": "See and remove the metadata in photos, videos, PDFs and Office files, redact PDFs and pictures for real, hash files, and combine or split PDFs. Nothing is stored. No network.",
         "icon": "icon.svg",
         "containers": {
@@ -150,7 +150,7 @@
         "schemaVersion": 1,
         "id": "git",
         "name": "Git",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "description": "Private Git repositories on this device. Browse code and history from any browser; clone and push over HTTP. Imports public repositories over USB-host or Wi-Fi.",
         "icon": "icon.svg",
         "containers": {
@@ -208,7 +208,7 @@
         "schemaVersion": 1,
         "id": "pgp",
         "name": "PGP",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "description": "OpenPGP keys that never leave this device: encrypt, decrypt, sign and verify text and files from any browser. No network.",
         "icon": "icon.svg",
         "containers": {

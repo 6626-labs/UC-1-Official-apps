@@ -71,7 +71,12 @@ export function initSearch(view) {
   on("project", clear);
 }
 
-function fit(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 120) + "px"; }
+// fit grows a search box with its text. A hidden view measures 0, so the
+// box keeps at least one line.
+function fit(el) {
+  el.style.height = "auto";
+  el.style.height = Math.max(20, Math.min(el.scrollHeight, 120)) + "px";
+}
 
 function setReplace(on) {
   s.showReplace = on;

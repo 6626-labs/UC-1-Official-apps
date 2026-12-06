@@ -7,6 +7,7 @@ import { store } from "./settings.js";
 import { contextMenu, menuFrom, dialog, toast } from "./ui.js";
 import { ed, openFile, retarget, closeDeleted, download, fileIconEl, copy } from "./editors.js";
 import { run } from "./commands.js";
+import { fileIconSVG, folderIconSVG } from "./icons.js";
 
 const ex = {
   cache: new Map(), // dir → entries
@@ -223,7 +224,7 @@ function row(r, active) {
   },
   guides(r.depth),
   h("span", { class: "tw" }, r.dir ? icon(open ? "down" : "right") : null),
-  r.dir ? null : fileIconEl(r.name),
+  r.dir ? h("span", { class: "fic" }, folderIconSVG(r.name, open)) : fileIconEl(r.name),
   h("span", { class: "nm" }, r.name));
   el.dataset.path = r.path;
   el.dataset.dir = r.dir ? "1" : "";
@@ -245,7 +246,7 @@ function editRow(r) {
   const wrap = h("div", { class: "node editing", style: { paddingLeft: 8 + r.depth * 12 + "px" } },
     guides(r.depth),
     h("span", { class: "tw" }, r.dir ? icon("right") : null),
-    r.dir ? null : h("span", { class: "fic plain" }, icon("file")),
+    h("span", { class: "fic" }, r.dir ? folderIconSVG("", false) : fileIconSVG(r.name || "")),
     h("div", { class: "rbox" }, input, msg));
   let done = false;
   const problem = () => {

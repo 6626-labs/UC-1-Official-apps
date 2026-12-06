@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "git",
   "name": "Git",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Private Git repositories on this device. Browse code and history from any browser; clone and push over HTTP. Imports public repositories over USB-host or Wi-Fi.",
   "icon": "icon.svg",
   "containers": {

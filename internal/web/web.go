@@ -5,11 +5,13 @@
 package web
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/base64"
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -61,8 +63,8 @@ func Serve(listen string, handler http.Handler) error {
 // CSP values. Pages without scripts use NoScript; pages that load the app's
 // own scripts use SelfScript. Inline scripts are never allowed.
 const (
-	NoScript   = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
-	SelfScript = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+	NoScript   = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
+	SelfScript = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
 )
 
 // Headers sets the headers every response from an official app carries.
@@ -93,8 +95,78 @@ func Guard(next http.Handler) http.Handler {
 				return
 			}
 		}
+		if r.Header.Get("Sec-Fetch-Dest") == "iframe" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+			ew := &embedWriter{ResponseWriter: w}
+			next.ServeHTTP(ew, r)
+			ew.finish()
+			return
+		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// embedWriter marks HTML pages shown inside the dashboard (an iframe) with
+// <body data-embed>, so the shared style hides the app's own way back to the
+// dashboard: the dashboard's bar is already above it. Other responses pass
+// through untouched.
+type embedWriter struct {
+	http.ResponseWriter
+	status  int
+	html    bool
+	decided bool
+	buf     []byte
+}
+
+func (e *embedWriter) decide() {
+	if e.decided {
+		return
+	}
+	e.decided = true
+	e.html = strings.HasPrefix(e.Header().Get("Content-Type"), "text/html") && e.Header().Get("Content-Encoding") == ""
+	if e.html {
+		e.Header().Del("Content-Length")
+	} else if e.status != 0 {
+		e.ResponseWriter.WriteHeader(e.status)
+	}
+}
+
+func (e *embedWriter) WriteHeader(status int) {
+	if e.decided {
+		return
+	}
+	e.status = status
+	if status < 200 || status >= 300 || e.Header().Get("Content-Type") == "" {
+		// Redirects and errors go straight out.
+		e.decided = true
+		e.ResponseWriter.WriteHeader(status)
+		return
+	}
+	e.decide()
+}
+
+func (e *embedWriter) Write(p []byte) (int, error) {
+	if !e.decided {
+		if e.Header().Get("Content-Type") == "" {
+			e.Header().Set("Content-Type", http.DetectContentType(p))
+		}
+		e.decide()
+	}
+	if !e.html {
+		return e.ResponseWriter.Write(p)
+	}
+	e.buf = append(e.buf, p...)
+	return len(p), nil
+}
+
+func (e *embedWriter) finish() {
+	if !e.html {
+		return
+	}
+	out := bytes.Replace(e.buf, []byte("<body"), []byte("<body data-embed"), 1)
+	if e.status != 0 {
+		e.ResponseWriter.WriteHeader(e.status)
+	}
+	_, _ = e.ResponseWriter.Write(out)
 }
 
 // NewID returns a random URL-safe identifier.

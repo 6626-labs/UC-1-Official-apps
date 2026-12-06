@@ -215,6 +215,7 @@ body.code .uc-bar { flex: none; padding-right: var(--gutter, 0px); }
   font: 700 8.5px/1 var(--sans); letter-spacing: -0.03em; }
 .fic.plain { color: var(--wb-dim); }
 .fic .i { width: 14px; height: 14px; }
+.fic .fi { width: 16px; height: 16px; display: block; overflow: visible; }
 .node.editing { cursor: default; height: auto; min-height: 22px; align-items: flex-start; padding-top: 0; }
 .node.editing .tw, .node.editing .fic { margin-top: 3px; }
 .rbox { flex: 1; position: relative; min-width: 0; }

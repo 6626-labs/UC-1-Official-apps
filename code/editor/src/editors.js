@@ -6,7 +6,8 @@ import { api, ApiError, q, rawURL, downloadURL } from "./api.js";
 import { app, emit, rel } from "./state.js";
 import { settings, store, onSettings } from "./settings.js";
 import { createEditor, detectIndent, comps, indentExt, applySetting, openFind } from "./editor.js";
-import { languageFor, languageExt, fileIcon, IMAGE_RE } from "./langs.js";
+import { languageFor, languageExt, IMAGE_RE } from "./langs.js";
+import { fileIconSVG } from "./icons.js";
 import { contextMenu, menuFrom, dialog, toast } from "./ui.js";
 import { run } from "./commands.js";
 
@@ -15,12 +16,9 @@ let ui = {};
 let welcome = () => h("div");
 let pages = {};
 
-// fileIconEl is the coloured label shown before a file name.
+// fileIconEl is the icon shown before a file name.
 export function fileIconEl(name) {
-  const fi = fileIcon(name);
-  if (fi.img) return h("span", { class: "fic", style: { color: fi.color } }, icon("image"));
-  if (!fi.label) return h("span", { class: "fic plain" }, icon("file"));
-  return h("span", { class: "fic", style: { color: fi.color } }, fi.label);
+  return h("span", { class: "fic" }, fileIconSVG(name));
 }
 
 export function initEditors(area, { welcomePage, settingsPage, shortcutsPage }) {

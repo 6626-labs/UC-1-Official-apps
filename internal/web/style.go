@@ -28,7 +28,7 @@ const CSS = `:root {
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
   --radius: 18px; --radius-sm: 10px;
-  --page: 1040px; /* the dashboard's width: every app page matches it */
+  --page: 100%; /* full width, like the dashboard */
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", "Helvetica Neue", "Cantarell", "Ubuntu", Arial, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "Liberation Mono", monospace;
@@ -73,9 +73,14 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; }
 .uc-actions { display: flex; align-items: center; gap: 8px; }
 .uc-actions form { margin: 0; }
 .uc-actions button, .uc-actions .button { padding: 5px 14px; font-size: 13px; }
+/* Inside the dashboard (data-embed) its bar is already above the app: drop
+   the way back and the title, and the whole bar when the app adds no
+   actions to it. */
+body[data-embed] .uc-back, body[data-embed] .uc-title { display: none; }
+body[data-embed] .uc-bar:not(:has(.uc-actions > *)) { display: none; }
 
 /* Page */
-/* The bar and the page share the dashboard's width and padding. */
+/* The bar and the page share the dashboard's padding, full width. */
 .wrap { max-width: var(--page); margin: 0 auto; padding: 36px 28px 80px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .card { background: var(--surface); border: 0; border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; margin: 16px 0; min-width: 0; }

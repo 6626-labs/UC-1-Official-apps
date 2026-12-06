@@ -62,48 +62,5 @@ export function languageFor(path) {
 export const languageName = (id) => (byId.get(id) || byId.get("plaintext"))[1];
 export const languageExt = (id) => (byId.get(id) || byId.get("plaintext"))[3]();
 
-// [label, colour] by file name pattern, Seti-style.
-const ICONS = [
-  [/\.(m?js|cjs)$/i, "JS", "#cbcb41"],
-  [/\.jsx$/i, "JSX", "#519aba"],
-  [/\.(ts|mts|cts)$/i, "TS", "#519aba"],
-  [/\.tsx$/i, "TSX", "#519aba"],
-  [/\.(py|pyw|pyi)$/i, "PY", "#3b8bd0"],
-  [/^go\.(mod|sum)$/i, "GO", "#8b8b8b"],
-  [/\.go$/i, "GO", "#519aba"],
-  [/\.rs$/i, "RS", "#d38b4f"],
-  [/\.(html?|tmpl|gohtml)$/i, "<>", "#e37933"],
-  [/\.vue$/i, "V", "#8dc149"],
-  [/\.svelte$/i, "S", "#e37933"],
-  [/\.(css|less)$/i, "#", "#519aba"],
-  [/\.scss$/i, "#", "#f55385"],
-  [/\.(json|jsonc|json5|webmanifest)$/i, "{}", "#cbcb41"],
-  [/\.(md|markdown|mdx)$/i, "M↓", "#519aba"],
-  [/\.(ya?ml)$/i, "Y", "#a074c4"],
-  [/\.(c|h)$/i, "C", "#519aba"],
-  [/\.(cc|cpp|cxx|hpp|hh|ino)$/i, "C++", "#a074c4"],
-  [/\.(java)$/i, "J", "#cc3e44"],
-  [/\.(kt|kts)$/i, "K", "#a074c4"],
-  [/\.sql$/i, "SQL", "#f55385"],
-  [/\.(xml|plist|xsd|csproj)$/i, "<>", "#e37933"],
-  [/\.(sh|bash|zsh)$|^\.?(bash|zsh)rc$|\.profile$/i, "$", "#8dc149"],
-  [/\.toml$/i, "T", "#8b8b8b"],
-  [/^(Dockerfile|Containerfile)(\..*)?$/i, "D", "#519aba"],
-  [/\.lua$/i, "L", "#519aba"],
-  [/\.rb$|^Gemfile$/i, "RB", "#cc3e44"],
-  [/^\.env(\..*)?$|\.(ini|conf|cfg|properties)$/i, "⚙", "#8b8b8b"],
-  [/^\.git(ignore|attributes|modules)$/i, "G", "#e37933"],
-  [/\.(diff|patch)$/i, "±", "#8dc149"],
-  [/\.(txt|log)$/i, "≡", "#8b8b8b"],
-  [/^(LICENSE|LICENCE|COPYING)(\..*)?$/i, "§", "#cbcb41"],
-  [/^Makefile$|\.mk$/i, "M", "#e37933"],
-  [/\.(zip|tar|gz|tgz|bz2|xz|7z)$/i, "ZIP", "#8b8b8b"],
-  [/\.pdf$/i, "PDF", "#cc3e44"],
-];
 export const IMAGE_RE = /\.(png|jpe?g|gif|webp|bmp|ico|avif|svg)$/i;
 
-export function fileIcon(name) {
-  if (IMAGE_RE.test(name)) return { img: true, color: "#a074c4" };
-  for (const [re, label, color] of ICONS) if (re.test(name)) return { label, color };
-  return { label: "", color: "#8b8b8b" };
-}
