@@ -53,6 +53,9 @@ const CSS = `:root {
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
+/* Always reserve the scrollbar's space, like the dashboard, so the bar
+   never shifts between short and long pages. */
+html { scrollbar-gutter: stable; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; border-radius: 6px; }
