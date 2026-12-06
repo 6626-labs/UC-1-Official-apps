@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-filetools@sha256:8be67af1768d5f7ac40aa49296a350877c4dc9e1e5442a010b8f1fe36f5fb290",
+      "image": "ghcr.io/6626-labs/uc1-filetools@sha256:9193c908a5e19529d5b5200d6f10564eeada9e59be5d91118c8cbb4af5512560",
       "env": {
         "FILETOOLS_LISTEN": "0.0.0.0:8080",
         "FILETOOLS_TMP": "/tmp"
