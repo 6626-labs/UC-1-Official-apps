@@ -448,7 +448,7 @@ function build() {
   const tool = (label, title, fn) => h("button", { class: "tool", title, onclick: fn }, label);
   root.replaceChildren(
     h("aside", { class: "side" },
-      h("div", { class: "head" }, h("a", { href: "/", class: "home", title: "Dashboard" }, "⌂"), ui.project),
+      h("div", { class: "head" }, ui.project),
       h("div", { class: "tools" },
         tool("+ File", "New file", actions.newFile), tool("+ Folder", "New folder", actions.newFolder),
         tool("Upload", "Upload files", actions.upload), tool("Rename", "Rename selected", actions.rename),

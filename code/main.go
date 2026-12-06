@@ -77,7 +77,7 @@ func newApp(dir string) (*app, error) {
 	sum := sha256.Sum256(raw)
 	a := &app{ws: &workspace{root: root}, bundle: asset{raw: raw, gz: gz.Bytes(), hash: hex.EncodeToString(sum[:8])}}
 	var page bytes.Buffer
-	if err := pageTmpl.Execute(&page, map[string]any{"Hash": a.bundle.hash}); err != nil {
+	if err := pageTmpl.Execute(&page, map[string]any{"Hash": a.bundle.hash, "Style": web.Style}); err != nil {
 		return nil, err
 	}
 	a.page = page.Bytes()
@@ -451,25 +451,30 @@ func (a *app) apiFiles(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"files": files, "truncated": truncated})
 }
 
-var pageTmpl = template.Must(template.New("page").Parse(`<!DOCTYPE html>
+var pageTmpl = template.Must(template.New("page").Funcs(web.Funcs()).Parse(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code</title>
-<style>
-:root { color-scheme: light dark; --bg:#f6f7f9; --side:#eef0f3; --surface:#fff; --text:#1c1e21; --muted:#5f6672; --border:#d9dde3; --accent:#1f6feb; --sel:#dbe7ff; --bad:#cf222e; font-family: system-ui, sans-serif; font-size: 14px; }
-@media (prefers-color-scheme: dark) { :root { --bg:#282c34; --side:#21252b; --surface:#282c34; --text:#e6e8eb; --muted:#9aa3ad; --border:#181a1f; --accent:#4c8dff; --sel:#2c313a; --bad:#f85149; } }
-* { box-sizing: border-box; }
-html, body, #app { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); }
-#app { display: grid; grid-template-columns: 260px 1fr; }
+<style>{{.Style}}
+/* The editor fills the window under the shared top bar. */
+:root { --side: var(--surface-2); --sel: color-mix(in srgb, var(--accent) 16%, transparent); font-size: 14px; }
+@media (prefers-color-scheme: dark) { :root { --side: #1c1c1e; } }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+.uc-bar-in { max-width: none; padding: 8px 16px; min-height: 48px; }
+#app { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr; }
+/* Editor buttons are small and plain, not the shared pills. */
+:where(#app) button { background: none; color: inherit; padding: 0; border-radius: 6px; font-size: inherit; font-weight: inherit; display: inline; }
+:where(#app) button:hover { background: none; }
+:where(#app) button:active { transform: none; }
 .side { background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .side .head { display: flex; gap: 6px; padding: 8px; }
-.side .head select { flex: 1; font: inherit; padding: 4px 6px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
-.home { text-decoration: none; color: var(--muted); font-size: 18px; padding: 0 4px; }
+.side .head select { flex: 1; font: inherit; font-size: 13px; padding: 5px 8px; }
 .tools { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px; border-bottom: 1px solid var(--border); }
-.tool { font: inherit; font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
+.tool { font: inherit; font-size: 12px; font-weight: 500; padding: 3px 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--accent); cursor: pointer; }
+.tool:hover { background: var(--fill-hover); }
 .tree { flex: 1; overflow: auto; padding: 4px 0; }
 .tree.drop { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .tree ul { list-style: none; margin: 0; padding: 0; }
@@ -479,10 +484,10 @@ body { background: var(--bg); color: var(--text); }
 .node.open { font-weight: 650; }
 .tw { display: inline-block; width: 14px; color: var(--muted); }
 .foot { padding: 6px 8px; border-top: 1px solid var(--border); }
-.link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+.link { color: var(--bad); font-size: 12px; cursor: pointer; }
 .search { padding: 8px; border-bottom: 1px solid var(--border); max-height: 45%; overflow: auto; }
 .search form { display: flex; gap: 6px; align-items: center; }
-.search input:not([type]) { flex: 1; font: inherit; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.search input:not([type]) { flex: 1; font-size: 13px; padding: 5px 8px; }
 .case { font-size: 12px; display: flex; align-items: center; gap: 2px; }
 .results { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; }
 .results li { padding: 4px 2px; cursor: pointer; border-top: 1px solid var(--border); }
@@ -496,7 +501,7 @@ main { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-heigh
 .tab .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
 .editor { min-height: 0; overflow: hidden; background: var(--surface); }
 .editor .cm-editor { height: 100%; }
-.editor .cm-scroller { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.editor .cm-scroller { font-family: var(--mono); font-size: 13px; }
 .welcome { padding: 48px; color: var(--muted); }
 .welcome h2 { color: var(--text); margin-top: 0; }
 .status { display: flex; gap: 16px; padding: 3px 10px; font-size: 12px; background: var(--side); border-top: 1px solid var(--border); color: var(--muted); }
@@ -506,15 +511,15 @@ main { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-heigh
 .pad { padding: 12px; }
 .qo { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: flex; justify-content: center; align-items: flex-start; padding-top: 10vh; }
 .qo[hidden] { display: none; }
-.qo-box { width: min(560px, 90vw); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); overflow: hidden; }
-.qo-box input { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--text); outline: none; }
+.qo-box { width: min(560px, 90vw); background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-pop); overflow: hidden; }
+.qo-box input { width: 100%; font: inherit; font-size: 15px; padding: 12px 14px; border: 0; border-radius: 0; border-bottom: 1px solid var(--separator); background: var(--surface); box-shadow: none; }
 .qo-box ul { list-style: none; margin: 0; padding: 4px 0; max-height: 50vh; overflow: auto; }
-.qo-box li { padding: 6px 12px; cursor: pointer; font-family: ui-monospace, monospace; font-size: 13px; }
+.qo-box li { padding: 6px 12px; cursor: pointer; font-family: var(--mono); font-size: 13px; }
 .qo-box li.on, .qo-box li:hover { background: var(--sel); }
 @media (max-width: 720px) { #app { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; } }
 </style>
 <script src="editor.js?v={{.Hash}}" defer></script>
 </head>
-<body><div id="app"><p style="padding:24px">Loading the editor…</p></div></body>
+<body>{{bar "Code" "./"}}{{barEnd}}<div id="app"><p style="padding:24px">Loading the editor…</p></div></body>
 </html>
 `))

@@ -29,7 +29,7 @@ func render(w http.ResponseWriter, p page) {
 	}
 }
 
-var tmpl = template.Must(template.New("page").Parse(`<!DOCTYPE html>
+var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Parse(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -37,12 +37,13 @@ var tmpl = template.Must(template.New("page").Parse(`<!DOCTYPE html>
 <title>Authenticator</title>
 <style>{{.Style}}
 .codes { list-style: none; padding: 0; margin: 0; }
-.codes li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+.codes li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--separator); }
 .codes li:first-child { border-top: 0; }
-.code { font-family: ui-monospace, monospace; font-size: 26px; letter-spacing: 2px; background: none; color: var(--text); padding: 0 4px; border: 0; cursor: copy; }
+.code { font-family: var(--mono); font-size: 26px; font-weight: 500; letter-spacing: 2px; background: none; color: var(--text); padding: 2px 8px; border-radius: var(--radius-sm); cursor: copy; }
+.code:hover { background: var(--fill); }
+.ring .track { stroke: var(--fill); }
 .ring { width: 28px; height: 28px; }
 .ring circle { fill: none; stroke-width: 4; }
-.ring .track { stroke: var(--border); }
 .ring .left { stroke: var(--accent); transition: stroke-dashoffset 1s linear; }
 .ring.low .left { stroke: var(--bad); }
 .who b { display: block; }
@@ -51,9 +52,8 @@ var tmpl = template.Must(template.New("page").Parse(`<!DOCTYPE html>
 <script src="static/codes.js" defer></script>
 </head>
 <body>
-<div class="wrap" style="max-width:40rem">
-<header class="top"><h1><a href="./">Authenticator</a></h1>
-<div class="actions" style="margin:0">{{if eq .Mode "list" "add" "edit" "export"}}<form method="post" action="lock"><button class="quiet" type="submit">Lock</button></form>{{end}}<a href="/">Dashboard</a></div></header>
+{{bar "Authenticator" "./"}}{{if eq .Mode "list" "add" "edit" "export"}}<form method="post" action="lock"><button class="quiet" type="submit">Lock</button></form>{{end}}{{barEnd}}
+<main class="wrap narrow">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
 
@@ -157,7 +157,7 @@ var tmpl = template.Must(template.New("page").Parse(`<!DOCTYPE html>
   </form>
 </section>
 {{end}}
-</div>
+</main>
 </body>
 </html>
 `))

@@ -71,7 +71,7 @@ func humanSize(n int) string {
 	return strconv.FormatFloat(float64(n)/(1<<20), 'f', 1, 64) + " MB"
 }
 
-var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
+var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.FuncMap{
 	"size":   humanSize,
 	"size64": func(n int64) string { return humanSize(int(n)) },
 }).Parse(`<!DOCTYPE html>
@@ -82,11 +82,11 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 <title>File Tools</title>
 <style>{{.Style}}
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 12px; }
-.tools a.card { display: block; text-decoration: none; color: var(--text); margin: 0; }
-.tools a.card:hover { border-color: var(--accent); }
-.tools h2 { color: var(--accent); }
+.tools a.card { display: block; text-decoration: none; color: var(--muted); margin: 0; font-size: 14px; transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.tools a.card:hover { box-shadow: var(--shadow-pop); transform: translateY(-1px); }
+.tools h2 { color: var(--text); }
 .risk { color: var(--bad); font-weight: 650; }
-.hashes td { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
+.hashes td { font-family: var(--mono); font-size: 12px; word-break: break-all; }
 .hashes td.match { background: color-mix(in srgb, var(--good) 20%, transparent); }
 .pages { display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .pg { position: relative; display: inline-block; box-shadow: 0 1px 6px rgba(0,0,0,.25); cursor: crosshair; user-select: none; max-width: 100%; }
@@ -94,15 +94,15 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 .pg .n { position: absolute; top: -20px; left: 0; font-size: 12px; color: var(--muted); }
 .box { position: absolute; background: #000; outline: 2px solid var(--bad); cursor: pointer; }
 .box.found { background: rgba(0,0,0,.85); outline-color: var(--accent); }
-.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.bar { position: sticky; top: 60px; z-index: 5; background: var(--surface); box-shadow: var(--shadow-pop); border-radius: var(--radius); padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
 .bar input { width: auto; flex: 1; min-width: 10rem; }
 .bar select { width: auto; }
 </style>
 {{if eq .Mode "edit"}}<script src="../static/redact.js" defer></script>{{end}}
 </head>
 <body>
-<div class="wrap">
-<header class="top"><h1><a href="{{if eq .Mode "edit"}}../{{else}}./{{end}}">File Tools</a></h1><a href="/">Dashboard</a></header>
+{{if eq .Mode "edit"}}{{bar "File Tools" "../"}}{{else}}{{bar "File Tools" "./"}}{{end}}{{barEnd}}
+<main class="wrap{{if eq .Mode "edit"}} wide{{end}}">
 {{if ne .Mode "edit"}}<nav class="tabs">
   <a href="inspect" {{if eq .Tab "inspect"}}class="on"{{end}}>Inspect</a>
   <a href="scrub" {{if eq .Tab "scrub"}}class="on"{{end}}>Remove metadata</a>
@@ -220,7 +220,7 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 <p class="muted small">SHA-256 <code>{{.SHA}}</code></p>
 <p><a href="pdf">Back to PDF tools</a></p></section>
 {{end}}
-</div>
+</main>
 </body>
 </html>
 `))

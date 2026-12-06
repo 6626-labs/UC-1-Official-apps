@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "pgp",
   "name": "PGP",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenPGP keys that never leave this device: encrypt, decrypt, sign and verify text and files from any browser. No network.",
   "icon": "icon.svg",
   "containers": {

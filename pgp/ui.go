@@ -63,7 +63,7 @@ func render(w http.ResponseWriter, p page) {
 	}
 }
 
-var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
+var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.FuncMap{
 	"date": func(t interface {
 		IsZero() bool
 		Format(string) string
@@ -80,18 +80,18 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PGP</title>
 <style>{{.Style}}
-.fp { font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: .5px; }
-.sig { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; }
-.sig.good { border-color: var(--good); }
-.sig.bad { border-color: var(--bad); }
-.pick { max-height: 14rem; overflow: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; background: var(--bg); }
+.fp { font-family: var(--mono); font-size: 13px; letter-spacing: .5px; }
+.sig { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--fill); margin: 8px 0; border-left: 4px solid var(--muted); }
+.sig.good { border-left-color: var(--good-dot); }
+.sig.bad { border-left-color: var(--bad-dot); }
+.pick { max-height: 14rem; overflow: auto; border-radius: var(--radius-sm); padding: 4px 12px; background: var(--fill); }
 .pick label { font-weight: 400; display: flex; gap: 8px; align-items: baseline; margin: 6px 0; }
 .or { text-align: center; color: var(--muted); margin: 8px 0 0; }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><h1><a href="./">PGP</a></h1><a href="/">Dashboard</a></header>
+{{bar "PGP" "./"}}{{barEnd}}
+<main class="wrap">
 <nav class="tabs">
   <a href="./" {{if eq .Tab "keys"}}class="on"{{end}}>Keys</a>
   <a href="encrypt" {{if eq .Tab "encrypt"}}class="on"{{end}}>Encrypt</a>
@@ -231,7 +231,7 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
   <div class="actions"><a href="./">Back to keys</a></div>
 </section>
 {{end}}
-</div>
+</main>
 </body>
 </html>
 `))

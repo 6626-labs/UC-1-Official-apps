@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "authenticator",
   "name": "Authenticator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Two-factor codes (TOTP and HOTP) from secrets kept encrypted on this device. The host browser only ever sees the current code. No network.",
   "icon": "icon.svg",
   "containers": {

@@ -84,7 +84,7 @@ func size(s string) string {
 	return strconv.FormatFloat(float64(n)/(1<<20), 'f', 1, 64) + " MB"
 }
 
-var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
+var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.FuncMap{
 	"ago":  ago,
 	"size": size,
 	"inc":  func(i int) int { return i + 1 },
@@ -98,13 +98,12 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{if .Repo.Name}}{{.Repo.Name}} · {{end}}Git</title>
 <style>{{.Style}}
-.wrap { max-width: 64rem; }
 .repo-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .repo-head h2 { margin: 0; font-size: 19px; }
 .files td:first-child { width: 70%; }
 .files a { text-decoration: none; }
 .icon { display: inline-block; width: 1.2em; color: var(--muted); }
-.code { font-family: ui-monospace, monospace; font-size: 13px; overflow: auto; background: var(--code); border: 1px solid var(--border); border-radius: 8px; }
+.code { font-family: var(--mono); font-size: 13px; overflow: auto; background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius-sm); padding: 8px 0; }
 .code table td { border: 0; padding: 0 10px; white-space: pre; }
 .code td.n { color: var(--muted); text-align: right; user-select: none; width: 1%; }
 .diff div { white-space: pre; padding: 0 10px; }
@@ -113,15 +112,15 @@ var tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 .diff .hunk { color: var(--accent); }
 .diff .meta { color: var(--muted); font-weight: 600; }
 .crumbs a { text-decoration: none; }
-.commits td.id { font-family: ui-monospace, monospace; font-size: 13px; width: 1%; white-space: nowrap; }
+.commits td.id { font-family: var(--mono); font-size: 13px; width: 1%; white-space: nowrap; }
 .commits td.when { color: var(--muted); white-space: nowrap; width: 1%; }
-.readme { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; }
+.readme { white-space: pre-wrap; font-family: var(--mono); font-size: 13px; }
 select.ref { width: auto; }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><h1><a href="./">Git</a></h1><a href="/">Dashboard</a></header>
+{{bar "Git" "./"}}{{barEnd}}
+<main class="wrap wide">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 
 {{define "repohead"}}
@@ -232,7 +231,7 @@ git push uc1 --all</pre>
 <div class="actions"><button class="danger" type="submit">Delete</button></div></form>
 </details>
 {{end}}
-</div>
+</main>
 </body>
 </html>
 `))
