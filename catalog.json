@@ -11,7 +11,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:487a99cc4f886bb0922fc7304b0bb7de33a05382e5b76215c0a226d2cb6a75a8",
+            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:0890f5ebd0ebea2ba6c60a1119e5dfbbd09c46596f709cd9e91d4e49f4ab4a18",
             "env": {
               "AUTH_LISTEN": "0.0.0.0:8080",
               "AUTH_STATE": "/data",
@@ -63,7 +63,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-code@sha256:fdb1f7c03e8a09ff19a7d16641301aea17557324876f3f1e09d11c2196da4dcb",
+            "image": "ghcr.io/6626-labs/uc1-code@sha256:18effac9d1f0879a1835334a214ec27a3b7f3acafccb713d6f4b5d41d319e067",
             "env": {
               "CODE_LISTEN": "0.0.0.0:8080",
               "CODE_STATE": "/data"
@@ -114,7 +114,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:ac982fda1356c4f8f8c766d5ba8cedda969d94264637e41a4e7641a45f2b8ecc",
+            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:8be67af1768d5f7ac40aa49296a350877c4dc9e1e5442a010b8f1fe36f5fb290",
             "env": {
               "FILETOOLS_LISTEN": "0.0.0.0:8080",
               "FILETOOLS_TMP": "/tmp"
@@ -155,7 +155,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-git@sha256:c4f2d6a5bf4bf547c5d6f31d385e99298fecfc8db634bb384e998380c14a867f",
+            "image": "ghcr.io/6626-labs/uc1-git@sha256:c38669ac76222916b77354ffa392cc45e7567e8b570e2287fc702648763705ba",
             "env": {
               "GIT_LISTEN": "0.0.0.0:8080",
               "GIT_STATE": "/data",
@@ -213,7 +213,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:f87fb4c057f967b5cd59da8dc231592abc9cffa1f3ad60d8dbff89e06ad0f9bc",
+            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:6234399e481ae642a1e03108625355f9c7e3ab1e773ed9d79412dba931d4fa5c",
             "env": {
               "PGP_LISTEN": "0.0.0.0:8080",
               "PGP_STATE": "/data"
