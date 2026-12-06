@@ -63,7 +63,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-code@sha256:9d93edf28c63ac5755322678b6e818c75533e3ef067a74dad4e9d67be2ca18c5",
+            "image": "ghcr.io/6626-labs/uc1-code@sha256:f70a4213bcdc9174ee0acea87a8aef4dfdd185ded6b9711fffb64930be063bbb",
             "env": {
               "CODE_LISTEN": "0.0.0.0:8080",
               "CODE_STATE": "/data"
