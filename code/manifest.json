@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "code",
   "name": "Code",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A lightweight editor in the style of VS Code for projects kept on this device: file tree, tabs, search and replace, command palette. Editing runs in the host browser; the UC-1 only stores the files. No network.",
   "icon": "icon.svg",
   "containers": {

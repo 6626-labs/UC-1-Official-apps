@@ -180,6 +180,11 @@ export function render() {
   const active = ed.active?.path;
   const focused = document.activeElement === ui.tree;
   const typing = ex.editing?.el && ex.editing.el.contains(document.activeElement);
+  // Show or hide the tree first: an input inside a hidden tree can't take
+  // focus (a new file in an empty project).
+  const list = app.project ? ex.cache.get(app.project) : null;
+  ui.empty.hidden = !!(app.project && ex.rootOpen && (!list || list.length || ex.editing));
+  ui.tree.hidden = !ui.empty.hidden && !ex.editing;
   ex.rendering = true;
   ui.tree.replaceChildren(...rows.map((r) => (r.edit ? (ex.editing.el ||= editRow(r)) : row(r, active))));
   ex.rendering = false;
@@ -187,9 +192,6 @@ export function render() {
   if (fresh) { delete ex.editing.el.init; fresh(); }
   else if (typing) ex.editing.el.querySelector("input")?.focus({ preventScroll: true });
   else if (focused) ui.tree.focus({ preventScroll: true });
-  const list = app.project ? ex.cache.get(app.project) : null;
-  ui.empty.hidden = !!(app.project && ex.rootOpen && (!list || list.length || ex.editing));
-  ui.tree.hidden = !ui.empty.hidden && !ex.editing;
   if (!app.project) {
     ui.empty.hidden = false;
     ui.empty.replaceChildren(h("p", {}, "You have no project open."),
