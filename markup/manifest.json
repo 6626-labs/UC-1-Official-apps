@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-markup@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-markup@sha256:ee0c796d64852473fa962d409f742ade4f9f8b59565c4a13363f56d47b9be10d",
       "env": {
         "MARKUP_LISTEN": "0.0.0.0:8080",
         "MARKUP_STATE": "/data"

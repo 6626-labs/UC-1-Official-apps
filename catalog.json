@@ -117,7 +117,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-files@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-files@sha256:9d4e5394bd59a6acd7e7738191853acf8afff181f488fdc35c3a6d6ee4cbc317",
             "env": {
               "FILES_LISTEN": "0.0.0.0:8080",
               "FILES_STATE": "/data"
@@ -267,7 +267,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-markup@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-markup@sha256:ee0c796d64852473fa962d409f742ade4f9f8b59565c4a13363f56d47b9be10d",
             "env": {
               "MARKUP_LISTEN": "0.0.0.0:8080",
               "MARKUP_STATE": "/data"
@@ -318,7 +318,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-notepad@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-notepad@sha256:e6175836b4453b77c6d0da717bd60f2ebc5f9dfdaafdfbff833f95147fb70f8b",
             "env": {
               "NOTEPAD_LISTEN": "0.0.0.0:8080",
               "NOTEPAD_STATE": "/data"
@@ -420,7 +420,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-todo@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-todo@sha256:fdcfe9438c817c2614c159dd198326c8fb0a7b407d2acf74f7eaad1aadebb208",
             "env": {
               "TODO_LISTEN": "0.0.0.0:8080",
               "TODO_STATE": "/data"
