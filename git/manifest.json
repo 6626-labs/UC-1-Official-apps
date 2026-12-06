@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-git@sha256:3c785e74c5e3982e49d3a1149010ccbe51dabcc95ca14535d281c0d4fb6c538a",
+      "image": "ghcr.io/6626-labs/uc1-git@sha256:b67b226763f834f0f48ef240f947b78f6d18c1a8a5d7de5c668cfc7ed4cee8f3",
       "env": {
         "GIT_LISTEN": "0.0.0.0:8080",
         "GIT_STATE": "/data",

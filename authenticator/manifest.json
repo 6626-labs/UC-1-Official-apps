@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:74fccafaa325a7b1bbf6eb13a98afb6885a6fe5a18b476b48d6e275474d37fed",
+      "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:5d92551810df75e5bcfadca0b54274bb8ba6bcfb77f444ccce803b00f39f66cc",
       "env": {
         "AUTH_LISTEN": "0.0.0.0:8080",
         "AUTH_STATE": "/data",

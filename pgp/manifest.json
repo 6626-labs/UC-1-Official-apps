@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-pgp@sha256:f049302c3ee4d609597db80c4b5b7fe10a9d18e10a314a231e2f2fcf9ed8771c",
+      "image": "ghcr.io/6626-labs/uc1-pgp@sha256:145b426d185328b55f588d0f2f919d9f813fc41ee381c43b0d2e151fe7a7412a",
       "env": {
         "PGP_LISTEN": "0.0.0.0:8080",
         "PGP_STATE": "/data"

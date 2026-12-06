@@ -6,12 +6,12 @@
         "schemaVersion": 1,
         "id": "authenticator",
         "name": "Authenticator",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "description": "Two-factor codes (TOTP and HOTP) from secrets kept encrypted on this device. The host browser only ever sees the current code. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:74fccafaa325a7b1bbf6eb13a98afb6885a6fe5a18b476b48d6e275474d37fed",
+            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:5d92551810df75e5bcfadca0b54274bb8ba6bcfb77f444ccce803b00f39f66cc",
             "env": {
               "AUTH_LISTEN": "0.0.0.0:8080",
               "AUTH_STATE": "/data",
@@ -58,12 +58,12 @@
         "schemaVersion": 1,
         "id": "code",
         "name": "Code",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "description": "A lightweight code editor for projects kept on this device. Editing runs in the host browser; the UC-1 only stores the files. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-code@sha256:c537d0f818830af9f653459e357cec25cb863a12262a4f4e038a6b62663c824c",
+            "image": "ghcr.io/6626-labs/uc1-code@sha256:9d93edf28c63ac5755322678b6e818c75533e3ef067a74dad4e9d67be2ca18c5",
             "env": {
               "CODE_LISTEN": "0.0.0.0:8080",
               "CODE_STATE": "/data"
@@ -109,12 +109,12 @@
         "schemaVersion": 1,
         "id": "filetools",
         "name": "File Tools",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "description": "See and remove the metadata in photos, videos, PDFs and Office files, redact PDFs and pictures for real, hash files, and combine or split PDFs. Nothing is stored. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:9193c908a5e19529d5b5200d6f10564eeada9e59be5d91118c8cbb4af5512560",
+            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:743d3f40513a1175c3650aa891f518311844ef4302f8f0c27bdbe88fc3084d32",
             "env": {
               "FILETOOLS_LISTEN": "0.0.0.0:8080",
               "FILETOOLS_TMP": "/tmp"
@@ -150,12 +150,12 @@
         "schemaVersion": 1,
         "id": "git",
         "name": "Git",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "description": "Private Git repositories on this device. Browse code and history from any browser; clone and push over HTTP. Imports public repositories over USB-host or Wi-Fi.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-git@sha256:3c785e74c5e3982e49d3a1149010ccbe51dabcc95ca14535d281c0d4fb6c538a",
+            "image": "ghcr.io/6626-labs/uc1-git@sha256:b67b226763f834f0f48ef240f947b78f6d18c1a8a5d7de5c668cfc7ed4cee8f3",
             "env": {
               "GIT_LISTEN": "0.0.0.0:8080",
               "GIT_STATE": "/data",
@@ -208,12 +208,12 @@
         "schemaVersion": 1,
         "id": "pgp",
         "name": "PGP",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "description": "OpenPGP keys that never leave this device: encrypt, decrypt, sign and verify text and files from any browser. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:f049302c3ee4d609597db80c4b5b7fe10a9d18e10a314a231e2f2fcf9ed8771c",
+            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:145b426d185328b55f588d0f2f919d9f813fc41ee381c43b0d2e151fe7a7412a",
             "env": {
               "PGP_LISTEN": "0.0.0.0:8080",
               "PGP_STATE": "/data"
