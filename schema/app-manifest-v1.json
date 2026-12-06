@@ -57,6 +57,13 @@
         }
       }
     },
+    "links": {
+      "type": "array",
+      "description": "Other apps whose web service this app may call while they are installed and running, by app id. The platform gives each member a Unix socket per linked app at /run/uc1/links/<id>.sock that reaches that app's route and nothing else (ADR-0019). Only official apps may declare links.",
+      "uniqueItems": true,
+      "maxItems": 8,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" }
+    },
     "permissions": {
       "type": "array",
       "description": "Capabilities beyond the private-by-default sandbox; each must be granted by the platform. Unknown permissions are rejected.",

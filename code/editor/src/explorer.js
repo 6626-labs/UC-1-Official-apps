@@ -8,6 +8,15 @@ import { contextMenu, menuFrom, dialog, toast } from "./ui.js";
 import { ed, openFile, retarget, closeDeleted, download, fileIconEl, copy } from "./editors.js";
 import { run } from "./commands.js";
 import { fileIconSVG, folderIconSVG } from "./icons.js";
+import { statusMap } from "./scm.js";
+
+// Git decorations: path → {kind, letter}, refreshed with the git status.
+let git = new Map();
+function gitOf(path, dir) {
+  if (!dir) return git.get(path);
+  for (const [p, d] of git) if (p.startsWith(path + "/")) return { kind: d.kind === "del" ? "mod" : d.kind, letter: "" };
+  return null;
+}
 
 const ex = {
   cache: new Map(), // dir → entries
@@ -54,6 +63,7 @@ export function initExplorer(view) {
     el.addEventListener("drop", drop);
   }
   on("active", (t) => { if (t && t.path) reveal(t.path, false); else render(); });
+  on("git", () => { git = statusMap(); render(); });
 }
 
 function projectMenu() {
@@ -213,8 +223,9 @@ function guides(depth) {
 
 function row(r, active) {
   const open = r.dir && ex.expanded.has(r.path);
+  const g = gitOf(r.path, r.dir);
   const el = h("div", {
-    class: "node" + (r.dir ? " dir" : "") + (ex.sel === r.path ? " sel" : "") + (active === r.path ? " active" : ""),
+    class: "node" + (r.dir ? " dir" : "") + (ex.sel === r.path ? " sel" : "") + (active === r.path ? " active" : "") + (g ? " g-" + g.kind : ""),
     role: "treeitem", "aria-level": r.depth + 1, "aria-expanded": r.dir ? String(open) : null, "aria-selected": ex.sel === r.path ? "true" : "false",
     title: rel(r.path), draggable: "true", style: { paddingLeft: 8 + r.depth * 12 + "px" },
     onclick: (e) => click(r, e),
@@ -225,7 +236,8 @@ function row(r, active) {
   guides(r.depth),
   h("span", { class: "tw" }, r.dir ? icon(open ? "down" : "right") : null),
   r.dir ? h("span", { class: "fic" }, folderIconSVG(r.name, open)) : fileIconEl(r.name),
-  h("span", { class: "nm" }, r.name));
+  h("span", { class: "nm" }, r.name),
+  g ? h("span", { class: "gl" }, g.letter || "•") : null);
   el.dataset.path = r.path;
   el.dataset.dir = r.dir ? "1" : "";
   return el;

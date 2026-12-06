@@ -450,3 +450,57 @@ button.si-item:hover { background: var(--wb-hover); color: var(--wb-fg); }
 /* The editor shows focus with its cursor and active line, not an outline. */
 .wb .cm-editor :focus-visible, .wb .cm-editor:focus-visible { outline: none; }
 .wb .tree:focus-visible { outline: none; }
+
+/* ---- source control ------------------------------------------------------------- */
+
+.activity .ab { position: relative; }
+.abadge { position: absolute; right: 6px; bottom: 7px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font: 600 9.5px/16px var(--sans);
+  text-align: center; background: var(--wb-accent); color: #fff; }
+.scm-body { flex: 1; min-height: 0; overflow: auto; padding-bottom: 12px; }
+.scm-top { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 8px 20px; }
+.scm-msg { width: 100% !important; min-height: 26px; resize: none; padding: 4px 6px !important; line-height: 18px; background: var(--wb-input) !important;
+  border: 1px solid var(--wb-input-border) !important; border-radius: 4px !important; font: 13px/18px var(--sans) !important; overflow: hidden; }
+.scm-msg:focus { border-color: var(--wb-accent) !important; outline: none; }
+.scm-commit { gap: 6px !important; }
+.scm-commit .i { width: 14px; height: 14px; }
+.scm-commit:disabled { opacity: 0.5; cursor: default; }
+.scm-note { margin: 4px 20px; font-size: 12px; color: var(--wb-dim); }
+.viewmsg .dim { color: var(--wb-dim); font-size: 12px; }
+.scm-busy { display: flex; align-items: center; gap: 8px; padding: 2px 20px 8px; font-size: 12px; color: var(--wb-dim); }
+.spin { width: 11px; height: 11px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scm-group { display: flex; align-items: center; height: 22px; padding: 0 8px 0 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+.scm-group:hover .acts { opacity: 1; }
+.scm-group .badge { margin-left: 6px; }
+.scm-file { display: flex; align-items: center; height: 22px; padding: 0 8px 0 24px; cursor: pointer; white-space: nowrap; }
+.scm-file:hover { background: var(--wb-hover); }
+.scm-file:hover .acts { opacity: 1; }
+.scm-file .nm.strike { text-decoration: line-through; }
+.scm-file .sdir { margin-left: 6px; font-size: 12px; color: var(--wb-dim); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.scm-letter { flex: none; width: 14px; margin-left: 6px; text-align: center; font-size: 12px; font-weight: 600; }
+
+/* git colours, VS Code's: modified amber, added/untracked green, deleted red */
+:root { --g-mod: #895503; --g-add: #587c0c; --g-del: #ad0707; --g-conf: #6c6cc4; }
+@media (prefers-color-scheme: dark) { :root { --g-mod: #e2c08d; --g-add: #81b88b; --g-del: #c74e39; --g-conf: #c4a7f6; } }
+.scm-file.mod .nm, .scm-file.mod .scm-letter, .node.g-mod .nm, .node.g-mod .gl { color: var(--g-mod); }
+.scm-file.add .nm, .scm-file.add .scm-letter, .node.g-add .nm, .node.g-add .gl { color: var(--g-add); }
+.scm-file.del .nm, .scm-file.del .scm-letter, .node.g-del .nm, .node.g-del .gl { color: var(--g-del); }
+.scm-file.conf .nm, .scm-file.conf .scm-letter, .node.g-conf .nm, .node.g-conf .gl { color: var(--g-conf); }
+.node .gl { margin-left: auto; padding-left: 8px; font-size: 11px; font-weight: 600; }
+.tree:focus .node.sel .nm, .tree:focus .node.sel .gl { color: inherit; }
+
+/* diff view */
+.diffpane { height: 100%; display: flex; flex-direction: column; }
+.diffbar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; flex: none; font-size: 12px; color: var(--wb-dim); border-bottom: 1px solid var(--wb-border); }
+.diffbar .btn { height: 22px; font-size: 12px; }
+.diffhost { flex: 1; min-height: 0; overflow: auto; }
+.diffhost > .cm-editor { height: 100%; }
+.diffhost .cm-mergeView { min-height: 100%; }
+.diffhost .cm-mergeViewEditor + .cm-mergeViewEditor { border-left: 1px solid var(--wb-border); }
+.diffhost .cm-merge-a .cm-changedLine, .diffhost .cm-deletedChunk { background: rgba(255, 70, 70, 0.12) !important; }
+.diffhost .cm-merge-b .cm-changedLine, .diffhost .cm-inlineChangedLine { background: rgba(70, 190, 70, 0.13) !important; }
+.diffhost .cm-merge-a .cm-changedText, .diffhost .cm-deletedChunk .cm-deletedText { background: rgba(255, 70, 70, 0.3) !important; }
+.diffhost .cm-merge-b .cm-changedText { background: rgba(70, 190, 70, 0.32) !important; }
+.diffhost .cm-collapsedLines { background: var(--wb-hover); color: var(--wb-dim); font-family: var(--sans); font-size: 12px; }
+.diffhost .notice { padding: 20px; color: var(--wb-dim); }
+.settext { width: 320px !important; }

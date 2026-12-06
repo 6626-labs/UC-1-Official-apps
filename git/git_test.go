@@ -94,6 +94,9 @@ func TestPushCloneBrowse(t *testing.T) {
 	if rec := get(h, "/tree?name=notes&ref=--output=/tmp/x"); rec.Code != http.StatusNotFound {
 		t.Errorf("option injection = %d", rec.Code)
 	}
+	if list := get(h, "/api/repos").Body.String(); !strings.Contains(list, `"name":"notes"`) || !strings.Contains(list, `"description":"Field notes"`) || !strings.Contains(list, `"empty":false`) {
+		t.Errorf("repo list = %s", list)
+	}
 	logBody := get(h, "/log?name=notes").Body.String()
 	if !strings.Contains(logBody, "First commit") {
 		t.Error("log")

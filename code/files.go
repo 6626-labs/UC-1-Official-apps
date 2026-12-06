@@ -39,7 +39,8 @@ func clean(p string) (string, error) {
 		return "", errBadPath
 	}
 	for _, part := range strings.Split(p, "/") {
-		if part == "" || part == "." || part == ".." || len(part) > 255 {
+		// .git belongs to source control, never to the file API.
+		if part == "" || part == "." || part == ".." || part == ".git" || len(part) > 255 {
 			return "", errBadPath
 		}
 	}
@@ -80,7 +81,7 @@ func (w *workspace) list(dir string) ([]entry, error) {
 	out := []entry{}
 	for _, e := range entries {
 		info, err := e.Info()
-		if err != nil || e.Type()&fs.ModeSymlink != 0 {
+		if err != nil || e.Type()&fs.ModeSymlink != 0 || e.Name() == ".git" {
 			continue
 		}
 		out = append(out, entry{Name: e.Name(), Dir: e.IsDir(), Size: info.Size(), MTime: stamp(info.ModTime())})

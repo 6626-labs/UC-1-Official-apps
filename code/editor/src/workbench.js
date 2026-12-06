@@ -9,6 +9,7 @@ import { contextMenu, dialog, toast, inputBox } from "./ui.js";
 import * as E from "./editors.js";
 import * as X from "./explorer.js";
 import { initSearch, focusSearch } from "./search.js";
+import * as G from "./scm.js";
 import { quickOpen, commandPalette, goToLine, pickLanguage, pickIndent, pickEol, pickProject, invalidateFiles } from "./palette.js";
 import { welcomePage, settingsPage, shortcutsPage } from "./pages.js";
 import { languageName } from "./langs.js";
@@ -29,6 +30,7 @@ export async function boot() {
   on("active", status);
   on("tabs", status);
   on("tree", invalidateFiles);
+  on("git", () => { status(); markChanges(); });
   window.addEventListener("focus", () => E.checkExternal());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) E.checkExternal(); });
   await loadProjects(store.get("project", ""));
@@ -45,6 +47,7 @@ function layout() {
   ui.activity = h("nav", { class: "activity", "aria-label": "Views" },
     act("explorer", "files", `Explorer (${keyLabel("Mod+Shift+e")})`),
     act("search", "search", `Search (${keyLabel("Mod+Shift+f")})`),
+    act("scm", "branch", `Source Control (${keyLabel("Mod+Shift+g")})`),
     h("div", { class: "grow" }),
     h("button", { class: "ab", type: "button", title: "Manage", "aria-label": "Manage", onclick: (e) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -59,14 +62,16 @@ function layout() {
     } }, icon("gear")));
   views.explorer = h("div", { class: "view", dataset: { view: "explorer" } });
   views.search = h("div", { class: "view", dataset: { view: "search" }, hidden: true });
+  views.scm = h("div", { class: "view", dataset: { view: "scm" }, hidden: true });
   ui.sash = h("div", { class: "sash", role: "separator", "aria-orientation": "vertical", "aria-label": "Resize sidebar" });
-  ui.sidebar = h("aside", { class: "sidebar" }, views.explorer, views.search, ui.sash);
+  ui.sidebar = h("aside", { class: "sidebar" }, views.explorer, views.search, views.scm, ui.sash);
   ui.area = h("section", { class: "area" });
   ui.status = h("footer", { class: "statusbar" });
   root.replaceChildren(ui.activity, ui.sidebar, ui.area, ui.status);
 
   X.initExplorer(views.explorer);
   initSearch(views.search);
+  G.initScm(views.scm);
   E.initEditors(ui.area, { welcomePage, settingsPage, shortcutsPage });
 
   const w = store.get("sidebarWidth", 260);
@@ -92,6 +97,15 @@ function layout() {
 
 function markActivity() {
   for (const b of ui.activity.querySelectorAll(".ab[data-view]")) b.classList.toggle("on", sidebarOpen && b.dataset.view === current);
+  G.setVisible(sidebarOpen && current === "scm");
+}
+
+// The Source Control button shows how many files changed.
+function markChanges() {
+  const b = ui.activity.querySelector('.ab[data-view="scm"]');
+  const n = G.changeCount();
+  b.querySelector(".abadge")?.remove();
+  if (n) b.append(h("span", { class: "abadge" }, n > 99 ? "99+" : String(n)));
 }
 
 function showView(id, keepFocus) {
@@ -101,7 +115,7 @@ function showView(id, keepFocus) {
   markActivity();
   if (keepFocus) return;
   if (id === "search") focusSearch();
-  else X.focusTree();
+  else if (id === "explorer") X.focusTree();
 }
 
 function toggleSidebar(open = !sidebarOpen, quiet) {
@@ -124,6 +138,16 @@ function item(text, title, onclick, cls = "") {
 function status() {
   const t = E.ed.active;
   const left = [item([icon("project"), app.project || "No project"], "Switch Project…", () => run("project.switch"), "proj")];
+  const gs = G.scm.status;
+  if (gs?.repo) {
+    const star = gs.files.length ? "*" : "";
+    left.push(item([icon("branch"), (gs.branch || gs.head || "no branch") + star], "Checkout Branch…", () => G.pickBranch()));
+    if (gs.remote && gs.link) {
+      const txt = [gs.behind ? `${gs.behind}↓` : "", gs.ahead ? `${gs.ahead}↑` : ""].filter(Boolean).join(" ");
+      left.push(item([icon("sync"), txt], gs.upstream ? `Synchronize Changes with “${gs.remote}” in the Git app` : "Publish Branch", () => G.sync()));
+    }
+  }
+  if (G.scm.busy) left.push(item([h("span", { class: "spin" }), G.scm.busy], ""));
   const dirty = E.ed.tabs.filter((x) => x.dirty).length;
   if (dirty) left.push(item([icon("dot"), `${dirty} unsaved`], "Save All (" + keyLabel(keyOf("file.saveAll")) + ")", () => E.saveAll()));
   const right = [];
@@ -266,6 +290,21 @@ function registerCommands() {
   command("settings.open", "Open Settings", () => E.openPage("settings"), { key: "Mod+,", category: "Preferences" });
   command("settings.keys", "Open Keyboard Shortcuts", () => E.openPage("shortcuts"), { category: "Preferences" });
   command("settings.autoSave", "Toggle Auto Save", () => setSetting("autoSave", settings.autoSave === "off" ? "afterDelay" : "off"), { category: "File" });
+  command("scm.view", "Show Source Control", () => showView("scm"), { key: "Mod+Shift+g", category: "View" });
+  command("git.commit", "Commit", () => G.commit(), { category: "Git" });
+  command("git.commitAll", "Commit All", () => G.commit(true), { category: "Git" });
+  command("git.pull", "Pull", () => G.pull(), { category: "Git" });
+  command("git.push", "Push", () => G.push(), { category: "Git" });
+  command("git.sync", "Sync", () => G.sync(), { category: "Git" });
+  command("git.clone", "Clone from Git App…", () => G.cloneRepo(), { category: "Git" });
+  command("git.init", "Initialize Repository", () => G.init(), { category: "Git" });
+  command("git.publish", "Publish to Git App…", () => G.publish(), { category: "Git" });
+  command("git.checkout", "Checkout to…", () => G.pickBranch(), { category: "Git" });
+  command("git.history", "View History", () => G.history(), { category: "Git" });
+  command("project.open", "Open Project", async (name) => {
+    if (typeof name !== "string" || !(await E.closeAllForSwitch())) return;
+    await loadProjects(name);
+  }, { hidden: true });
   command("project.new", "New Project…", newProject, { category: "Project" });
   command("project.switch", "Switch Project…", () => pickProject(openProject, newProject), { category: "Project" });
   command("project.download", "Download Project as ZIP", () => { if (app.project) E.download(app.project); }, { category: "Project" });

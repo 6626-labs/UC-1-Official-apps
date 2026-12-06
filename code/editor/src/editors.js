@@ -5,7 +5,9 @@ import { h, icon, iconButton, basename, dirname, debounce } from "./dom.js";
 import { api, ApiError, q, rawURL, downloadURL } from "./api.js";
 import { app, emit, rel } from "./state.js";
 import { settings, store, onSettings } from "./settings.js";
-import { createEditor, detectIndent, comps, indentExt, applySetting, openFind } from "./editor.js";
+import { createEditor, detectIndent, comps, indentExt, applySetting, openFind, viewerExtensions } from "./editor.js";
+import { MergeView, unifiedMergeView } from "@codemirror/merge";
+import { EditorState } from "@codemirror/state";
 import { languageFor, languageExt, IMAGE_RE } from "./langs.js";
 import { fileIconSVG } from "./icons.js";
 import { contextMenu, menuFrom, dialog, toast } from "./ui.js";
@@ -169,6 +171,7 @@ function render() {
   else if (t.kind === "text") el = t.view.dom;
   else if (t.kind === "image") el = imagePane(t);
   else if (t.kind === "binary" || t.kind === "large") el = noticePane(t);
+  else if (t.kind === "diff") el = diffPane(t);
   else el = t.el || (t.el = pages[t.kind]());
   if (ui.host.firstChild !== el) ui.host.replaceChildren(el);
   ui.tabrow.hidden = !ed.tabs.length;
@@ -207,6 +210,7 @@ export function download(path) {
 }
 
 function tabLabel(t) {
+  if (t.kind === "diff") return t.label;
   if (t.kind === "settings") return "Settings";
   if (t.kind === "shortcuts") return "Keyboard Shortcuts";
   return basename(t.path);
@@ -235,7 +239,7 @@ function renderTabs() {
         }
       },
     },
-    t.path ? fileIconEl(label) : h("span", { class: "fic plain" }, icon(t.kind === "settings" ? "gear" : "keyboard")),
+    t.path ? fileIconEl(basename(t.path)) : h("span", { class: "fic plain" }, icon(t.kind === "settings" ? "gear" : "keyboard")),
     h("span", { class: "tl" }, label),
     hint ? h("span", { class: "td" }, hint) : null,
     h("button", { class: "tx", type: "button", title: "Close (Alt+W)", "aria-label": "Close", tabindex: "-1",
@@ -312,6 +316,7 @@ function renderCrumbs() {
 
 function destroy(t) {
   if (t.kind === "text") t.view.destroy();
+  if (t.kind === "diff") t.merge?.destroy();
   clearTimeout(autoSave.get(t));
 }
 
@@ -390,6 +395,7 @@ export async function save(t = activeText()) {
       t.dirty = !t.view.state.doc.eq(doc) || t.eol !== eol;
       renderTabs();
       emit("tabs");
+      emit("saved", t.path);
       return true;
     }
     if (err instanceof ApiError && err.status === 409) {
@@ -493,6 +499,66 @@ export function closeDeleted(path) {
   for (const t of [...ed.tabs]) if (t.path && (t.path === path || t.path.startsWith(path + "/"))) closeTab(t, { ask: false });
 }
 
+// ---- diffs ---------------------------------------------------------------------------------------
+
+// openDiff shows what changed in a file: the working tree against the
+// staged copy, or the staged copy against the last commit (staged).
+export async function openDiff(path, { staged = false, code = "M" } = {}) {
+  const id = (staged ? "diff:index:" : "diff:wt:") + path;
+  let t = ed.tabs.find((x) => x.id === id);
+  if (!t) {
+    const project = path.split("/")[0], relPath = path.slice(project.length + 1);
+    const show = (ref) => api("GET", "git/show?" + q({ project, path: relPath, ref })).then((r) => r.content);
+    let original, modified;
+    try {
+      if (staged) {
+        original = await show("HEAD");
+        modified = code === "D" ? "" : await show("INDEX");
+      } else {
+        original = code === "?" ? "" : await show("INDEX");
+        modified = code === "D" ? "" : (await api("GET", "file?" + q({ path }))).content;
+      }
+    } catch (e) {
+      if (e.status === 415 || e.status === 413) { openFile(path); return; }
+      toast(`Unable to compare '${basename(path)}': ${e.message}`, "error");
+      return;
+    }
+    t = { id, kind: "diff", path, staged, code, original, modified, preview: true,
+      label: `${basename(path)} (${staged ? "Index" : code === "?" ? "Untracked" : "Working Tree"})` };
+    const old = ed.tabs.find((x) => x.preview && !x.dirty);
+    if (old) { ed.tabs.splice(ed.tabs.indexOf(old), 1, t); destroy(old); }
+    else ed.tabs.splice(ed.active ? ed.tabs.indexOf(ed.active) + 1 : ed.tabs.length, 0, t);
+  }
+  activate(t);
+}
+
+function diffPane(t) {
+  if (t.el) return t.el;
+  const lang = languageFor(t.path);
+  const host = h("div", { class: "diffhost" });
+  const left = t.staged ? "HEAD" : "Index";
+  const right = t.staged ? "Index" : "Working Tree";
+  const bar = h("div", { class: "diffbar" },
+    h("span", {}, `${left} ↔ ${right}`),
+    h("span", { class: "grow" }),
+    t.code === "D" ? null : h("button", { class: "btn", type: "button", onclick: () => openFile(t.path) }, "Open File"));
+  if (t.original === t.modified) host.append(h("p", { class: "notice" }, "No changes in this file."));
+  else if (host && innerWidth > 800) {
+    t.merge = new MergeView({
+      a: { doc: t.original, extensions: viewerExtensions(lang) },
+      b: { doc: t.modified, extensions: viewerExtensions(lang) },
+      parent: host, gutter: true, highlightChanges: true, collapseUnchanged: { margin: 3, minSize: 6 },
+    });
+  } else {
+    // Narrow screens: one column with deletions shown inline.
+    const view = new EditorView({ parent: host, state: EditorState.create({ doc: t.modified,
+      extensions: [viewerExtensions(lang), unifiedMergeView({ original: t.original, mergeControls: false, collapseUnchanged: { margin: 3, minSize: 6 } })] }) });
+    t.merge = view;
+  }
+  t.el = h("div", { class: "diffpane" }, bar, host);
+  return t.el;
+}
+
 // ---- special pages ---------------------------------------------------------------------------
 
 export function openPage(kind) {
@@ -517,8 +583,8 @@ export const recent = () => store.get("recent:" + app.project, []);
 const saveSession = debounce(() => {
   if (!app.project) return;
   store.set("session:" + app.project, {
-    open: ed.tabs.filter((t) => t.path && !t.preview).map((t) => t.path),
-    active: ed.active?.path || null,
+    open: ed.tabs.filter((t) => t.path && !t.preview && t.kind !== "diff").map((t) => t.path),
+    active: ed.active?.kind === "diff" ? null : ed.active?.path || null,
   });
 }, 300);
 

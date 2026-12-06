@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"flag"
 	"log"
 	"net/http"
@@ -85,6 +86,7 @@ func (a *app) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", web.Healthz)
 	mux.HandleFunc("GET /{$}", a.list)
+	mux.HandleFunc("GET /api/repos", a.apiRepos)
 	mux.HandleFunc("GET /new", a.newForm)
 	mux.HandleFunc("POST /new", a.create)
 	mux.HandleFunc("POST /import", a.importRepo)
@@ -142,6 +144,35 @@ type repoInfo struct {
 	Updated     time.Time
 	Empty       bool
 	Importing   *importJob
+}
+
+// apiRepos lists the repositories as JSON for other apps on the device
+// (the Code app reaches it through its platform link, ADR-0019).
+func (a *app) apiRepos(w http.ResponseWriter, _ *http.Request) {
+	entries, err := os.ReadDir(a.repos)
+	if err != nil {
+		http.Error(w, "the repositories could not be read", http.StatusInternalServerError)
+		return
+	}
+	type repo struct {
+		Name        string    `json:"name"`
+		Description string    `json:"description,omitempty"`
+		Updated     time.Time `json:"updated,omitzero"`
+		Empty       bool      `json:"empty"`
+	}
+	out := []repo{}
+	for _, e := range entries {
+		name, ok := strings.CutSuffix(e.Name(), ".git")
+		if !ok || !e.IsDir() || !validRepoName(name) {
+			continue
+		}
+		ri := a.describe(name)
+		out = append(out, repo{Name: ri.Name, Description: ri.Description, Updated: ri.Updated, Empty: ri.Empty})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Updated.After(out[j].Updated) })
+	web.Headers(w, web.NoScript)
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(out)
 }
 
 func (a *app) describe(name string) repoInfo {

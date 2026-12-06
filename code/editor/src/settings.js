@@ -13,6 +13,8 @@ export const SETTINGS = [
   { key: "suggest", group: "Text Editor", title: "Suggestions", desc: "Suggest words and keywords while typing.", type: "bool", def: true },
   { key: "autoSave", group: "Files", title: "Auto Save", desc: "Save changed files automatically.", type: "select", def: "off",
     options: [["off", "Off"], ["afterDelay", "After a short delay"], ["onFocusChange", "When the editor loses focus"]] },
+  { key: "gitName", group: "Git", title: "Author Name", desc: "Name on your commits. Empty uses your UC-1 user name.", type: "text", def: "" },
+  { key: "gitEmail", group: "Git", title: "Author Email", desc: "Email on your commits. Empty uses <user>@uc-1.local.", type: "text", def: "" },
   { key: "trimTrailingWhitespace", group: "Files", title: "Trim Trailing Whitespace", desc: "Remove spaces at the end of lines when saving.", type: "bool", def: false },
   { key: "insertFinalNewline", group: "Files", title: "Insert Final Newline", desc: "End the file with a newline when saving.", type: "bool", def: true },
 ];

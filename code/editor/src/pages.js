@@ -26,9 +26,11 @@ export function welcomePage() {
       app.project ? [
         link("New File…", "newFile", () => run("file.new")),
         link("New Folder…", "newFolder", () => run("folder.new")),
+        link("Clone Git Repository…", "branch", () => run("git.clone")),
         link("Upload Files…", "upload", () => run("file.upload")),
       ] : null,
       link("New Project…", "project", () => run("project.new")),
+      app.project ? null : link("Clone Git Repository…", "branch", () => run("git.clone")),
       app.projects.length ? link("Open Project…", "files", () => run("project.switch")) : null,
       files.length ? [
         h("h2", {}, "Recent"),
@@ -59,6 +61,9 @@ export function settingsPage() {
           control = h("label", { class: "setbool" },
             h("input", { type: "checkbox", id, checked: settings[st.key], onchange: (e) => setSetting(st.key, e.target.checked) }),
             h("span", {}, st.desc));
+        } else if (st.type === "text") {
+          control = h("input", { type: "text", id, value: settings[st.key], class: "setnum settext", spellcheck: "false",
+            onchange: (e) => setSetting(st.key, e.target.value.trim()) });
         } else if (st.type === "number") {
           control = h("input", { type: "number", id, min: st.min, max: st.max, value: settings[st.key], class: "setnum",
             onchange: (e) => { setSetting(st.key, e.target.value); e.target.value = settings[st.key]; } });

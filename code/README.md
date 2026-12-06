@@ -27,6 +27,13 @@ browser.
 - **Files**: save (Ctrl+S), save all, auto save, conflict detection when a
   file changed elsewhere, automatic reload of unchanged open files, image
   preview, download a file or a project as ZIP.
+- **Source Control** (Ctrl+Shift+G): Git for any project — changes,
+  side-by-side diffs, stage/unstage/discard, commit (Ctrl+Enter), branches,
+  history. With the **Git app** installed and running, clone its
+  repositories into projects, pull, push, and publish a project as a new
+  repository. Git runs on the UC-1 (go-git, no git binary); Code reaches the
+  Git app only through the platform's app link socket
+  `/run/uc1/links/git.sock` (platform ADR-0019), so it still has no network.
 - **Projects**: several projects in the workspace volume; open editors are
   restored per project. Settings (Ctrl+,) are kept in the browser.
 
@@ -49,6 +56,7 @@ makes a new file, Alt+PageUp/PageDown switch editors.
 | --- | --- | --- |
 | `CODE_LISTEN` | `0.0.0.0:8080` | Listen address |
 | `CODE_STATE` | `/data` | Workspace directory (the `workspace` volume) |
+| `CODE_GIT_LINK` | `/run/uc1/links/git.sock` | Socket to the Git app (platform app link) |
 
 ## Editor bundle
 
@@ -66,4 +74,5 @@ licenses are served at `/LICENSES.txt`.
 
 - Large files are offered as downloads instead of opening in the editor.
 - Uploads are limited by the platform proxy's 8 MB request cap.
-- Code cannot open repositories from the Git app yet (no cross-app storage).
+- Pull is fast-forward only: when both sides changed, push to a new branch.
+- Git operations run on the device: very large repositories are slow.

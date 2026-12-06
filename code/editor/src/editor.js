@@ -351,6 +351,15 @@ export function createEditor({ doc, lang, indent, onUpdate }) {
   return new EditorView({ state });
 }
 
+// viewerExtensions are a read-only editor for the diff view.
+export function viewerExtensions(lang) {
+  return [
+    lineNumbers(), highlightSpecialChars(), drawSelection(), syntaxHighlighting(vs), theme,
+    EditorState.readOnly.of(true), EditorView.editable.of(false), EditorState.tabSize.of(settings.tabSize),
+    comps.wrap.of(wrapExt(settings.wordWrap)), languageExt(lang),
+  ];
+}
+
 // applySetting updates every open editor after a settings change.
 export function applySetting(views, key, value) {
   const map = {

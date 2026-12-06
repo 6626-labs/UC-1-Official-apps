@@ -41,7 +41,7 @@ func (c tc) call(method, target string, body any) (*httptest.ResponseRecorder, m
 
 func setup(t *testing.T) (tc, string) {
 	dir := t.TempDir()
-	a, err := newApp(dir)
+	a, err := newApp(dir, filepath.Join(dir, "no-link.sock"))
 	if err != nil {
 		t.Fatal(err)
 	}

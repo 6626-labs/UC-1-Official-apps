@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -33,6 +34,7 @@ const maxUpload = 9 << 20
 
 type app struct {
 	ws     *workspace
+	git    *gitOps
 	bundle asset // editor.js
 	css    asset // editor.css
 	page   []byte
@@ -46,12 +48,13 @@ type asset struct {
 func main() {
 	listen := flag.String("listen", web.EnvOr("CODE_LISTEN", "127.0.0.1:8304"), "listen address")
 	state := flag.String("state", web.EnvOr("CODE_STATE", "codedata"), "workspace directory")
+	link := flag.String("git-link", web.EnvOr("CODE_GIT_LINK", "/run/uc1/links/git.sock"), "socket to the Git app (platform app link)")
 	health := flag.Bool("health", false, "exit 0 when /healthz answers")
 	flag.Parse()
 	if *health {
 		os.Exit(web.HealthCheck(*listen))
 	}
-	a, err := newApp(*state)
+	a, err := newApp(*state, *link)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -59,7 +62,7 @@ func main() {
 	log.Fatal(web.Serve(*listen, a.handler()))
 }
 
-func newApp(dir string) (*app, error) {
+func newApp(dir, link string) (*app, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
@@ -75,7 +78,12 @@ func newApp(dir string) (*app, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &app{ws: &workspace{root: root}, bundle: js, css: css}
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, err
+	}
+	ws := &workspace{root: root}
+	a := &app{ws: ws, bundle: js, css: css, git: &gitOps{ws: ws, dir: abs, link: newGitLink(link)}}
 	var page bytes.Buffer
 	if err := pageTmpl.Execute(&page, map[string]any{"Hash": a.bundle.hash, "CSSHash": a.css.hash, "Style": web.Style}); err != nil {
 		return nil, err
@@ -106,6 +114,7 @@ func (a *app) handler() http.Handler {
 	mux.HandleFunc("POST /api/replace", a.apiReplace)
 	mux.HandleFunc("GET /api/stat", a.apiStat)
 	mux.HandleFunc("GET /api/raw", a.apiRaw)
+	a.gitRoutes(mux)
 	mux.HandleFunc("GET /api/files", a.apiFiles)
 	return web.Guard(mux)
 }
@@ -184,6 +193,10 @@ func fail(w http.ResponseWriter, err error) {
 		status, msg = http.StatusConflict, "The file changed since it was opened."
 	case errors.Is(err, errNotText):
 		status, msg = http.StatusUnsupportedMediaType, "That is not a text file."
+	case errors.Is(err, errNoLink):
+		status, msg = http.StatusServiceUnavailable, "The Git app is not installed or not running."
+	case errors.As(err, new(gitErr)):
+		status, msg = http.StatusBadRequest, err.Error()
 	case errors.Is(err, errBadQuery):
 		status, msg = http.StatusBadRequest, "The search pattern is not valid."
 	case errors.Is(err, errTooBig):
