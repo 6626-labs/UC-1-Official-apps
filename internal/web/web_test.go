@@ -47,3 +47,17 @@ func TestGuardMarksEmbeddedPages(t *testing.T) {
 		t.Errorf("redirect = %d", rec.Code)
 	}
 }
+
+func TestGuardTwiceMarksOnce(t *testing.T) {
+	h := Guard(Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<html><body>hi</body></html>"))
+	})))
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Sec-Fetch-Dest", "iframe")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if b := rec.Body.String(); strings.Count(b, "data-embed") != 1 {
+		t.Errorf("double-guarded page = %q", b)
+	}
+}

@@ -23,6 +23,10 @@ on:
           - code
           - git
           - filetools
+          - notepad
+          - todo
+          - files
+          - markup
 
 permissions:
   contents: read

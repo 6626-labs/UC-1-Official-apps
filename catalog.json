@@ -110,6 +110,57 @@
     {
       "manifest": {
         "schemaVersion": 1,
+        "id": "files",
+        "name": "Files",
+        "version": "0.1.0",
+        "description": "Keep your files on this device: upload, download, folders, rename, move and delete from any browser. Nothing is left on the host. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-files@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "FILES_LISTEN": "0.0.0.0:8080",
+              "FILES_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "files": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 32
+          }
+        },
+        "volumes": {
+          "files": {
+            "description": "Your files and folders. Deleting this volume deletes every file stored in Files."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxYjdjODMiLz48cGF0aCBkPSJNMTAgMjBhNCA0IDAgMCAxIDQtNGgxMmw1IDZoMTlhNCA0IDAgMCAxIDQgNHYyMGE0IDQgMCAwIDEtNCA0SDE0YTQgNCAwIDAgMS00LTR6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTEwIDI4aDQ0IiBzdHJva2U9IiMxYjdjODMiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPgo=",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/files"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
         "id": "filetools",
         "name": "File Tools",
         "version": "0.4.0",
@@ -209,6 +260,108 @@
     {
       "manifest": {
         "schemaVersion": 1,
+        "id": "markup",
+        "name": "Markup",
+        "version": "0.1.0",
+        "description": "Write Markdown and LaTeX documents on this device and see them rendered side by side, with formulas drawn natively by the browser. Export to HTML. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-markup@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "MARKUP_LISTEN": "0.0.0.0:8080",
+              "MARKUP_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "documents": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 48
+          }
+        },
+        "volumes": {
+          "documents": {
+            "description": "Your Markdown and LaTeX documents, each kept as its own plain-text file with a small metadata file."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNiZjM5ODkiLz48cGF0aCBkPSJNMTQgNDRWMjBsOSAxMSA5LTExdjI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ1IDIwdjIyTTM4IDM1bDcgOCA3LTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/markup"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "notepad",
+        "name": "Notepad",
+        "version": "0.1.0",
+        "description": "A plain-text scratchpad: quick pads of text kept on this device, with search, word counts and .txt download and upload. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-notepad@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "NOTEPAD_LISTEN": "0.0.0.0:8080",
+              "NOTEPAD_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "pads": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 32
+          }
+        },
+        "volumes": {
+          "pads": {
+            "description": "Your pads, one plain-text file each, plus a small index of their titles."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiM5YTY3MDAiLz48cmVjdCB4PSIxNiIgeT0iMTIiIHdpZHRoPSIzMiIgaGVpZ2h0PSI0MiIgcng9IjQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjMgMjRoMThNMjMgMzJoMThNMjMgNDBoMTEiIHN0cm9rZT0iIzlhNjcwMCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/notepad"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
         "id": "pgp",
         "name": "PGP",
         "version": "0.4.0",
@@ -256,6 +409,57 @@
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxYTdmMzciLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjMyIiByPSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMzQgMzJoMjBNNDYgMzJ2OE01MiAzMnY2IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==",
       "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/pgp"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "todo",
+        "name": "To-do",
+        "version": "0.1.0",
+        "description": "To-do lists kept on this device: quick entry, due dates, notes and filters. No network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-todo@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "env": {
+              "TODO_LISTEN": "0.0.0.0:8080",
+              "TODO_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "lists": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 32
+          }
+        },
+        "volumes": {
+          "lists": {
+            "description": "Your to-do lists and tasks, in one small file."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZTdjODYiLz48cGF0aCBkPSJNMTMgMjFsNCA0IDctOE0xMyA0MWw0IDQgNy04IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzEgMjFoMjBNMzEgNDFoMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/todo"
     }
   ]
 }

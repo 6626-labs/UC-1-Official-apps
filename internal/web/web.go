@@ -6,6 +6,7 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"net"
@@ -87,6 +88,13 @@ func Headers(w http.ResponseWriter, csp string) {
 // credentials unless the user put them there.
 func Guard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Serve already guards every app; an app that wraps its own handler
+		// too must not get the checks (and the page buffering) twice.
+		if r.Context().Value(guardedKey{}) != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		r = r.WithContext(context.WithValue(r.Context(), guardedKey{}, true))
 		switch r.Method {
 		case http.MethodGet, http.MethodHead, http.MethodOptions:
 		default:
@@ -104,6 +112,8 @@ func Guard(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+type guardedKey struct{}
 
 // embedWriter marks HTML pages shown inside the dashboard (an iframe) with
 // <body data-embed>, so the shared style hides the app's own way back to the
