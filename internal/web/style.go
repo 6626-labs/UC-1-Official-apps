@@ -28,7 +28,7 @@ const CSS = `:root {
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
   --radius: 18px; --radius-sm: 10px;
-  --page: 760px;
+  --page: 1040px; /* the dashboard's width: every app page matches it */
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", "Helvetica Neue", "Cantarell", "Ubuntu", Arial, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "Liberation Mono", monospace;
@@ -72,10 +72,8 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; }
 .uc-actions button, .uc-actions .button { padding: 5px 14px; font-size: 13px; }
 
 /* Page */
-/* The bar and the page share one width: main.wide or main.narrow set it. */
-.wrap { max-width: var(--page); margin: 0 auto; padding: 28px 28px 80px; }
-body:has(main.wide) { --page: 1040px; }
-body:has(main.narrow) { --page: 640px; }
+/* The bar and the page share the dashboard's width and padding. */
+.wrap { max-width: var(--page); margin: 0 auto; padding: 36px 28px 80px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .card { background: var(--surface); border: 0; border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; margin: 16px 0; min-width: 0; }
 .card h2 { font-size: 19px; font-weight: 600; margin: 0 0 12px; }
@@ -133,7 +131,8 @@ pre { background: var(--code); border-radius: var(--radius-sm); padding: 12px 14
 code { font-family: var(--mono); font-size: 0.88em; }
 :not(pre) > code { background: var(--fill); padding: 1px 6px; border-radius: 6px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .uc-bar-in, .wrap { padding-left: 16px; padding-right: 16px; } }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .uc-bar-in { padding: 8px 12px; } .wrap { padding: 22px 16px 56px; } }
 `
 
 // Style is CSS ready for a template.

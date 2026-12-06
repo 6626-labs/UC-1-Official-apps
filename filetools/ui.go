@@ -102,7 +102,7 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 </head>
 <body>
 {{if eq .Mode "edit"}}{{bar "File Tools" "../"}}{{else}}{{bar "File Tools" "./"}}{{end}}{{barEnd}}
-<main class="wrap{{if eq .Mode "edit"}} wide{{end}}">
+<main class="wrap">
 {{if ne .Mode "edit"}}<nav class="tabs">
   <a href="inspect" {{if eq .Tab "inspect"}}class="on"{{end}}>Inspect</a>
   <a href="scrub" {{if eq .Tab "scrub"}}class="on"{{end}}>Remove metadata</a>

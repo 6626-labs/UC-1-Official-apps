@@ -120,7 +120,7 @@ select.ref { width: auto; }
 </head>
 <body>
 {{bar "Git" "./"}}{{barEnd}}
-<main class="wrap wide">
+<main class="wrap">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 
 {{define "repohead"}}

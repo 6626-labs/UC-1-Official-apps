@@ -53,7 +53,7 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Parse(`<!DOCTYP
 </head>
 <body>
 {{bar "Authenticator" "./"}}{{if eq .Mode "list" "add" "edit" "export"}}<form method="post" action="lock"><button class="quiet" type="submit">Lock</button></form>{{end}}{{barEnd}}
-<main class="wrap narrow">
+<main class="wrap">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
 

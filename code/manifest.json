@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "code",
   "name": "Code",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A lightweight code editor for projects kept on this device. Editing runs in the host browser; the UC-1 only stores the files. No network.",
   "icon": "icon.svg",
   "containers": {
