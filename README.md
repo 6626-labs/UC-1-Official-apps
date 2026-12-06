@@ -11,6 +11,10 @@ device and is opened from the UC-1 dashboard in the host computer's browser.
 | [Code](code/) | Lightweight code editor; editing runs in the browser, files stay on the device | 64 MiB | No |
 | [Git](git/) | Private Git repositories: browse in the browser, clone and push over HTTP | 192 MiB | Yes (USB host, Wi-Fi) for imports |
 | [File Tools](filetools/) | See and strip file metadata, redact PDFs and pictures, hash files, merge/split PDFs | 256 MiB | No |
+| [Notepad](notepad/) | Plain-text pads: write, search, upload and download .txt | 32 MiB | No |
+| [To-do](todo/) | To-do lists with due dates, notes and All/Active/Done filters | 32 MiB | No |
+| [Files](files/) | File storage on the device: folders, upload and download | 32 MiB | No |
+| [Markup](markup/) | Markdown and LaTeX documents with code, side-by-side and preview views | 48 MiB | No |
 
 ## Layout
 
@@ -60,7 +64,7 @@ of `code/editor` (`cd code/editor && npm ci && npm run build`).
 
 ```sh
 ./build.sh pgp          # one app
-./build.sh all          # all five
+./build.sh all          # all of them
 ./build.sh git --push   # push and write the digest into git/manifest.json
 ```
 
