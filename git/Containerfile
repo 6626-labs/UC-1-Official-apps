@@ -23,6 +23,8 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
 
 FROM alpine:3.22
 # git http-backend is in /usr/libexec/git-core, which the app adds to PATH.
-RUN apk add --no-cache git
+# git-daemon carries git-http-backend, which serves clone, fetch and push
+# over HTTP; the git package alone does not include it.
+RUN apk add --no-cache git git-daemon
 COPY --from=build /out/app /app
 ENTRYPOINT ["/app"]
