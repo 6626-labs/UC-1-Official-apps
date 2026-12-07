@@ -342,8 +342,7 @@ async function retry(it) {
     if (res.status === "sent") {
       removeRows(new Set([rowKey(it)]));
       toast("Sent." + (res.warning ? " " + res.warning : ""));
-      const f = S.folders[S.sel.acct];
-      if (f) { f.outbox = Math.max(0, f.outbox - 1); emit("folders", S.sel.acct); }
+      loadFolders(S.sel.acct, true);
     } else {
       it.error = res.error;
       it.preview = "Not sent: " + res.error;

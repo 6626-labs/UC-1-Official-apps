@@ -117,7 +117,7 @@ export function renderTree() {
     if (!open) continue;
     const group = [];
     if (f?.error) {
-      group.push(h("div.node.err-node", { style: { paddingLeft: "34px" } }, icon("warn"), h("span.label", { title: f.error }, "Could not load folders"),
+      group.push(h("div.node.err-node", { style: { paddingLeft: "34px" } }, icon("warn"), h("span.label", { title: f.error }, "Server unreachable"),
         h("button.link", { type: "button", on: { click: () => loadFolders(acct.id) } }, "Retry")));
     }
     const tree = f?.tree || [];

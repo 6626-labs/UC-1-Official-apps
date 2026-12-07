@@ -207,6 +207,7 @@ dialog.sheet.closing { animation: sheet-out 0.14s ease forwards; }
 .sheet-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px 10px; }
 .sheet-head h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheet-body { padding: 4px 18px 14px; overflow-y: auto; flex: 1; min-height: 0; }
+.sheet-foot button { white-space: nowrap; }
 .sheet-foot { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--hair); }
 dialog.sheet.small { width: min(420px, calc(100vw - 24px)); }
 dialog.sheet.small p { margin: 4px 0 8px; }
@@ -342,14 +343,18 @@ button.send .ic { width: 16px; height: 16px; }
   .back { display: inline-flex; }
   .sidebar .back { display: none; }
   .list-head { padding-left: 6px; }
-  .reader-bar .tool-group { padding-right: 4px; margin-right: 2px; }
+  .reader-bar { padding: 6px 4px; gap: 0; }
+  .reader-bar .tool-group { padding: 0; margin: 0; border: 0; gap: 0; }
+  .reader-bar button.tool { width: 29px; }
   .msg { padding: 14px 16px 8px; max-height: 45%; }
   .msg-date { display: none; }
   .accounts-tab { grid-template-columns: 1fr; }
   .grid-server { grid-template-columns: minmax(0, 1fr) 80px; }
   .grid-server .field:last-child { grid-column: 1 / -1; }
   dialog.sheet { margin-top: 8px; max-height: calc(100vh - 16px); }
-  dialog.compose-sheet { width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }
+  dialog.compose-sheet { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }
+  .sheet-foot { padding: 10px 12px; gap: 6px; }
+  .compose-status { display: none; }
   .tool-label { display: none; }
   button.tool.save { width: 32px; padding: 0; }
   .field-label { width: 52px; }
