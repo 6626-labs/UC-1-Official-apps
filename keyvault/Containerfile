@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+# Key Vault: pure Go, static binary on an empty image.
+#
+# Build from the repository root (the build context must include go.mod and
+# internal/):
+#   podman build --platform linux/arm64 -f keyvault/Containerfile -t uc1-keyvault .
+#
+# TODO: pin both base images by digest (image@sha256:...) before the first
+# signed release.
+
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY keyvault/ keyvault/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./keyvault
+
+FROM scratch
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
