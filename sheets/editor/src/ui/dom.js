@@ -93,7 +93,7 @@ export function menu(items, x, y, opts = {}) {
   document.body.append(el);
   const w = el.offsetWidth, hh = el.offsetHeight;
   el.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
-  el.style.top = Math.max(4, y + hh > innerHeight - 4 ? Math.max(4, y - hh) : y) + 'px';
+  el.style.top = Math.max(4, Math.min(y, innerHeight - hh - 4)) + 'px';
   const prev = document.activeElement;
   const onKey = (e) => {
     const i = buttons.indexOf(document.activeElement);

@@ -22,7 +22,9 @@ export async function showLibrary(root, open) {
     h('button', { type: 'button', 'aria-label': 'Grid', 'data-tip': 'Grid', on: { click: () => { view = 'grid'; setPref('sheets.view', view); draw(); } } }, icon('grid4', 16)),
     h('button', { type: 'button', 'aria-label': 'List', 'data-tip': 'List', on: { click: () => { view = 'list'; setPref('sheets.view', view); draw(); } } }, icon('list', 16)));
   const sortSel = h('select.lib-sort', { 'aria-label': 'Sort by', on: { change: (e) => { sort = e.target.value; setPref('sheets.sort', sort); draw(); } } }, h('option', { value: 'date', selected: sort === 'date' }, 'Date edited'), h('option', { value: 'name', selected: sort === 'name' }, 'Name'));
-  const bar = h('header.lib-bar', h('h1.lib-title', 'Sheets'), search, h('div.tb-spacer'), sortSel, viewSeg, importBtn, newBtn);
+  // On narrow screens the source list becomes a menu.
+  const placeSel = h('select.lib-place', { 'aria-label': 'Show', on: { change: (e) => { place = e.target.value; draw(); } } });
+  const bar = h('header.lib-bar', h('h1.lib-title', 'Sheets'), placeSel, search, h('div.tb-spacer'), sortSel, viewSeg, importBtn, newBtn);
   const status = h('p.lib-note', icon('saved', 14), 'Workbooks are saved on this UC-1. Editing happens in this browser.');
   root.replaceChildren(h('div.library', bar, h('div.lib-body', side, h('div.lib-content', main, status))));
 
@@ -31,6 +33,8 @@ export async function showLibrary(root, open) {
     draw();
   }
   function drawSide() {
+    placeSel.replaceChildren(h('option', { value: 'all' }, 'All workbooks'), ...lib.folders.map((f) => h('option', { value: 'f:' + f.id }, f.name)), h('option', { value: 'deleted' }, 'Recently deleted'));
+    placeSel.value = place;
     const item = (id, label, ic, count) => h('button.side-item' + (place === id ? '.on' : ''), { type: 'button', 'aria-current': place === id ? 'page' : null, on: { click: () => { place = id; draw(); }, contextmenu: (e) => { if (!id.startsWith('f:')) return; e.preventDefault(); folderMenu(id.slice(2), e.clientX, e.clientY); } } }, icon(ic, 17), h('span', label), count != null ? h('span.side-count', String(count)) : null);
     side.replaceChildren(
       h('div.side-head', 'Library'),

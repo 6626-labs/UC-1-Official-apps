@@ -266,7 +266,7 @@ export function buildCharts(ed) {
       const spec = fromRange(ed.book, sh, rg, false);
       if (!spec.series.length) { toast('Select cells with numbers first, with labels in the first row or column.', 'warn'); return; }
       const L = layout(sh);
-      const ch = { id: 'c' + Date.now().toString(36), type, x: L.cols.pos(rg.c2 + 1) + 16, y: L.rows.pos(rg.r1), w: 480, h: 300, title: spec.title || '', legend: 'bottom', grid: true, ...spec };
+      const ch = { id: 'c' + Date.now().toString(36), type, x: Math.max(L.cols.pos(rg.c2 + 1) + 16, L.cols.pos(sh.frozen.c) + 8), y: Math.max(L.rows.pos(rg.r1), L.rows.pos(sh.frozen.r) + 8), w: 480, h: 300, title: spec.title || '', legend: 'bottom', grid: true, ...spec };
       delete ch.title_;
       ed.tx('Insert chart', () => ed.book.setProp(sh, 'charts', sh.charts.concat([ch])));
       api.selected = ch.id;

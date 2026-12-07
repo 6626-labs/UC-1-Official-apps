@@ -162,7 +162,7 @@ button.small-btn { padding: 4px 11px; font-size: 12.5px; }
 .seg-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .seg-row > input, .seg-row > select { flex: 1; min-width: 0; }
 .fmt-preview { background: var(--fill); border-radius: 8px; padding: 7px 10px; font-variant-numeric: tabular-nums; text-align: right; }
-.swatch-btn { width: 44px; height: 24px; border-radius: 6px; padding: 0; box-shadow: inset 0 0 0 1px var(--border); }
+.swatch-btn { width: 44px; min-width: 44px; flex: none; height: 24px; border-radius: 6px; padding: 0; box-shadow: inset 0 0 0 1px var(--border); }
 .swatch-btn.empty { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--fill) 5px 7px) !important; }
 .table-styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .table-swatch { display: grid; grid-template-rows: 6px 6px 6px 6px; padding: 4px; gap: 1px; background: var(--paper); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--border); height: 40px; }
@@ -263,6 +263,7 @@ table.shortcuts td { padding: 6px 4px; font-size: 13px; }
 .lib-bar { display: flex; align-items: center; gap: 10px; padding: 12px 28px; background: var(--toolbar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--separator); }
 .lib-title { font-size: 20px; margin: 0 8px 0 0; }
 .lib-search { width: 280px; padding: 6px 12px; font-size: 13px; }
+.lib-place { display: none; width: auto; padding: 5px 26px 5px 10px; font-size: 13px; }
 .lib-sort { width: auto; padding: 5px 26px 5px 10px; font-size: 13px; }
 .lib-bar button { font-size: 13px; padding: 6px 14px; }
 .lib-body { flex: 1; min-height: 0; display: flex; }
@@ -320,6 +321,7 @@ table.shortcuts td { padding: 6px 4px; font-size: 13px; }
   .lib-bar { padding: 10px 16px; flex-wrap: wrap; }
   .lib-search { order: 10; width: 100%; }
   .lib-side { display: none; }
+  .lib-place { display: block; }
   .lib-main { padding: 14px 16px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .fn-browser { grid-template-columns: 1fr; height: auto; }
