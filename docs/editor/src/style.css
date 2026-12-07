@@ -179,6 +179,7 @@ button.link-btn:hover { background: none; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .ed-side, .ed-insp, .pop, .sheet, .toast { transition: none; } }
 .canvas { flex: 1; min-height: 0; overflow: auto; background: var(--canvas); overflow-anchor: none; outline: none; }
 .find-slot:empty { display: none; }
+.ed-status > * { white-space: nowrap; }
 .ed-status { flex: none; display: flex; align-items: center; gap: 12px; padding: 3px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--separator); background: var(--toolbar); min-height: 32px; }
 .st-btn { appearance: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; }
 .st-btn:hover { background: var(--hover); color: var(--text); }
@@ -314,7 +315,9 @@ label.mini input { width: 100%; }
 .ver-item.on { background: var(--on); }
 .ver-item:active { transform: none; }
 .ver-preview { background: var(--canvas); border-radius: 10px; overflow: auto; max-height: 56vh; padding: 16px; }
-.ver-doc { background: #fff; color: #1d1d1f; padding: 36px 44px; box-shadow: 0 1px 4px rgba(0,0,0,.12); min-height: 300px; font-family: var(--doc-font, "Helvetica Neue", Helvetica, Arial, sans-serif); font-size: 11pt; }
+.pm.ver-doc { width: auto; min-height: 300px; background: #fff; color: #1d1d1f; padding: 36px 44px; box-shadow: 0 1px 4px rgba(0,0,0,.12); min-height: 300px; font-family: var(--doc-font, "Helvetica Neue", Helvetica, Arial, sans-serif); font-size: 11pt; }
+.pm.ver-doc .toc-e { display: flex; justify-content: space-between; }
+.pm.ver-doc .toc-title { font-size: 14pt; }
 .ver-doc img { max-width: 100%; height: auto; }
 @media (max-width: 700px) { .ver { grid-template-columns: 1fr; } }
 

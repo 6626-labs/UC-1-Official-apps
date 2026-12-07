@@ -285,7 +285,7 @@ export class Editor {
   applyZoom() {
     const g = this.geometry();
     let z = this.zoom === "fit" ? Math.max(0.3, Math.min(2, (this.canvas.clientWidth - (innerWidth < 800 ? 16 : 64)) / (g.flow ? 820 : g.box.w))) : this.zoom;
-    if (this.zoom === "fit" && !g.flow && z > 1.25) z = 1.25;
+    if (this.zoom === "fit" && z > (g.flow ? 1 : 1.25)) z = g.flow ? 1 : 1.25;
     if (this.printing) z = 1;
     this.zoomFactor = z;
     this.zoomer.style.zoom = z;
