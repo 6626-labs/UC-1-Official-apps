@@ -245,8 +245,8 @@ export function next() { move(1); }
 export function prev() { move(-1); }
 
 function listKeys(e) {
-  if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); move(1, e.shiftKey); }
-  else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); move(-1, e.shiftKey); }
+  if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); move(1, e.shiftKey); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); move(-1, e.shiftKey); }
   else if ((e.key === "a" || e.key === "A") && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
     S.selected = new Set(S.list.items.map(rowKey));
