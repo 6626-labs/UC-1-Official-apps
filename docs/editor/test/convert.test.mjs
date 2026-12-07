@@ -329,3 +329,46 @@ test("find with regex and whole words", () => {
   assert.equal(findMatches(doc, buildRegex({ text: "c[a-z]+g", regex: true })).length, 1);
   assert.equal(buildRegex({ text: "(", regex: true }), undefined);
 });
+
+test("odt import", async () => {
+  const { zipSync, strToU8 } = await import("fflate");
+  const { readOdt } = await import("../src/io/odt-import.js");
+  const ns = `xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"`;
+  const content = `<?xml version="1.0"?><office:document-content ${ns}><office:automatic-styles>
+<style:style style:name="T1" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="T2" style:family="text"><style:text-properties fo:font-style="italic" fo:color="#ff0000"/></style:style>
+<style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style>
+<text:list-style style:name="L1"><text:list-level-style-number text:level="1"/><text:list-level-style-bullet text:level="2"/></text:list-style>
+</office:automatic-styles><office:body><office:text>
+<text:h text:outline-level="2">Heading two</text:h>
+<text:p text:style-name="P1">Centered <text:span text:style-name="T1">bold</text:span> and <text:span text:style-name="T2">red italic</text:span><text:s text:c="2"/>end<text:note><text:note-body><text:p>Note text</text:p></text:note-body></text:note></text:p>
+<text:p>A <text:a xlink:href="https://example.org/">link</text:a><text:tab/>tab<text:line-break/>next</text:p>
+<text:list text:style-name="L1"><text:list-item><text:p>One</text:p><text:list><text:list-item><text:p>Inner</text:p></text:list-item></text:list></text:list-item><text:list-item><text:p>Two</text:p></text:list-item></text:list>
+<table:table><table:table-column/><table:table-column/><table:table-row><table:table-cell table:number-columns-spanned="2"><text:p>Wide</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell><text:p>a</text:p></table:table-cell><table:table-cell><text:p>b</text:p></table:table-cell></table:table-row></table:table>
+<text:p><draw:frame svg:width="2in" svg:height="1in"><draw:image xlink:href="Pictures/x.png"/></draw:frame></text:p>
+</office:text></office:body></office:document-content>`;
+  const styles = `<?xml version="1.0"?><office:document-styles ${ns}><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="2cm" fo:margin-bottom="2cm" fo:margin-left="2.5cm" fo:margin-right="2.5cm"/></style:page-layout></office:automatic-styles></office:document-styles>`;
+  const bytes = zipSync({ "mimetype": strToU8("application/vnd.oasis.opendocument.text"), "content.xml": strToU8(content), "styles.xml": strToU8(styles), "Pictures/x.png": new Uint8Array(PNG) });
+  const { env, images } = readOdt(bytes, parseXML);
+  PMNode.fromJSON(schema, env.content).check();
+  assert.equal(env.page.size, "a4");
+  assert.equal(env.page.margins.left, 71);
+  assert.equal(findPara(env, "Heading two").attrs.style, "h2");
+  const c = findPara(env, "Centered");
+  assert.equal(c.attrs.align, "center");
+  assert.deepEqual(marksOf(c, "bold"), ["strong"]);
+  assert.deepEqual(marksOf(c, "red italic").sort(), ["color:#ff0000", "em"]);
+  assert.equal(c.content.find((n) => n.type === "footnote").attrs.text, "Note text");
+  const l = findPara(env, "link");
+  assert.ok(marksOf(l, "link").includes("link:https://example.org/"));
+  assert.ok(l.content.some((n) => n.type === "hard_break"));
+  assert.equal(findPara(env, "One").attrs.list, "number");
+  assert.equal(findPara(env, "Inner").attrs.list, "bullet");
+  assert.equal(findPara(env, "Inner").attrs.level, 1);
+  assert.equal(findPara(env, "Two").attrs.list, "number");
+  const table = blocks(env).find((b) => b.type === "table");
+  assert.equal(table.content[0].content[0].attrs.colspan, 2);
+  assert.equal(images.length, 1);
+  const img = blocks(env).flatMap((b) => b.content || []).find((n) => n.type === "image");
+  assert.equal(img.attrs.width, 192);
+});

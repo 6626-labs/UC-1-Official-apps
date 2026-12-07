@@ -5,7 +5,7 @@ import { join } from "node:path";
 const pkgs = [
   "prosemirror-model", "prosemirror-state", "prosemirror-view", "prosemirror-transform", "prosemirror-commands",
   "prosemirror-keymap", "prosemirror-history", "prosemirror-inputrules", "prosemirror-tables", "prosemirror-dropcursor",
-  "prosemirror-gapcursor", "orderedmap", "rope-sequence", "w3c-keyname", "docx", "fflate", "nanoid", "marked",
+  "prosemirror-gapcursor", "orderedmap", "rope-sequence", "w3c-keyname", "docx", "fflate", "marked",
 ];
 let out = "Third-party software bundled in the Docs editor (app.js and chunks/)\n===================================================================\n";
 for (const name of pkgs) {
