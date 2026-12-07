@@ -1,0 +1,16 @@
+{
+  "name": "uc1-sheets-editor",
+  "private": true,
+  "description": "Browser bundle for the UC-1 Sheets app: grid, formula engine, charts; ExcelJS for .xlsx in a lazily loaded chunk.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../static/sheets.js && esbuild src/style.css --bundle --minify --outfile=../static/sheets.css && esbuild src/xlsx-chunk.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../static/xlsx.js && node licenses.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0"
+  }
+}
