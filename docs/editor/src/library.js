@@ -166,7 +166,7 @@ export class Library {
       : [importBtn, newBtn];
     this.head.replaceChildren(
       h("div.lib-bar", sideBtn, h("h1", this.placeName()), h("span.lib-spacer"), search, sort, viewSeg, ...actions),
-      this.place === "trash" ? h("p.lib-note", "Documents here are removed for good after 30 days.") : null);
+      ...(this.place === "trash" ? [h("p.lib-note", "Documents here are removed for good after 30 days.")] : []));
   }
 
   async runSearch(q) {

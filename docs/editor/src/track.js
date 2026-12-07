@@ -54,11 +54,13 @@ export function track(tr, state, author) {
       const from = M.map(step.from, 1), to = M.map(step.to, -1);
       const sliceHasText = step.slice.size > 0;
       let insertedEnd = to;
+      let afterIns = ntr.steps.length;
       if (sliceHasText) {
         const id = adjacentId(ntr.doc, to, INS, author) || newId();
         const slice = new Slice(markFragment(step.slice.content, INS.create({ id, author, time })), step.slice.openStart, step.slice.openEnd);
         ntr.replace(to, to, slice);
         insertedEnd = ntr.mapping.slice(start).map(to, 1);
+        afterIns = ntr.steps.length;
       }
       if (step.to > step.from && to > from) {
         const id = adjacentId(ntr.doc, from, DEL, author) || adjacentId(ntr.doc, to, DEL, author) || newId();
@@ -79,7 +81,7 @@ export function track(tr, state, author) {
           caret = ntr.mapping.slice(start).map(forwardDelete ? to : from, forwardDelete ? 1 : -1);
         }
       }
-      if (sliceHasText) caret = ntr.mapping.slice(start).map(insertedEnd, 1);
+      if (sliceHasText) caret = ntr.mapping.slice(afterIns).map(insertedEnd, 1);
     } else {
       const mapped = step.map(M);
       if (mapped) ntr.maybeStep(mapped);

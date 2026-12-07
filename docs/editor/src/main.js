@@ -35,6 +35,7 @@ async function openEditor(id) {
     reopen: (docId) => { screen.dirty = false; show(); },
     contextMenu,
   });
+  root.editor = screen; // for debugging from the browser console
 }
 
 function go(id) {
