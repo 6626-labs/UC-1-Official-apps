@@ -150,7 +150,7 @@ export class Library {
 
   card(d) {
     const thumb = d.thumb ? h("img", { src: api.thumbURL(d.id, d.thumb), alt: "", loading: "lazy", draggable: "false" }) : h("div", { class: "nothumb" }, h("span", {}, d.title.slice(0, 1).toUpperCase()));
-    const c = h("div", { class: "card", role: "listitem" },
+    const c = h("div", { class: "dcard", role: "listitem" },
       h("button", { type: "button", class: "cthumb", "aria-label": `Open ${d.title}`, onclick: () => (d.deleted ? this.cardMenu(d, null, c) : this.open(d.id)), draggable: d.deleted ? "false" : "true" }, thumb),
       h("div", { class: "cmeta" },
         h("div", { class: "ct" }, h("span", { class: "ctitle", title: d.title }, d.title), h("button", { type: "button", class: "ib sm", title: "Deck options", "aria-label": `Options for ${d.title}`, onclick: (e) => this.cardMenu(d, e.currentTarget) }, icon("more"))),

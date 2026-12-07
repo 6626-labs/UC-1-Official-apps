@@ -33,7 +33,7 @@ import (
 var static embed.FS
 
 // csp is SelfScript plus media-src, so videos placed on slides can play.
-const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
+const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
 
 // mediaCSP is sent with files people uploaded: an SVG opened on its own
 // must not run scripts on the app's origin.

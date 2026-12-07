@@ -1,1 +1,0 @@
-import{a as b,b as c,c as d,d as e,e as f}from"./chunk-XRKWFJPJ.js";import"./chunk-FMHNK3LM.js";import{l as a}from"./chunk-35XYE4SH.js";import"./chunk-NM6J3ND7.js";export{b as TEMPLATES,d as addSlide,c as emptyDeck,e as fromTemplate,f as imageSlide,a as makeText};

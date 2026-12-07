@@ -190,6 +190,7 @@ export class Editor {
     this.root.replaceChildren(this.el);
     this.applyView();
     this.setStatus("saved");
+    this.updateUndo();
     this.onZoom = () => { this.zoomBtn.querySelector(".zv").textContent = this.canvas.zoom === "fit" ? "Fit" : Math.round(this.canvas.zoom * 100) + "%"; };
     this.insp.show(innerWidth >= 1000 ? "format" : null);
   }
@@ -255,6 +256,10 @@ export class Editor {
     this.sel = new Set(ids);
     this.canvas.drawSelection();
     if (!quiet || this.insp.tab) this.insp.refresh();
+  }
+
+  onEditChange(editing) {
+    if (editing && this.insp.tab === "format") this.insp.refresh();
   }
 
   selectAll() {

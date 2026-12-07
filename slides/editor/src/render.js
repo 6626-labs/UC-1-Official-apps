@@ -239,7 +239,7 @@ function tableEl(o, theme, opts) {
       if (cell.merged) return;
       const head = st.header && r === 0, first = st.firstCol && c === 0;
       let fill = cell.fill ? fillCss(cell.fill, theme) : head ? accent : first ? mix(accent, bg, 0.75) : st.band && r % 2 === (st.header ? 0 : 1) ? mix(accent, bg, 0.9) : "transparent";
-      const def = { size: st.size || 18, font: "+b", color: head ? "#FFFFFF" : "tx", b: head || first ? 1 : 0, align: cell.align || "l" };
+      const def = { size: st.size || 24, font: "+b", color: head ? "#FFFFFF" : "tx", b: head || first ? 1 : 0, align: cell.align || "l" };
       const span = cell.span ? ` rowspan="${cell.span[0]}" colspan="${cell.span[1]}"` : "";
       const bw = st.borderW === undefined ? 1 : st.borderW;
       const bstyle = bw ? `border:${bw * PT}px solid ${border};` : "";

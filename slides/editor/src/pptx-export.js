@@ -331,7 +331,7 @@ async function addObject(pptx, slide, o, theme, media, env, post) {
         row.map((cell, c) => {
           if (cell.merged) return null;
           const head = st.header && r === 0, first = st.firstCol && c === 0;
-          const def = { size: st.size || 18, font: "+b", color: head ? "#FFFFFF" : "tx", b: head || first ? 1 : 0, align: cell.align || "l" };
+          const def = { size: st.size || 24, font: "+b", color: head ? "#FFFFFF" : "tx", b: head || first ? 1 : 0, align: cell.align || "l" };
           const opts = { valign: VALIGN[cell.valign || "m"], margin: [7, 5, 7, 5] };
           if (cell.fill && cell.fill.type === "solid") opts.fill = { color: color(theme, cell.fill.color) };
           else if (head) opts.fill = { color: accent };

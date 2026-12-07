@@ -94,7 +94,7 @@ export function makeTable(x, y, w, h, rows = 3, cols = 3) {
     id: newId(), type: "table", x, y, w, h, rot: 0,
     cols: Array(cols).fill(cw), rows: Array(rows).fill(rh),
     cells: Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({ paras: [para("")] }))),
-    style: { header: true, band: true, firstCol: false, accent: "a1", size: 18 },
+    style: { header: true, band: true, firstCol: false, accent: "a1", size: 24 },
   };
 }
 

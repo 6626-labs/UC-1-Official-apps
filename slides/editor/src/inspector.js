@@ -367,14 +367,14 @@ export class Inspector {
       toggle("Banded rows", st.band, (v) => setSt("band", v)),
       toggle("First column", st.firstCol, (v) => setSt("firstCol", v)),
       row("Borders", num(st.borderW === undefined ? 1 : st.borderW, (v) => setSt("borderW", v), { min: 0, max: 12, step: 0.5, unit: "pt", label: "Border width" })),
-      row("Text size", num(st.size || 18, (v) => setSt("size", v), { min: 6, max: 96, unit: "pt", label: "Table text size" })),
+      row("Text size", num(st.size || 24, (v) => setSt("size", v), { min: 6, max: 96, unit: "pt", label: "Table text size" })),
       h("h3", {}, E && E.cell ? `Cell (row ${cell[0] + 1}, column ${cell[1] + 1})` : "Rows and columns"),
       h("p", { class: "muted small" }, E && E.cell ? "" : "Double-click a cell to edit it. Changes below apply at the cell being edited (or the first cell)."),
-      h("div", { class: "rowbtns wrap" },
+      h("div", { class: "rowbtns" },
         ...[["rowAbove", "Row above"], ["rowBelow", "Row below"], ["colLeft", "Column left"], ["colRight", "Column right"], ["delRow", "Delete row"], ["delCol", "Delete column"]].map(([op, l]) =>
           h("button", { type: "button", class: "quiet small", onclick: () => { if (ed.canvas.editing) ed.canvas.finishEdit(); ed.tableOp(o, op, cell); } }, l)),
       ),
-      h("div", { class: "rowbtns wrap" },
+      h("div", { class: "rowbtns" },
         h("button", { type: "button", class: "quiet small", onclick: () => merge(0, 1) }, "Merge right"),
         h("button", { type: "button", class: "quiet small", onclick: () => merge(1, 0) }, "Merge down"),
         c.span ? h("button", { type: "button", class: "quiet small", onclick: () => ed.objSet("Unmerge", (x) => {

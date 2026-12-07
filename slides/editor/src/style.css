@@ -46,7 +46,7 @@ kbd { font-family: var(--sans); font-size: 12px; background: var(--fill); border
 .searchbox .i { position: absolute; left: 9px; top: 9px; width: 16px; height: 16px; color: var(--muted); }
 .searchbox input { padding: 6px 10px 6px 30px; border-radius: 9px; font-size: 13.5px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 22px; }
-.card { min-width: 0; }
+.dcard { min-width: 0; }
 .cthumb { width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 12px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 14px rgba(0,0,0,.08); border: 1px solid var(--border); transition: transform .15s ease, box-shadow .15s ease; }
 .cthumb:hover { background: var(--surface); transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.1), 0 10px 26px rgba(0,0,0,.12); }
 .cthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -207,7 +207,7 @@ body.in-editor > .uc-bar { display: none; }
 .panel h3 { font-size: 12px; font-weight: 600; color: var(--text); margin: 16px 0 8px; }
 .panel input[type=text], .panel select { font-size: 13px; padding: 6px 9px; }
 .panel label { font-weight: 400; font-size: 12.5px; margin: 0; }
-.row { display: flex; align-items: center; gap: 8px; margin: 7px 0; min-height: 30px; }
+.row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 7px 0; min-height: 30px; flex-wrap: nowrap; }
 .row .rl { width: 74px; flex: none; font-size: 12.5px; color: var(--muted); }
 .row .rc { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; }
 .row .rc select, .row .rc input[type=text] { flex: 1; min-width: 0; }

@@ -534,6 +534,7 @@ export class Canvas {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); this.finishEdit(); this.wrap.focus(); return; }
     if (e.key === "Tab" && this.editing.cell) {
       e.preventDefault();
+      e.stopPropagation();
       const o = this.editing.obj;
       let [r, c] = this.editing.cell;
       do {
@@ -550,6 +551,7 @@ export class Canvas {
     }
     if (e.key === "Tab" && !this.editing.cell) {
       e.preventDefault();
+      e.stopPropagation();
       ed.paraOp(e.shiftKey ? "outdent" : "indent");
       return;
     }
@@ -592,7 +594,7 @@ export class Canvas {
     if (E.cell) {
       const st = o.style || {};
       const head = st.header && E.cell[0] === 0, first = st.firstCol && E.cell[1] === 0;
-      const def = { size: st.size || 18, font: "+b", color: head ? "#FFFFFF" : "tx", b: head || first ? 1 : 0 };
+      const def = { size: st.size || 24, font: "+b", color: head ? "#FFFFFF" : "tx", b: head || first ? 1 : 0 };
       const cell = o.cells[E.cell[0]][E.cell[1]];
       const ps = parseEditable(E.tb, def, theme, 1);
       if (JSON.stringify(ps) === JSON.stringify(cell.paras)) return;
