@@ -21,3 +21,5 @@ authdata/
 pgpdata/
 codedata/
 gitdata/
+/keyvault/keyvault
+keyvaultdata/
