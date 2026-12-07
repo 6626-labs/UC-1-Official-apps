@@ -55,7 +55,7 @@ export function openFolder({ acct, folder, keepSearch }) {
   S.selected = new Set();
   S.focusKey = null;
   if (!keepSearch) searchInput.value = "";
-  scopeEl.hidden = isLocal(folder) && folder !== "local:saved";
+  scopeEl.hidden = isLocal(folder);
   emit("select");
   emit("view", "list");
   emit("show-message", null);
