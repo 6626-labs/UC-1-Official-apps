@@ -1,0 +1,17 @@
+{
+  "name": "uc1-sheets-editor",
+  "private": true,
+  "description": "Browser bundle for the UC-1 Sheets app: grid, formula engine and charts, with the .xlsx/.ods converter (fflate) in a lazily loaded chunk. ExcelJS is used only by the tests.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../static/sheets.js && esbuild src/style.css --bundle --minify --outfile=../static/sheets.css && esbuild src/xlsx-chunk.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../static/xlsx.js && node licenses.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "exceljs": "4.4.0"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
+  }
+}
