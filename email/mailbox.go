@@ -159,7 +159,14 @@ func buildTree(list []*imap.ListData, status map[string]*imap.StatusData) []*Fol
 		}
 		paths = append(paths, d.Mailbox)
 	}
-	sort.Slice(paths, func(i, j int) bool { return strings.ToLower(paths[i]) < strings.ToLower(paths[j]) })
+	// Alphabetical, with provider containers such as [Gmail] last.
+	sort.Slice(paths, func(i, j int) bool {
+		bi, bj := strings.HasPrefix(paths[i], "["), strings.HasPrefix(paths[j], "[")
+		if bi != bj {
+			return bj
+		}
+		return strings.ToLower(paths[i]) < strings.ToLower(paths[j])
+	})
 	for _, p := range paths {
 		d := byPath[p]
 		f := &Folder{Path: p, Name: leaf(p, d.Delim), Role: roles[p], NoSelect: hasAttr(d, imap.MailboxAttrNoSelect)}

@@ -346,7 +346,10 @@ func (a *app) loadMessage(ctx context.Context, acct *Account, folder string, uid
 		v := &l.view
 		v.UID, v.Folder, v.Size, v.Date = uid, folder, m.RFC822Size, m.InternalDate
 		if env := m.Envelope; env != nil {
-			v.Subject, v.MessageID = env.Subject, env.MessageID
+			v.Subject = env.Subject
+			if env.MessageID != "" {
+				v.MessageID = "<" + strings.Trim(env.MessageID, "<>") + ">"
+			}
 			v.From, v.To, v.Cc, v.Bcc, v.ReplyTo = addrs(env.From), addrs(env.To), addrs(env.Cc), addrs(env.Bcc), addrs(env.ReplyTo)
 			if !env.Date.IsZero() {
 				v.Date = env.Date
