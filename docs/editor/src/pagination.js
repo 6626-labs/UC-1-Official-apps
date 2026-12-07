@@ -27,7 +27,8 @@ function mapBreaks(breaks, mapping) {
     if (r.deleted && b.kind !== "block") continue;
     const nb = { ...b, pos: r.pos };
     if (b.kind === "row") nb.rowPos = mapping.map(b.rowPos, 1);
-    if (out.length && out[out.length - 1].pos >= nb.pos) continue;
+    if (b.kind === "inner") { nb.tocPos = mapping.map(b.tocPos, 1); nb.pos = nb.tocPos + 0.5; }
+    if (out.length && (out[out.length - 1].pos > nb.pos || (out[out.length - 1].pos === nb.pos && nb.kind !== "inner"))) continue;
     out.push(nb);
   }
   return out;
@@ -48,7 +49,15 @@ function spacerInline(h) {
 
 function buildDecos(doc, breaks) {
   const decos = [];
+  const inner = new Map();
   for (const b of breaks) {
+    if (b.kind === "inner") {
+      const n = doc.nodeAt(b.tocPos);
+      if (!n || n.type.name !== "toc") continue;
+      if (!inner.has(b.tocPos)) inner.set(b.tocPos, []);
+      inner.get(b.tocPos).push(`${b.idx}:${Math.max(0, b.h).toFixed(2)}`);
+      continue;
+    }
     const h = Math.max(0, b.h);
     const key = `${b.kind}${h.toFixed(2)}`;
     if (b.kind === "block") {
@@ -67,6 +76,7 @@ function buildDecos(doc, breaks) {
       });
     }
   }
+  for (const [pos, list] of inner) decos.push(Decoration.node(pos, pos + 1, { "data-pg": list.join(",") }));
   return DecorationSet.create(doc, decos);
 }
 
@@ -249,7 +259,7 @@ export class Paginator {
       if (!dom || !dom.getBoundingClientRect) continue;
       const r = dom.getBoundingClientRect();
       let top = vis(r.top) - shiftAt(pos);
-      const bottom = vis(r.bottom) - shiftAt(end - 1);
+      const bottom = vis(r.bottom) - shiftAt(end - 0.25);
       if (forceNext) {
         forceNext = false;
         newPage("block", pos, top);
@@ -300,6 +310,20 @@ export class Paginator {
             }
             rp += row.nodeSize;
             rowIdx++;
+          }
+        } else if (node.type.name === "toc") {
+          // A long table of contents splits between entries.
+          const rows = dom.querySelectorAll(".toc-e");
+          const olds = old.filter((o) => o.kind === "inner" && o.tocPos === pos);
+          for (let i = 1; i < rows.length && !handled; i++) {
+            const extra = olds.filter((o) => o.idx <= i).reduce((sum, o) => sum + o.h, 0);
+            const rr = rows[i].getBoundingClientRect();
+            const rt = vis(rr.top) - shiftAt(pos) - extra;
+            const rb = vis(rr.bottom) - shiftAt(pos) - extra;
+            if (rb > limit && rt > pageStart + 1) {
+              newPage("inner", pos + 0.5, rt, { tocPos: pos, idx: i });
+              handled = true;
+            }
           }
         }
         if (handled) continue;

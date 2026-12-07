@@ -89,7 +89,7 @@ export class Editor {
       dispatchTransaction: (tr) => this.dispatch(tr),
       nodeViews: {
         image: (node, view, getPos) => new ImageView(node, view, getPos, (src) => this.resolveSrc(src), () => this.paginator && this.paginator.schedule(true)),
-        toc: (node, view, getPos) => new TocView(node, view, getPos, (pos) => this.updateToc(pos), (i) => this.jumpToHeading(i)),
+        toc: (node, view, getPos, decos) => new TocView(node, view, getPos, (pos) => this.updateToc(pos), (i) => this.jumpToHeading(i), decos),
         footnote: (node, view, getPos) => new FootnoteView(node, view, getPos, (pos, el) => footnoteDialog(this, pos, el)),
       },
       attributes: () => ({ spellcheck: this.env.settings.spellcheck === false ? "false" : "true", "aria-label": "Document", class: "pm-doc" }),

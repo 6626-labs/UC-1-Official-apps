@@ -330,7 +330,8 @@ label.mini input { width: 100%; }
 .cmt-rail { z-index: 3; pointer-events: none; left: auto; right: 0; width: 0; }
 .sheet-page { position: absolute; left: 0; width: 100%; background: #fff; box-shadow: 0 0 0 0.5px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.06); }
 @media (prefers-color-scheme: dark) { .sheet-page { box-shadow: 0 0 0 0.5px rgba(255,255,255,.08), 0 4px 18px rgba(0,0,0,.6); } }
-.pg-band { position: absolute; z-index: 0; left: 0; right: 0; background: linear-gradient(#fff 0, #fff var(--b1), transparent var(--b1), transparent var(--b2), #fff var(--b2)); }
+.pg-band { position: absolute; z-index: 0; left: 0; right: 0; background: linear-gradient(#fff 0, #fff var(--b1), var(--canvas) var(--b1), var(--canvas) var(--b2), #fff var(--b2)); }
+@media print { .pg-band { background: #fff; } }
 .pg-head, .pg-foot { position: absolute; display: flex; gap: 8px; font-size: 9pt; color: #6e6e73; font-family: var(--doc-font); pointer-events: auto; cursor: default; min-height: 14px; z-index: 1; }
 .pg-head span, .pg-foot span { flex: 1; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 .pg-head span:nth-child(2), .pg-foot span:nth-child(2) { text-align: center; }

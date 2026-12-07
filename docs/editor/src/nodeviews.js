@@ -98,7 +98,7 @@ export class ImageView {
 // TocView renders the table of contents with dot leaders and an Update
 // button. Entries are stored in the node so exports carry them.
 export class TocView {
-  constructor(node, view, getPos, onUpdate, onJump) {
+  constructor(node, view, getPos, onUpdate, onJump, decos) {
     this.node = node;
     this.dom = document.createElement("nav");
     this.dom.className = "toc";
@@ -106,8 +106,10 @@ export class TocView {
     this.onUpdate = () => onUpdate(getPos());
     this.onJump = onJump;
     this.render();
+    this.split((decos || []).map((d) => d.type && d.type.attrs && d.type.attrs["data-pg"]).find(Boolean) || "");
   }
   render() {
+    this.splits = null;
     const a = this.node.attrs;
     this.dom.replaceChildren();
     const head = document.createElement("div");
@@ -144,11 +146,28 @@ export class TocView {
       this.dom.append(row);
     });
   }
-  update(node) {
+  update(node, outer) {
     if (node.type !== this.node.type) return false;
-    this.node = node;
-    this.render();
+    const splits = (outer || []).map((d) => d.type && d.type.attrs && d.type.attrs["data-pg"]).find(Boolean) || "";
+    if (node !== this.node) { this.node = node; this.render(); }
+    this.split(splits);
     return true;
+  }
+  // split puts the page spacers the layout asks for between entries.
+  split(spec) {
+    if (spec === this.splits) return;
+    this.splits = spec;
+    this.dom.querySelectorAll(".pg-sp").forEach((e) => e.remove());
+    const rows = this.dom.querySelectorAll(".toc-e");
+    for (const part of spec ? spec.split(",") : []) {
+      const [i, hgt] = part.split(":");
+      const row = rows[+i];
+      if (!row) continue;
+      const sp = document.createElement("div");
+      sp.className = "pg-sp";
+      sp.style.height = hgt + "px";
+      row.before(sp);
+    }
   }
   stopEvent(e) { return e.type === "click" || e.type === "mousedown"; }
   ignoreMutation() { return true; }
