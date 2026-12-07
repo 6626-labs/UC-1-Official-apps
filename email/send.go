@@ -402,12 +402,18 @@ func (a *app) saveDraft(ctx context.Context, acct *Account, d *Draft) (map[strin
 	if d.DraftUID != 0 && d.DraftUID != uid {
 		_ = a.expunge(ctx, acct, drafts, []uint32{d.DraftUID})
 	}
-	a.removeUploads(d.Attachments)
 	if d.OutboxID != "" {
 		a.removeOutbox(acct.ID, d.OutboxID)
 	}
+	// Uploads stay on the device until the message is sent, so it can still
+	// be sent (or wait in the Outbox) when the server cannot be reached.
+	// Other attachments now come from the new draft.
 	atts := []AttRef{}
 	for i, at := range d.Attachments {
+		if at.Kind == "upload" {
+			atts = append(atts, at)
+			continue
+		}
 		atts = append(atts, AttRef{Kind: "imap", Folder: drafts, UID: uid, Part: strconv.Itoa(i + 2), Name: at.Name, Type: at.Type, Size: at.Size})
 	}
 	a.bodies.drop(acct.ID + "\x00" + drafts + "\x00")

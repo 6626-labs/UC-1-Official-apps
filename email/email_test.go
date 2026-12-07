@@ -522,11 +522,10 @@ func TestDraftsAndOutbox(t *testing.T) {
 	raw, _ := json.Marshal(saved["attachments"])
 	var atts []AttRef
 	_ = json.Unmarshal(raw, &atts)
-	if len(atts) != 1 || atts[0].Kind != "imap" || atts[0].UID != uid {
+	if len(atts) != 1 || atts[0].Kind != "upload" {
 		t.Fatalf("draft attachments %+v", atts)
 	}
-	// Saving again replaces the draft; its attachment now comes from the
-	// previous version on the server.
+	// Saving again replaces the draft.
 	d.HTML, d.DraftUID, d.Attachments = "<p>Second</p>", uid, atts
 	if c := e.do("POST", "api/draft", d, &saved); c != 200 {
 		t.Fatal(c, saved)
@@ -539,6 +538,10 @@ func TestDraftsAndOutbox(t *testing.T) {
 	e.do("GET", e.q("api/compose", "folder", "Drafts", "uid", strconv.Itoa(int(dp.Items[0].UID)), "mode", "edit"), nil, &ed)
 	if !strings.Contains(ed.HTML, "Second") || ed.DraftUID != dp.Items[0].UID || len(ed.Attachments) != 1 || ed.To[0] != "ada@example.org" {
 		t.Fatalf("edit draft %+v", ed)
+	}
+	// Attachments taken from the saved draft on the server.
+	if ed.Attachments[0].Kind != "imap" {
+		t.Fatalf("edit draft attachments %+v", ed.Attachments)
 	}
 	// Offline: the message waits in the Outbox.
 	e.fake.SMTPDown.Store(true)
@@ -962,5 +965,29 @@ func TestGoogleFlowPaste(t *testing.T) {
 	}
 	if tok, ok := a.flows.take(fl.id, "google"); !ok || tok.Refresh != "grt" {
 		t.Fatal(tok)
+	}
+}
+
+func TestOfflineSendWithUploadGoesToOutbox(t *testing.T) {
+	e := newEnv(t, 0)
+	att := upload(t, e, "offline.txt", []byte("kept on the device\n"), 1024)
+	d := Draft{Account: e.acct.ID, From: fakemail.User, To: []string{"ada@example.org"}, Subject: "Offline", HTML: "<p>Later</p>", Attachments: []AttRef{att}}
+	var saved map[string]any
+	if c := e.do("POST", "api/draft", d, &saved); c != 200 {
+		t.Fatal(c, saved)
+	}
+	d.DraftUID = uint32(saved["draftUid"].(float64))
+	e.a.pool.closeAll()
+	e.fake.Close() // the server is gone: no IMAP, no SMTP
+	var res SendResult
+	if c := e.do("POST", "api/send", d, &res); c != 200 || res.Status != "outbox" {
+		t.Fatal(c, res)
+	}
+	var obMsg struct {
+		Message MessageView `json:"message"`
+	}
+	e.do("GET", e.q("api/message", "src", "outbox", "id", res.ID), nil, &obMsg)
+	if len(obMsg.Message.Attachments) != 1 || obMsg.Message.Attachments[0].Name != "offline.txt" {
+		t.Fatalf("outbox copy %+v", obMsg.Message)
 	}
 }

@@ -461,10 +461,13 @@ func (a *app) writeAttachment(ctx context.Context, acct *Account, mw *mail.Write
 		}
 		enc, err := a.partEncoding(ctx, acct, at.Folder, at.UID, at.Part)
 		if err != nil {
-			return err
+			return userErr(502, "The attachment "+name+" is on the server and could not be fetched: "+err.Error())
 		}
 		src := &imapSource{a: a, acct: acct, folder: at.Folder, uid: at.UID}
-		return src.read(ctx, partInfo{Path: p, Encoding: enc}, 0, copyIn)
+		if err := src.read(ctx, partInfo{Path: p, Encoding: enc}, 0, copyIn); err != nil {
+			return userErr(502, "The attachment "+name+" is on the server and could not be fetched: "+err.Error())
+		}
+		return nil
 	case "outbox", "saved":
 		p, err := parsePath(at.Part)
 		if err != nil {
