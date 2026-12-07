@@ -367,6 +367,7 @@ type Addr struct {
 // Summary is one row of the message list.
 type Summary struct {
 	UID       uint32    `json:"uid"`
+	Folder    string    `json:"folder,omitempty"` // account-wide search only
 	From      Addr      `json:"from"`
 	To        []Addr    `json:"to,omitempty"`
 	Subject   string    `json:"subject"`
@@ -836,6 +837,46 @@ func (a *app) search(ctx context.Context, acct *Account, folder, q string, offse
 	return page, nil
 }
 
+// searchAccount searches every folder of one account (never several
+// accounts) and returns the newest matches.
+func (a *app) searchAccount(ctx context.Context, acct *Account, q string) (*Page, error) {
+	tree, err := a.folders(ctx, acct)
+	if err != nil {
+		return nil, err
+	}
+	var paths []string
+	var walk func([]*Folder)
+	walk = func(fs []*Folder) {
+		for _, f := range fs {
+			if !f.NoSelect && f.Role != "all" && len(paths) < 40 {
+				paths = append(paths, f.Path)
+			}
+			walk(f.Children)
+		}
+	}
+	walk(tree)
+	page := &Page{Items: []Summary{}}
+	for _, p := range paths {
+		res, err := a.search(ctx, acct, p, q, 0)
+		if err != nil {
+			continue
+		}
+		page.Total += res.Total
+		for _, it := range res.Items {
+			it.Folder = p
+			page.Items = append(page.Items, it)
+		}
+	}
+	sort.Slice(page.Items, func(i, j int) bool { return page.Items[i].Date.After(page.Items[j].Date) })
+	if len(page.Items) > 100 {
+		page.Items = page.Items[:100]
+	}
+	if page.Total > len(page.Items) {
+		page.Total = len(page.Items) // only the newest are listed
+	}
+	return page, nil
+}
+
 // FolderState is what a refresh reports for one folder.
 type FolderState struct {
 	Path    string `json:"path"`
@@ -903,6 +944,31 @@ func (a *app) setFlags(ctx context.Context, acct *Account, folder string, uids [
 			if err := ic.c.Store(set, &imap.StoreFlags{Op: imap.StoreFlagsDel, Silent: true, Flags: del}, nil).Close(); err != nil {
 				return err
 			}
+		}
+		return nil
+	})
+	if err != nil {
+		return friendly(acct.IMAP.Host, err)
+	}
+	return nil
+}
+
+// setFlagsAll changes flags on every message of a folder.
+func (a *app) setFlagsAll(ctx context.Context, acct *Account, folder string, add, del []imap.Flag) error {
+	err := a.pool.with(ctx, acct, func(ic *imapConn) error {
+		n, _, err := ic.selectBox(folder)
+		if err != nil || n == 0 {
+			return err
+		}
+		var set imap.SeqSet
+		set.AddRange(1, n)
+		if len(add) > 0 {
+			if err := ic.c.Store(set, &imap.StoreFlags{Op: imap.StoreFlagsAdd, Silent: true, Flags: add}, nil).Close(); err != nil {
+				return err
+			}
+		}
+		if len(del) > 0 {
+			return ic.c.Store(set, &imap.StoreFlags{Op: imap.StoreFlagsDel, Silent: true, Flags: del}, nil).Close()
 		}
 		return nil
 	})

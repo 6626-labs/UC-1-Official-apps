@@ -506,7 +506,13 @@ func (a *app) apiSearch(w http.ResponseWriter, r *http.Request) {
 	offset, _ := strconv.Atoi(q.Get("offset"))
 	ctx, cancel := opCtx(r)
 	defer cancel()
-	p, err := a.search(ctx, acct, folder, query, offset)
+	var p *Page
+	var err error
+	if folder == "*" {
+		p, err = a.searchAccount(ctx, acct, query)
+	} else {
+		p, err = a.search(ctx, acct, folder, query, offset)
+	}
 	if err != nil {
 		writeErr(w, err)
 		return
@@ -832,9 +838,13 @@ type actionReq struct {
 	To        string   `json:"to"`
 	Role      string   `json:"role"`
 	Permanent bool     `json:"permanent"`
+	All       bool     `json:"all"` // every message of the folder (mark all as read)
 }
 
 func (req *actionReq) check(w http.ResponseWriter) bool {
+	if req.All && req.Folder != "" {
+		return true
+	}
 	if req.Folder == "" || len(req.UIDs) == 0 || len(req.UIDs) > 1000 {
 		writeErr(w, userErr(400, "Choose one or more messages."))
 		return false
@@ -869,7 +879,13 @@ func (a *app) apiFlags(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := opCtx(r)
 	defer cancel()
-	if err := a.setFlags(ctx, acct, req.Folder, req.UIDs, toFlags(req.Add), toFlags(req.Remove)); err != nil {
+	var err error
+	if req.All {
+		err = a.setFlagsAll(ctx, acct, req.Folder, toFlags(req.Add), toFlags(req.Remove))
+	} else {
+		err = a.setFlags(ctx, acct, req.Folder, req.UIDs, toFlags(req.Add), toFlags(req.Remove))
+	}
+	if err != nil {
 		writeErr(w, err)
 		return
 	}
@@ -879,7 +895,7 @@ func (a *app) apiFlags(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) apiMove(w http.ResponseWriter, r *http.Request) {
 	var req actionReq
-	if !readJSON(w, r, &req) || !req.check(w) {
+	if !readJSON(w, r, &req) || req.All || !req.check(w) {
 		return
 	}
 	acct, ok := a.account(w, req.Acct)
@@ -938,7 +954,7 @@ func (a *app) apiMove(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) apiDelete(w http.ResponseWriter, r *http.Request) {
 	var req actionReq
-	if !readJSON(w, r, &req) || !req.check(w) {
+	if !readJSON(w, r, &req) || req.All || !req.check(w) {
 		return
 	}
 	acct, ok := a.account(w, req.Acct)

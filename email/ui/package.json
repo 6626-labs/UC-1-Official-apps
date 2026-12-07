@@ -1,0 +1,13 @@
+{
+  "name": "uc1-mail-ui",
+  "private": true,
+  "type": "module",
+  "description": "Browser code for the UC-1 Mail app: vanilla JavaScript, no runtime dependencies.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../static/app.js && esbuild src/style.css --bundle --minify --legal-comments=none --outfile=../static/app.css",
+    "test": "node --test test/logic.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
