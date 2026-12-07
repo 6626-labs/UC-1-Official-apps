@@ -27,6 +27,11 @@ on:
           - todo
           - files
           - markup
+          - keyvault
+          - email
+          - docs
+          - sheets
+          - slides
 
 permissions:
   contents: read
