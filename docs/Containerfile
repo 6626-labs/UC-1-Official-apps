@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+# Docs: pure Go. The editor bundle (docs/static/) is committed and embedded,
+# so this build needs no Node.js. Rebuild it with
+# `cd docs/editor && npm ci && npm run build` when docs/editor changes.
+#
+# Build from the repository root (the build context must include go.mod and
+# internal/):
+#   podman build --platform linux/arm64 -f docs/Containerfile -t uc1-docs .
+#
+# TODO: pin both base images by digest (image@sha256:...) before the first
+# signed release.
+
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY docs/ docs/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./docs
+
+FROM scratch
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]

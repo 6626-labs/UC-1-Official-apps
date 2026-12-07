@@ -12,20 +12,23 @@ export const PAGE_SIZES = {
 };
 
 export const PX = 96 / 72; // CSS pixels per point
+// Line spacing is stored as Word's "multiple" (1 = single, 2 = double);
+// CSS line-height is that times LINE_CSS.
+export const LINE_CSS = 1.2;
 
 // Paragraph styles: name, run defaults and spacing (points). Body text
 // takes the document's font and size.
 export const STYLES = {
-  title: { name: "Title", size: 26, bold: true, before: 0, after: 4, line: 1.1, keep: true },
-  subtitle: { name: "Subtitle", size: 14, color: "#6e6e73", before: 0, after: 12, line: 1.2, keep: true },
-  h1: { name: "Heading 1", size: 20, bold: true, before: 18, after: 6, line: 1.15, keep: true, level: 1 },
-  h2: { name: "Heading 2", size: 16, bold: true, before: 14, after: 4, line: 1.15, keep: true, level: 2 },
-  h3: { name: "Heading 3", size: 13, bold: true, before: 12, after: 3, line: 1.2, keep: true, level: 3 },
-  h4: { name: "Heading 4", size: 11, bold: true, italic: true, before: 10, after: 2, line: 1.2, keep: true, level: 4 },
-  body: { name: "Body", before: 0, after: 8, line: 1.3 },
-  quote: { name: "Quote", italic: true, color: "#555555", indent: 24, before: 4, after: 10, line: 1.35 },
-  code: { name: "Code", font: "Menlo", size: 10, before: 0, after: 0, line: 1.35, shade: "#f3f3f5" },
-  caption: { name: "Caption", size: 9, italic: true, color: "#6e6e73", before: 2, after: 10, line: 1.25 },
+  title: { name: "Title", size: 26, bold: true, before: 0, after: 4, line: 1.0, keep: true },
+  subtitle: { name: "Subtitle", size: 14, color: "#6e6e73", before: 0, after: 12, line: 1.0, keep: true },
+  h1: { name: "Heading 1", size: 20, bold: true, before: 18, after: 6, line: 1.0, keep: true, level: 1 },
+  h2: { name: "Heading 2", size: 16, bold: true, before: 14, after: 4, line: 1.0, keep: true, level: 2 },
+  h3: { name: "Heading 3", size: 13, bold: true, before: 12, after: 3, line: 1.0, keep: true, level: 3 },
+  h4: { name: "Heading 4", size: 11, bold: true, italic: true, before: 10, after: 2, line: 1.0, keep: true, level: 4 },
+  body: { name: "Body", before: 0, after: 8, line: 1.1 },
+  quote: { name: "Quote", italic: true, color: "#555555", indent: 24, before: 4, after: 10, line: 1.1 },
+  code: { name: "Code", font: "Menlo", size: 10, before: 0, after: 0, line: 1.05, shade: "#f3f3f5" },
+  caption: { name: "Caption", size: 9, italic: true, color: "#6e6e73", before: 2, after: 10, line: 1.05 },
 };
 export const STYLE_ORDER = ["title", "subtitle", "h1", "h2", "h3", "h4", "body", "quote", "code", "caption"];
 
@@ -151,3 +154,6 @@ export function pageBox(env) {
 export function pageKey(env) {
   return `${env.page.size}-${env.page.orientation}`;
 }
+
+// List items are indented one step per level; the marker hangs in the step.
+export const LIST_STEP = 22;

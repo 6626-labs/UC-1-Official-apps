@@ -12,7 +12,7 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { columnResizing, tableEditing, goToNextCell } from "prosemirror-tables";
 import { schema } from "./schema.js";
-import { normalize, pageBox, pageKey as envPageKey, STYLES, fontStack } from "./model.js";
+import { normalize, pageBox, pageKey as envPageKey, STYLES, fontStack, LINE_CSS, LIST_STEP } from "./model.js";
 import { listPlugin, listTab, exitEmptyItem, backspaceItem, toggleList, changeLevel } from "./lists.js";
 import * as C from "./commands.js";
 import { pagePlugin, Paginator, PageLayer, pageKey } from "./pagination.js";
@@ -75,9 +75,10 @@ export class Editor {
     this.findSlot = h("div.find-slot");
     this.statusEl = h("footer.ed-status");
     this.styleEl = h("style");
+    this.paperStyle = h("style");
     const main = h("div.ed-main", this.findSlot, this.canvas, this.statusEl);
     this.body = h("div.ed-body", this.sidebarEl, main, this.inspectorEl);
-    r.append(h("div.editor", this.toolbarEl, this.body), this.styleEl);
+    r.append(h("div.editor", this.toolbarEl, this.body), this.styleEl, this.paperStyle);
     this.sideOpen = innerWidth > 1100 && localGet("docs.side") !== "0";
     this.inspOpen = innerWidth > 900 && localGet("docs.insp") !== "0";
     this.applyPanels();
@@ -269,6 +270,7 @@ export class Editor {
     s.setProperty("--ml", box.left + "px");
     s.setProperty("--doc-font", fontStack(this.env.font));
     s.setProperty("--doc-size", this.env.fontSize + "pt");
+    this.paperStyle.textContent = paperCSS();
     this.applyZoom();
     this.paginator.schedule(true);
   }
@@ -767,6 +769,26 @@ export class Editor {
     this.view.destroy();
     this.root.replaceChildren();
   }
+}
+
+// paperCSS turns the paragraph style table into the editor's stylesheet.
+export function paperCSS() {
+  let css = "";
+  for (const [k, st] of Object.entries(STYLES)) {
+    const r = [];
+    if (st.size) r.push(`font-size:${st.size}pt`);
+    r.push(`font-weight:${st.bold ? 700 : 400}`);
+    if (st.italic) r.push("font-style:italic");
+    if (st.color) r.push(`color:${st.color}`);
+    if (st.font) r.push(`font-family:${fontStack(st.font)}`);
+    r.push(`padding-top:${st.before || 0}pt`, `padding-bottom:${st.after || 0}pt`, `line-height:${(st.line || 1) * LINE_CSS}`);
+    if (st.indent) r.push(`padding-left:${st.indent}pt`);
+    if (st.shade) r.push(`background:${st.shade}`, "padding-left:6pt", "padding-right:6pt");
+    css += `.pm [data-s="${k}"]{${r.join(";")}}`;
+  }
+  css += ".pm p[data-list][data-s]{padding-bottom:2pt}";
+  for (let l = 0; l < 9; l++) css += `.pm [data-list][data-level="${l}"]{padding-left:${LIST_STEP * (l + 1)}pt}`;
+  return css;
 }
 
 export function countWords(text) {

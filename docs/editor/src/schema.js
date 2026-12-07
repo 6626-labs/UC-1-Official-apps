@@ -4,7 +4,7 @@
 // and .docx conversion simple.
 import { Schema } from "prosemirror-model";
 import { tableNodes } from "prosemirror-tables";
-import { FONTS, fontStack, fontFromCSS, cssColor } from "./model.js";
+import { FONTS, fontStack, fontFromCSS, cssColor, LINE_CSS } from "./model.js";
 
 export const STYLE_TAGS = { title: "p", subtitle: "p", h1: "h1", h2: "h2", h3: "h3", h4: "h4", body: "p", quote: "p", code: "p", caption: "p" };
 const HEADINGS = ["h1", "h2", "h3", "h4"];
@@ -35,7 +35,7 @@ function paraAttrsFromDOM(dom, style) {
   if (align === "start") align = "left";
   if (align === "end") align = "right";
   if (!["left", "center", "right", "justify"].includes(align)) align = null;
-  const lh = s.lineHeight && /^[\d.]+$/.test(s.lineHeight) ? num(s.lineHeight) : null;
+  const lh = s.lineHeight && /^[\d.]+$/.test(s.lineHeight) ? Math.round(num(s.lineHeight) / LINE_CSS * 100) / 100 : null;
   const list = dom.getAttribute("data-list");
   return {
     style: dom.getAttribute("data-s") || style,
@@ -60,7 +60,7 @@ export function paraDOMAttrs(node) {
   if (a.first) css.push(`text-indent:${a.first}pt`);
   if (a.before != null) css.push(`padding-top:${a.before}pt`);
   if (a.after != null) css.push(`padding-bottom:${a.after}pt`);
-  if (a.line != null) css.push(`line-height:${a.line}`);
+  if (a.line != null) css.push(`line-height:${Math.round(a.line * LINE_CSS * 1000) / 1000}`);
   const attrs = { "data-s": a.style };
   if (css.length) attrs.style = css.join(";");
   if (a.indent) attrs["data-indent"] = a.indent;
