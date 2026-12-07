@@ -132,7 +132,8 @@ export function parasHtml(ps, theme, def, scale = 1, prompt = "") {
     for (const r of runs) {
       const parts = r.t.split("\n").map(esc).join("<br>");
       const s = runStyle(r, theme, scale, def);
-      inner += s ? `<span style="${s}">${parts}</span>` : `<span>${parts}</span>`;
+      const refs = (r.font && r.font[0] === "+" ? ` data-f="${r.font}"` : "") + (r.color && r.color[0] !== "#" ? ` data-c="${r.color}"` : "");
+      inner += s ? `<span style="${s}"${refs}>${parts}</span>` : `<span>${parts}</span>`;
     }
     if (!inner) inner = "<br>";
     html += `<p style="${st}"${list ? ` data-list="${list}"` : ""} data-lvl="${lvl}">${inner}</p>`;
@@ -157,7 +158,7 @@ function textEl(o, theme, opts, area) {
   const tx = document.createElement("div");
   tx.className = "tx";
   const [al, at, ar, ab] = area || [0, 0, 0, 0];
-  tx.style.cssText = `left:${o.w * al}px;top:${o.h * at}px;right:${o.w * ar}px;bottom:${o.h * ab}px;inset:${o.h * at}px ${o.w * ar}px ${o.h * ab}px ${o.w * al}px;padding:${inset[1]}px ${inset[2]}px ${inset[3]}px ${inset[0]}px;justify-content:${{ t: "flex-start", m: "center", b: "flex-end" }[t.valign] || "flex-start"}`;
+  tx.style.cssText = `inset:${o.h * at}px ${o.w * ar}px ${o.h * ab}px ${o.w * al}px;padding:${inset[1]}px ${inset[2]}px ${inset[3]}px ${inset[0]}px;justify-content:${{ t: "flex-start", m: "center", b: "flex-end" }[t.valign] || "flex-start"}`;
   const tb = document.createElement("div");
   tb.className = "tb";
   tb.style.cssText = textBlockStyle(def, theme, scale);
@@ -197,7 +198,7 @@ function arrowHead(kind, tip, from, w) {
 }
 
 // Lines shorten their ends under a solid arrowhead so the tip is sharp.
-export function lineMarkup(o, theme, ox, oy) {
+export function lineMarkup(o, theme, ox, oy, hit = false) {
   const ln = o.line || { color: "tx", w: 2 };
   const w = (ln.w || 2) * PT;
   const a = { x: o.a.x - ox, y: o.a.y - oy }, b = { x: o.b.x - ox, y: o.b.y - oy };
@@ -216,7 +217,8 @@ export function lineMarkup(o, theme, ox, oy) {
     d = `M${a2.x},${a2.y}C${mx},${a2.y} ${mx},${b2.y} ${b2.x},${b2.y}`;
   } else d = `M${a2.x},${a2.y}L${b2.x},${b2.y}`;
   const stroke = svgStroke({ ...ln, w: ln.w || 2 }, theme);
-  let m = `<path d="${d}" fill="none" ${stroke} stroke-linecap="round"/>`;
+  let m = hit ? `<path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(24, w + 16)}" pointer-events="stroke" class="hit"/>` : "";
+  m += `<path d="${d}" fill="none" ${stroke} stroke-linecap="round"/>`;
   const fromHead = o.curve === "elbow" ? { x: (a.x + b.x) / 2, y: a.y } : a;
   const fromTail = o.curve === "elbow" ? { x: (a.x + b.x) / 2, y: b.y } : b;
   m += `<g fill="${color}" stroke="${color}">${arrowHead(ln.head, a, o.curve ? fromHead : b, w)}${arrowHead(ln.tail, b, o.curve ? fromTail : a, w)}</g>`;
@@ -335,7 +337,7 @@ export function objectEl(o, theme, opts) {
       if (o.opacity !== undefined && o.opacity < 1) style += `opacity:${o.opacity};`;
       if (opts.hidden && opts.hidden.has(o.id)) style += "visibility:hidden;";
       const filt = shadowCss(o.shadow, theme);
-      el.append(svgEl(lineMarkup(o, theme, o.x - pad, o.y - pad), o.w + 2 * pad, o.h + 2 * pad, filt ? `filter:${filt}` : ""));
+      el.append(svgEl(lineMarkup(o, theme, o.x - pad, o.y - pad, opts.mode === "edit"), o.w + 2 * pad, o.h + 2 * pad, filt ? `filter:${filt}` : ""));
       el.style.pointerEvents = "none";
       break;
     }
