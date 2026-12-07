@@ -142,8 +142,11 @@ function render(opts = {}) {
     h("a.att", { href: api.url("api/part", srcParams(it, { part: a.part })), download: a.name, title: "Download " + a.name },
       icon(a.type.startsWith("image/") ? "image" : "clip"), h("span.att-name", a.name), h("span.att-size", formatSize(a.size)), icon("download", "dl")))) : null;
   const hdrBox = showHeaders ? h("pre.raw-headers", { tabindex: "0", "aria-label": "All headers" }, cur.rawHeaders || "Loading…") : null;
+  // The frame never runs scripts (no allow-scripts here, and the body's own
+  // CSP has "sandbox" without allow-same-origin and no script-src), so the
+  // mail document always gets an opaque origin from its response headers.
   const frame = h("iframe.msg-body", {
-    title: "Message text", sandbox: "allow-popups allow-popups-to-escape-sandbox", referrerpolicy: "no-referrer",
+    title: "Message text", sandbox: "allow-same-origin allow-popups allow-popups-to-escape-sandbox", referrerpolicy: "no-referrer",
     src: api.url("api/body", srcParams(it, { images: images ? 1 : "", plain: plain ? 1 : "" })),
   });
   clear(content, h("article.msg", head, notes, attEl, hdrBox), frame);

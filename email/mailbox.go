@@ -696,6 +696,7 @@ func htmlToText(s string, max int) string {
 	var b strings.Builder
 	skip := 0
 	listDepth := 0
+	pendingSpace := false
 	for {
 		tt := z.Next()
 		switch tt {
@@ -703,16 +704,18 @@ func htmlToText(s string, max int) string {
 			return strings.TrimSpace(squeezeBlank(b.String()))
 		case html.TextToken:
 			if skip == 0 {
-				t := strings.Join(strings.Fields(string(z.Text())), " ")
-				if t != "" {
-					if b.Len() > 0 && !strings.HasSuffix(b.String(), "\n") && !strings.HasSuffix(b.String(), " ") {
-						raw := string(z.Raw())
-						if raw != "" && (raw[0] == ' ' || raw[0] == '\n' || raw[0] == '\t') {
-							b.WriteByte(' ')
-						}
-					}
-					b.WriteString(t)
+				raw := string(z.Text())
+				t := strings.Join(strings.Fields(raw), " ")
+				lead := raw != "" && strings.ContainsRune(" \n\t\r", rune(raw[0]))
+				if t == "" {
+					pendingSpace = pendingSpace || lead
+					break
 				}
+				if (pendingSpace || lead) && b.Len() > 0 && !strings.HasSuffix(b.String(), "\n") && !strings.HasSuffix(b.String(), " ") {
+					b.WriteByte(' ')
+				}
+				b.WriteString(t)
+				pendingSpace = strings.ContainsRune(" \n\t\r", rune(raw[len(raw)-1]))
 			}
 		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
 			name, _ := z.TagName()
@@ -726,6 +729,7 @@ func htmlToText(s string, max int) string {
 				}
 			case "br":
 				b.WriteString("\n")
+				pendingSpace = false
 			case "p", "div", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "table", "pre":
 				if !strings.HasSuffix(b.String(), "\n") && b.Len() > 0 {
 					b.WriteString("\n")

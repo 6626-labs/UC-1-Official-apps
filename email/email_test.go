@@ -306,7 +306,7 @@ func TestReadAndSanitize(t *testing.T) {
 	resp.Body.Close()
 	body := string(raw)
 	csp := resp.Header.Get("Content-Security-Policy")
-	if !strings.Contains(csp, "sandbox") || strings.Contains(csp, "https:") || strings.Contains(csp, "script-src") {
+	if !strings.Contains(csp, "sandbox") || strings.Contains(csp, "allow-same-origin") || strings.Contains(csp, "allow-scripts") || strings.Contains(csp, "https:") || strings.Contains(csp, "script-src") {
 		t.Fatalf("csp %q", csp)
 	}
 	for _, bad := range []string{"<script", "alert(", "onclick", "tracker.example", "javascript:", "<iframe", "<form", "<input", "<style>body{background"} {
@@ -385,6 +385,9 @@ func TestSanitizer(t *testing.T) {
 	allowed := sanitizeHTML(in, sanitizeOpts{RemoteImages: true}).HTML
 	if !strings.Contains(allowed, `src="http://t.example/a.png"`) || !strings.Contains(allowed, `url(&#34;https://t.example/b.png&#34;)`) {
 		t.Fatalf("remote images on request: %s", allowed)
+	}
+	if got := htmlToText("<p>Thanks for the notes, <b>both</b>!</p><p>Next</p>", 0); got != "Thanks for the notes, both!\n\nNext" {
+		t.Fatalf("html to text %q", got)
 	}
 	if got := textToHTML("Hi <b>\n> quoted https://x.example/a?b=1.\n>> deeper"); !strings.Contains(got, `&lt;b&gt;`) || strings.Count(got, `<blockquote`) != 2 || !strings.Contains(got, `href="https://x.example/a?b=1"`) {
 		t.Fatalf("text: %s", got)

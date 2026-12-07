@@ -119,7 +119,7 @@ export function iconButton(name, label, onClick, key) {
 let openLayer = null;
 
 // Layers go into the open modal dialog, if any, so they show above it.
-const layerHost = () => [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+const layerHost = () => [...document.querySelectorAll("dialog[open]:not(.closing)")].pop() || document.body;
 
 export function closeLayer() {
   if (openLayer) {
@@ -222,7 +222,13 @@ export function sheet({ title, body, footer, cls = "", onClose, label }) {
     if (closed) return;
     closed = true;
     dlg.classList.add("closing");
-    const done = () => { dlg.close(); dlg.remove(); prev?.focus?.(); onClose?.(); };
+    const done = () => {
+      if (toastBox && dlg.contains(toastBox)) document.body.append(toastBox);
+      dlg.close();
+      dlg.remove();
+      prev?.focus?.();
+      onClose?.();
+    };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) done();
     else setTimeout(done, 140);
   };
@@ -239,7 +245,7 @@ export function toast(msg, { error = false, action, actionLabel, ms = 4200 } = {
     document.body.append(toastBox);
   }
   // Inside an open dialog, toasts must be in its top layer to show.
-  const dlg = [...document.querySelectorAll("dialog[open]")].pop();
+  const dlg = [...document.querySelectorAll("dialog[open]:not(.closing)")].pop();
   (dlg || document.body).append(toastBox);
   const t = h("div.toast" + (error ? ".error" : ""), error ? icon("warn") : null, h("span", msg),
     action ? h("button.link", { type: "button", on: { click: () => { t.remove(); action(); } } }, actionLabel) : null);

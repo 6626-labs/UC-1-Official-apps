@@ -169,7 +169,8 @@ export async function openCompose(opts = {}) {
 function build(acctId, d, mode) {
   let acct = acctById(acctId);
   let plain = !!d.plain;
-  let dirty = false, saving = null, timer = null, sending = false;
+  let dirty = false, saving = null, timer = null, sending = false, ready = false;
+  const status = h("span.compose-status", { role: "status", "aria-live": "polite" });
   let draftUid = d.draftUid || 0, outboxId = d.outboxId || "";
   const atts = (d.attachments || []).map((a) => ({ ...a, done: true }));
 
@@ -197,6 +198,7 @@ function build(acctId, d, mode) {
   });
 
   const changed = () => {
+    if (!ready) return;
     dirty = true;
     status.textContent = "";
     clearTimeout(timer);
@@ -338,7 +340,6 @@ function build(acctId, d, mode) {
   const fileInput = h("input", { type: "file", multiple: true, hidden: true, on: { change: () => { addFiles([...fileInput.files]); fileInput.value = ""; } } });
   drawAtts();
 
-  const status = h("span.compose-status", { role: "status", "aria-live": "polite" });
   const payload = () => {
     const [, addr] = from.value.split("\u0000");
     return {
@@ -474,8 +475,7 @@ function build(acctId, d, mode) {
     addFiles([...e.dataTransfer.files]);
   });
   setPlain(plain);
-  dirty = false;
-  clearTimeout(timer);
+  ready = true;
   // Focus where the person starts typing.
   setTimeout(() => {
     if (mode === "forward" || !to.count()) to.input.focus();

@@ -68,8 +68,7 @@ function head() {
   titleEl.textContent = S.sel.folder ? (l?.query ? "Search results" : folderName(S.sel.acct, S.sel.folder)) : "Mail";
   let sub = a ? a.label || a.email : "";
   if (l && !l.loading && l.total != null) {
-    const unread = l.items.filter((i) => !i.seen && !i.id).length;
-    sub += " · " + (l.total === 1 ? "1 message" : l.total + " messages") + (unread && !l.query ? " · " + unread + " unread shown" : "");
+    sub += " · " + (l.total === 1 ? "1 message" : l.total + " messages");
   }
   subEl.textContent = sub;
   document.title = (titleEl.textContent || "Mail") + (a ? " — " + (a.label || a.email) : "") + " — Mail";
