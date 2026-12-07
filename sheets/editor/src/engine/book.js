@@ -65,7 +65,7 @@ export class Sheet {
     this.hiddenRows = new Set(); this.hiddenCols = new Set(); this.filterRows = new Set();
     this.frozen = { r: 0, c: 0 };
     this.merges = [];
-    this.cf = []; this.dv = []; this.filter = null; this.charts = []; this.tables = [];
+    this.cf = []; this.dv = []; this.filter = null; this.charts = []; this.tables = []; this.pivots = [];
     this.gridlines = true; this.defW = 88; this.defH = 22;
     this.print = { area: null, fit: 'width', gridlines: false, landscape: false, repeatRows: 0 };
     this.ranges = new RangeIndex();
@@ -702,7 +702,6 @@ export class Book {
     this.sheets.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     this.reindex();
     this.tx.structural = true;
-    this.track.order = true;
     this.changes.order = true;
   }
 
@@ -923,7 +922,7 @@ export function adjustRange(rg, axis, at, n) {
 
 // ---- sheet (de)serialisation ------------------------------------------------------------------
 
-const META = ['color', 'hidden', 'frozen', 'merges', 'cf', 'dv', 'filter', 'charts', 'tables', 'gridlines', 'defW', 'defH', 'print'];
+const META = ['color', 'hidden', 'frozen', 'merges', 'cf', 'dv', 'filter', 'charts', 'tables', 'pivots', 'gridlines', 'defW', 'defH', 'print'];
 export function sheetJSON(sh, withCells = true) {
   const j = { id: sh.id, name: sh.name };
   for (const k of META) j[k] = sh[k];
@@ -948,7 +947,7 @@ function applySheetMeta(sh, j) {
   sh.hiddenRows = new Set(j.hiddenRows || []); sh.hiddenCols = new Set(j.hiddenCols || []); sh.filterRows = new Set(j.filterRows || []);
   sh.frozen = sh.frozen || { r: 0, c: 0 };
   sh.print = { area: null, fit: 'width', gridlines: false, landscape: false, repeatRows: 0, ...(sh.print || {}) };
-  for (const k of ['merges', 'cf', 'dv', 'charts', 'tables']) if (!Array.isArray(sh[k])) sh[k] = [];
+  for (const k of ['merges', 'cf', 'dv', 'charts', 'tables', 'pivots']) if (!Array.isArray(sh[k])) sh[k] = [];
   sh.layoutVersion++;
 }
 function cellFromJSON(a) {
