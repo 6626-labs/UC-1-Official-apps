@@ -66,11 +66,15 @@ export class Grid {
     this.scroller.tabIndex = -1;
     this.spacer = document.createElement('div');
     this.spacer.className = 'grid-spacer';
+    // Charts float over the scrolling part of the sheet, clipped so they
+    // never cover frozen rows or columns.
+    this.clipBox = document.createElement('div');
+    this.clipBox.className = 'grid-clip';
     this.layer = document.createElement('div');
     this.layer.className = 'grid-layer';
-    this.spacer.append(this.layer);
+    this.clipBox.append(this.layer);
     this.scroller.append(this.spacer);
-    host.append(this.canvas, this.scroller);
+    host.append(this.canvas, this.scroller, this.clipBox);
     this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.extentR = 200; this.extentC = 30;
     this.pending = false;
@@ -183,6 +187,9 @@ export class Grid {
     ctx.fillStyle = C.frozen;
     if (m.fc) ctx.fillRect(m.RH + m.fw * this.z - 1, CH, 1.5, this.h);
     if (m.fr) ctx.fillRect(m.RH, CH + m.fh * this.z - 1, this.w, 1.5);
+    const cl = m.RH + m.fw * this.z, ct = CH + m.fh * this.z;
+    Object.assign(this.clipBox.style, { left: cl + 'px', top: ct + 'px', width: Math.max(0, this.scroller.clientWidth - cl) + 'px', height: Math.max(0, this.scroller.clientHeight - ct) + 'px' });
+    this.layer.style.transform = `translate(${-this.scroller.scrollLeft}px, ${-this.scroller.scrollTop}px)`;
     this.lastDraw = performance.now() - t0;
     this.ed.afterRender && this.ed.afterRender();
   }
@@ -437,20 +444,16 @@ export class Grid {
     const sel = ed.sel;
     if (sel && !ed.hideSelection) {
       const multi = sel.ranges.length > 1;
-      for (const rg of sel.ranges) {
-        const [x, y, w, hh] = rect(rg.r1, rg.c1, rg.r2, rg.c2);
-        if (rg.r1 !== rg.r2 || rg.c1 !== rg.c2 || multi) {
-          ctx.fillStyle = C.selFill; ctx.fillRect(x, y, w, hh);
-        }
-      }
-      // Active cell stays clear.
       const am = sh.mergeAt(sel.r, sel.c) || { r1: sel.r, c1: sel.c, r2: sel.r, c2: sel.c };
       const [ax, ay, aw, ah] = rect(am.r1, am.c1, am.r2, am.c2);
-      const cell = sh.get(sel.r, sel.c);
-      ctx.fillStyle = (cell && ed.book.style(cell.s).bg) || C.paper;
-      if (sel.ranges.some((rg) => rg.r1 !== rg.r2 || rg.c1 !== rg.c2) || multi) {
-        // Repaint the active cell without the tint by redrawing it.
-        ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.restore();
+      ctx.fillStyle = C.selFill;
+      for (const rg of sel.ranges) {
+        if (rg.r1 === rg.r2 && rg.c1 === rg.c2 && !multi) continue;
+        const [x, y, w, hh] = rect(rg.r1, rg.c1, rg.r2, rg.c2);
+        // The active cell stays clear, like Excel.
+        ctx.beginPath(); ctx.rect(x, y, w, hh);
+        if (sel.r >= rg.r1 && sel.r <= rg.r2 && sel.c >= rg.c1 && sel.c <= rg.c2) ctx.rect(ax, ay, aw, ah);
+        ctx.fill('evenodd');
       }
       const last = sel.ranges[sel.ranges.length - 1];
       const [lx, ly, lw, lh] = rect(last.r1, last.c1, last.r2, last.c2);

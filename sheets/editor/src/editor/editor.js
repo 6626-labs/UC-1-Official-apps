@@ -2,7 +2,7 @@
 // and the commands behind the toolbar, menus and inspector.
 import { Book, snap } from '../engine/book.js';
 import { MAXR, MAXC, cellName, rangeName, colName, parseRange, parseCell, numToText, isErr, toNum, quoteSheet } from '../engine/core.js';
-import { shiftFormula, rewriteRefs, parse } from '../engine/parser.js';
+import { shiftFormula, rewriteRefs, parse, tokenize } from '../engine/parser.js';
 import { isDateFormat, changeDecimals, formatText } from '../engine/numfmt.js';
 import { Grid, display, fontOf, CH } from '../grid/grid.js';
 import { layout } from '../grid/layout.js';
@@ -349,6 +349,7 @@ export class Editor {
     const cell = sheet.get(r, c);
     const old = cell && !cell.anchor ? snap(cell) : { v: null, f: null, s: cell ? cell.s : 0, n: null };
     const e = Book.entry(text);
+    if (e.f != null) e.f = closeFormula(e.f);
     if (e.f != null) {
       try { parse(e.f); } catch (err) {
         dialog({ title: 'There is a problem with this formula', body: h('p', err.message + ' Check the parentheses, commas and quotes, or start the entry with an apostrophe (\') to keep it as text.'), actions: [{ label: 'Edit formula', primary: true }] });
@@ -1152,7 +1153,7 @@ export class Editor {
     const rc = this.grid.cellRect(s.r, s.c);
     if (dv.type === 'list' && dv.dropdown !== false) this.listArrow = { r: s.r, c: s.c };
     if (dv.inputMsg) {
-      tip.replaceChildren(dv.inputTitle ? h('b', dv.inputTitle) : null, h('div', dv.inputMsg));
+      tip.replaceChildren(...[dv.inputTitle ? h('b', dv.inputTitle) : null, h('div', dv.inputMsg)].filter(Boolean));
       tip.hidden = false;
       tip.style.left = Math.min(this.grid.w - 220, rc.x + 10) + 'px';
       tip.style.top = rc.y + rc.h + 6 + 'px';
@@ -1223,6 +1224,16 @@ export class Editor {
   }
 }
 
+// Adds the closing quote and parentheses people leave off, like Excel.
+export function closeFormula(f) {
+  const toks = tokenize(f);
+  let depth = 0, out = f;
+  for (const t of toks) { if (t.type === 'lp') depth++; if (t.type === 'rp') depth--; }
+  const last = toks[toks.length - 1];
+  if (last && last.type === 'str' && last.open) out += '"';
+  if (depth > 0) out += ')'.repeat(depth);
+  return out;
+}
 function sameMerge(sheet, rg) { const m = sheet.mergeAt(rg.r1, rg.c1); return m && m.r1 === rg.r1 && m.c1 === rg.c1 && m.r2 === rg.r2 && m.c2 === rg.c2; }
 function absRange(r) { return r.r1 === r.r2 && r.c1 === r.c2 ? `$${colName(r.c1)}$${r.r1 + 1}` : `$${colName(r.c1)}$${r.r1 + 1}:$${colName(r.c2)}$${r.r2 + 1}`; }
 function norm2(t) { return (t || '').replace(/\r\n?/g, '\n').replace(/\n$/, ''); }

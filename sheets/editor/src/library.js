@@ -50,13 +50,13 @@ export async function showLibrary(root, open) {
     const heading = place === 'all' ? 'All workbooks' : place === 'deleted' ? 'Recently deleted' : lib.folders.find((f) => 'f:' + f.id === place)?.name || '';
     const sub = place === 'deleted' ? h('p.muted.small', 'Workbooks here are removed for good after 30 days.') : null;
     if (!books.length) {
-      main.replaceChildren(h('h2.lib-h', heading), sub, h('div.lib-empty', icon(place === 'deleted' ? 'trash' : 'sheet', 40),
+      main.replaceChildren(...[h('h2.lib-h', heading), sub, h('div.lib-empty', icon(place === 'deleted' ? 'trash' : 'sheet', 40),
         h('p', query ? 'No workbooks match your search.' : place === 'deleted' ? 'Nothing was deleted recently.' : 'No workbooks here yet.'),
-        place !== 'deleted' && !query ? h('div.actions', h('button', { type: 'button', on: { click: () => chooseTemplate() } }, 'New workbook'), h('button.quiet', { type: 'button', on: { click: importInto } }, 'Import a file')) : null));
+        place !== 'deleted' && !query ? h('div.actions', h('button', { type: 'button', on: { click: () => chooseTemplate() } }, 'New workbook'), h('button.quiet', { type: 'button', on: { click: importInto } }, 'Import a file')) : null)].filter(Boolean));
       return;
     }
     const cards = books.map((b) => card(b));
-    main.replaceChildren(h('h2.lib-h', heading), sub, h(view === 'grid' ? 'div.cards' : 'div.rows', { role: 'list' }, cards));
+    main.replaceChildren(...[h('h2.lib-h', heading), sub, h(view === 'grid' ? 'div.cards' : 'div.rows', { role: 'list' }, cards)].filter(Boolean));
   }
   function card(b) {
     const deleted = place === 'deleted';

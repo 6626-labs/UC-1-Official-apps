@@ -36,7 +36,7 @@ button.small-btn { padding: 4px 11px; font-size: 12.5px; }
 .tb:disabled { opacity: 0.35; cursor: default; background: transparent; }
 .tb-label { font-weight: 500; }
 .tb-select { width: auto; padding: 4px 24px 4px 9px; font-size: 13px; height: 30px; border-radius: 7px; background-color: var(--fill); }
-.tb-select.font { width: 128px; } .tb-select.size { width: 62px; } .tb-select.fmt { width: 116px; }
+.tb-select.font { width: 128px; } .tb-select.size { width: 72px; } .tb-select.fmt { width: 116px; }
 
 /* ---- toolbar ---- */
 .toolbar { background: var(--toolbar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--separator); position: relative; z-index: 5; }
@@ -80,7 +80,8 @@ button.small-btn { padding: 4px 11px; font-size: 12.5px; }
 .grid-canvas { position: absolute; inset: 0; pointer-events: none; }
 .grid-scroll { position: absolute; inset: 0; overflow: auto; outline: none; }
 .grid-spacer { position: relative; }
-.grid-layer { position: absolute; inset: 0; pointer-events: none; }
+.grid-clip { position: absolute; overflow: hidden; pointer-events: none; z-index: 3; }
+.grid-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .keysink { position: absolute; width: 2px; height: 2px; opacity: 0; padding: 0; border: 0; resize: none; overflow: hidden; z-index: 0; pointer-events: none; }
 .resize-guide { position: absolute; background: var(--accent); z-index: 6; pointer-events: none; }
 .resize-guide.c { top: 0; bottom: 0; width: 1.5px; }

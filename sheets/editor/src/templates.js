@@ -21,7 +21,7 @@ const head = { b: true, fc: '#ffffff', bg: '#2f5597' };
 const title = { fs: 20, b: true, fc: '#1d1d1f' };
 const sub = { fc: '#6e6e73' };
 const total = { b: true, bt: 'thin #2f5597', bb: 'double #2f5597' };
-const widths = (b, sh, list) => { sh.colW = new Map(list.map((w, i) => [i, w])); sh.layoutVersion++; };
+const widths = (b, sh, list) => { sh.colW = new Map(list.map((w, i) => [i, w])); sh.rowH.set(0, 36); sh.layoutVersion++; };
 
 export const TEMPLATES = [
   { id: 'blank', name: 'Blank', desc: 'An empty workbook.', make: () => Book.blank('Sheet 1') },

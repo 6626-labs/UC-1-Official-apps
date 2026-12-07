@@ -374,10 +374,10 @@ export function validation(ed) {
   const crit = h('div');
   const draw = () => {
     const t = type.value;
-    crit.replaceChildren(
+    crit.replaceChildren(...[
       t === 'list' ? field('Items or range', list) : null, t === 'list' ? h('label.inline', dropdown, 'Show a dropdown in the cell') : null,
       ['whole', 'decimal', 'date', 'time', 'length'].includes(t) ? h('div', field('Data', op), h('div.seg-row', a, op.value.includes('etween') ? b : null)) : null,
-      t === 'custom' ? field('Formula', formula, 'The value is allowed when the formula is TRUE.') : null);
+      t === 'custom' ? field('Formula', formula, 'The value is allowed when the formula is TRUE.') : null].filter(Boolean));
   };
   type.addEventListener('change', draw); op.addEventListener('change', draw);
   draw();

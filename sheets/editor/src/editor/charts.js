@@ -226,14 +226,13 @@ export function buildCharts(ed) {
       const sh = ed.sheet, layer = ed.grid.layer, z = ed.zoom;
       const dark = matchMedia('(prefers-color-scheme: dark)').matches;
       const keep = new Set();
-      const L = layout(sh), RH = ed.grid.RH || 46;
       for (const ch of sh.charts) {
         keep.add(ch.id);
         let el = api.els.get(ch.id);
         if (!el) { el = makeEl(ch.id); api.els.set(ch.id, el); }
         if (el.parentNode !== layer) layer.append(el);
         const W = Math.max(120, ch.w), H = Math.max(90, ch.h);
-        Object.assign(el.style, { left: RH + ch.x * z + 'px', top: CH + ch.y * z + 'px', width: W * z + 'px', height: H * z + 'px' });
+        place(el, ch.x, ch.y, W, H);
         el.classList.toggle('on', api.selected === ch.id);
         const key = JSON.stringify(ch) + ed.book.calcCount + dark;
         if (el._key !== key) {
@@ -277,6 +276,12 @@ export function buildCharts(ed) {
     },
     inspector() { return chartInspector(ed, api); },
   };
+  // Position inside the clipped chart layer (origin at the first
+  // scrolling row and column).
+  function place(el, x, y, w, hh) {
+    const L = layout(ed.sheet), z = ed.zoom, fw = L.cols.pos(ed.sheet.frozen.c), fh = L.rows.pos(ed.sheet.frozen.r);
+    Object.assign(el.style, { left: (x - fw) * z + 'px', top: (y - fh) * z + 'px', width: w * z + 'px', height: hh * z + 'px' });
+  }
   function makeEl(id) {
     const el = h('div.chart', { tabindex: 0, role: 'figure', 'aria-label': 'Chart. Press Delete to remove it.' }, h('div.chart-body'), ...['nw', 'ne', 'sw', 'se'].map((k) => h('div.chart-handle.' + k, { 'data-h': k })));
     el.addEventListener('pointerdown', (e) => {
@@ -303,8 +308,7 @@ export function buildCharts(ed) {
           if (handle.includes('n')) { hh = Math.max(120, hh - dy); y = start.y + start.h - hh; }
         }
         el._geom = { x, y, w, h: hh };
-        const RH = ed.grid.RH || 46;
-        Object.assign(el.style, { left: RH + x * z + 'px', top: CH + y * z + 'px', width: w * z + 'px', height: hh * z + 'px' });
+        place(el, x, y, w, hh);
       };
       const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); if (moved && el._geom) api.update(id, el._geom, handle ? 'Resize chart' : 'Move chart'); el._geom = null; };
       el.addEventListener('pointermove', mv);
@@ -314,6 +318,7 @@ export function buildCharts(ed) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); api.remove(id); }
       if (e.key === 'Escape') { api.selected = null; el.classList.remove('on'); ed.inspector.refresh(); ed.focusGrid(); }
     });
+    el.addEventListener('wheel', (e) => { ed.grid.scroller.scrollBy(e.deltaX, e.deltaY); e.preventDefault(); }, { passive: false });
     el.addEventListener('dblclick', () => { ed.toggleInspector(true); ed.inspector.show('chart'); });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); import('../ui/dom.js').then(({ menu }) => menu([{ label: 'Chart options', action: () => { ed.toggleInspector(true); ed.inspector.show('chart'); } }, { label: 'Delete chart', danger: true, action: () => api.remove(id) }], e.clientX, e.clientY)); });
     return el;
