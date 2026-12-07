@@ -79,7 +79,7 @@ export class Editor {
     const main = h("div.ed-main", this.findSlot, this.canvas, this.statusEl);
     this.body = h("div.ed-body", this.sidebarEl, main, this.inspectorEl);
     r.append(h("div.editor", this.toolbarEl, this.body), this.styleEl, this.paperStyle);
-    this.sideOpen = innerWidth > 1100 && localGet("docs.side") !== "0";
+    this.sideOpen = innerWidth > 1100 && localGet("docs.side") === "1";
     this.inspOpen = innerWidth > 900 && localGet("docs.insp") !== "0";
     this.applyPanels();
 
@@ -120,8 +120,15 @@ export class Editor {
     this.sidebar = buildSidebar(this);
     this.status = buildStatusBar(this);
     this.applyPage();
+    this.layer.render(this.layoutInfo, this.geometry(), this.env, { title: this.meta.title });
     this.updateCommentStyles();
     this.canvas.addEventListener("scroll", () => this.status.onScroll(), { passive: true });
+    // On narrow screens the panels float over the page; touching the page closes them.
+    this.canvas.addEventListener("pointerdown", () => {
+      if (innerWidth > 800) return;
+      if (this.sideOpen) this.toggleSidebar(false);
+      if (this.inspOpen) this.toggleInspector(false);
+    });
     this.fg.addEventListener("dblclick", () => this.openInspector("layout"));
     this.ro = new ResizeObserver(() => { if (this.zoom === "fit") this.applyZoom(); });
     this.ro.observe(this.canvas);

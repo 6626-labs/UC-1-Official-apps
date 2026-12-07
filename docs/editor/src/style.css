@@ -432,7 +432,9 @@ label.mini input { width: 100%; }
   .dc-words, .list-head span:nth-child(3) { display: none; }
   .tb-back .tb-text { display: none; }
   .doc-title { max-width: 120px; }
-  .tb-mid { justify-content: flex-start; }
+  .ed-toolbar { flex-wrap: wrap; row-gap: 4px; }
+  .tb-left { flex: 1; min-width: 0; }
+  .tb-mid { order: 3; flex: 1 0 100%; justify-content: flex-start; }
   .side-open .ed-side, .insp-open .ed-insp { position: absolute; top: 0; bottom: 0; z-index: 8; box-shadow: var(--shadow-pop); }
   .side-open .ed-side { left: 0; }
   .insp-open .ed-insp { right: 0; }

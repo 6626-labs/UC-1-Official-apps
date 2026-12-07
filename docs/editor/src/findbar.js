@@ -53,6 +53,7 @@ export function openFind(ed, opts = {}) {
       h("button.quiet.small-btn", { type: "button", onclick: () => { replaceOne(ed.view, rep.value); upd(); } }, "Replace"),
       h("button.quiet.small-btn", { type: "button", onclick: () => { const n = replaceAll(ed.view, rep.value); upd(); toast(n ? `Replaced ${n}.` : "Nothing to replace."); } }, "Replace all"),
       iconBtn("close", "Close (Esc)", close)));
+  bar.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
   const off = ed.on(() => upd());
   ed.findSlot.append(bar);
   ed.findBar = bar;
