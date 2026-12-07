@@ -21,16 +21,16 @@ import (
 // Limits. A document's JSON holds text and structure only; pictures are
 // separate files, so even a long report stays well under maxDoc.
 const (
-	maxDoc        = 6 << 20  // document.json
-	maxText       = 2 << 20  // text.txt, the plain text kept for search
-	maxPreview    = 4 << 10  // the card preview the editor sends
-	maxImage      = 8 << 20  // one picture
-	maxImages     = 400      // pictures per document
-	maxTitle      = 120      // characters
-	maxFolders    = 200      // folders
-	maxDocs       = 5000     // documents, deleted ones included
-	maxAutoVers   = 20       // automatic versions kept per document
-	maxNamedVers  = 50       // named versions kept per document
+	maxDoc        = 6 << 20 // document.json
+	maxText       = 2 << 20 // text.txt, the plain text kept for search
+	maxPreview    = 4 << 10 // the card preview the editor sends
+	maxImage      = 8 << 20 // one picture
+	maxImages     = 400     // pictures per document
+	maxTitle      = 120     // characters
+	maxFolders    = 200     // folders
+	maxDocs       = 5000    // documents, deleted ones included
+	maxAutoVers   = 20      // automatic versions kept per document
+	maxNamedVers  = 50      // named versions kept per document
 	autoEvery     = 10 * time.Minute
 	trashKeep     = 30 * 24 * time.Hour
 	maxSearchHits = 50
