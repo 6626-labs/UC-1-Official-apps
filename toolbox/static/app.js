@@ -12,6 +12,7 @@ function current() {
 }
 
 let favourites = [];
+let carried = null;
 
 async function saveFavourites() {
   const res = await fetch("favourites", { method: "PUT", body: JSON.stringify(favourites) });
@@ -66,6 +67,7 @@ function renderTool() {
     return [spec.id, field];
   });
   const output = el("textarea", { className: "mono", readOnly: true, id: "out" });
+  const links = el("div", { className: "row" });
   const picture = el("img", { alt: "Barcode", hidden: true });
   const save = el("a", { textContent: "Download PNG", download: "barcode.png", className: "button quiet", hidden: true });
   const error = el("p", { className: "err", role: "alert" });
@@ -87,6 +89,11 @@ function renderTool() {
     if (isImage) picture.src = save.href = result;
     output.hidden = copyButton.hidden = isImage;
     output.value = isImage ? "" : result;
+    links.replaceChildren(...(t.links ? t.links(values) : []).map((l) => {
+      const b = el("button", { textContent: l.text });
+      b.onclick = () => { carried = l.input; location.hash = l.id; };
+      return b;
+    }));
     error.textContent = problem;
   };
   for (const [, f] of inputs) f.addEventListener("input", run);
@@ -112,8 +119,11 @@ function renderTool() {
   const buttons = el("div", { className: "row" }, copyButton, save, star);
   if (t.random) buttons.prepend(again);
   main.prepend(el("h2", { textContent: t.name }));
-  main.append(error, el("label", { htmlFor: "out", textContent: "Result" }), output, picture, buttons);
-  if (t.random || !t.inputs.length) run();
+  main.append(error, el("label", { htmlFor: "out", textContent: "Result" }), output, picture, links, buttons);
+  const target = carried !== null && inputs.find(([id]) => id === "in");
+  if (target) target[1].value = carried;
+  carried = null;
+  if (target || t.random || !t.inputs.length) run();
 }
 
 const refresh = () => { renderList(); renderTool(); };

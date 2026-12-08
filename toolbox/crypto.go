@@ -30,12 +30,14 @@ import (
 type values map[string]string
 
 var deviceTools = map[string]func(values) (string, error){
-	"hash":         hashText,
-	"hmac":         hmacText,
-	"cert":         certDecode,
-	"jwt-verify":   jwtVerify,
-	"barcode":      barcodeMake,
-	"barcode-read": barcodeRead,
+	"hash":          hashText,
+	"hmac":          hmacText,
+	"cert":          certDecode,
+	"jwt-verify":    jwtVerify,
+	"regex":         regexTest,
+	"regex-replace": regexReplace,
+	"barcode":       barcodeMake,
+	"barcode-read":  barcodeRead,
 }
 
 func runTool(w http.ResponseWriter, r *http.Request) {

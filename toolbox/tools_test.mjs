@@ -77,3 +77,16 @@ test("random and tokens", () => {
   assert.equal(run("dice", { lo: "7", hi: "7" }), 7);
   assert.match(run("jwt-decode", { in: "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjB9.x" }), /NOT CHECKED[\s\S]*exp: 1970/);
 });
+
+test("compare, patterns and detection", () => {
+  assert.equal(run("diff", { a: "a\nb\nc", b: "a\nc\nd" }), "  a\n- b\n  c\n+ d");
+  assert.match(run("lists", { a: "1\n2", b: "2\n3" }), /Only in first \(1\):\n1[\s\S]*In both \(1\):\n2/);
+  assert.equal(run("extract", { in: "to a@b.co and a@b.co", kind: "email addresses" }), "a@b.co");
+  assert.equal(run("defang", { in: "https://evil.example.com", dir: "defang" }), "hxxps://evil[.]example[.]com");
+  assert.equal(run("detect", { in: "10.0.0.0/8" }), "IPv4 network");
+  assert.equal(run("detect", { in: '{"a":1}' }), "JSON");
+  assert.equal(run("detect", { in: "hello there" }), "Not recognised");
+  const detect = tools.find((t) => t.id === "detect");
+  for (const s of ["10.0.0.1", "1700000000", "aGVsbG8gd29ybGQ="])
+    for (const link of detect.links({ in: s })) assert.ok(tools.some((t) => t.id === link.id));
+});
