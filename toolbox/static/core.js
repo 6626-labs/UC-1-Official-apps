@@ -12,6 +12,7 @@ import compare from "./tools-compare.js";
 import more from "./tools-more.js";
 import file from "./tools-file.js";
 import { detect } from "./detect.js";
+import { savedTools } from "./tools-saved.js";
 
 export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file];
 
@@ -25,6 +26,19 @@ tools.unshift({
   run: (v) => detect(v.in).map((d) => d.name).join("\n") || (v.in.trim() ? "Not recognised" : ""),
   links: (v) => detect(v.in).map((d) => ({ id: d.id, text: "Open in " + tools.find((t) => t.id === d.id).name, input: v.in.trim() })),
 });
+tools.splice(1, 0, ...savedTools(tools));
+
+// One line under a tool's title: what its answer does not prove.
+export const limits = {
+  "jwt-decode": "Decoding is not verifying", cert: "No chain or revocation check", iban: "A valid shape, not a real account",
+  luhn: "A check digit, not a real account", "jwt-verify": "Checks the signature only",
+};
+
+export const appLinks = {
+  Hashes: [["filetools", "File Tools"]], Tokens: [["keyvault", "Key Vault"], ["pgp", "PGP"]],
+  Passwords: [["keyvault", "Key Vault"], ["authenticator", "Authenticator"]], Text: [["notepad", "Notepad"], ["markup", "Markup"]],
+  Accounting: [["sheets", "Sheets"]], Data: [["code", "Code"]],
+};
 
 export function search(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

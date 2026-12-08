@@ -49,6 +49,10 @@ func handler(state string) http.Handler {
 	mux.HandleFunc("POST /api/{id}", runTool)
 	mux.HandleFunc("GET /favourites", fav.get)
 	mux.HandleFunc("PUT /favourites", fav.put)
+	recent := &favourites{path: filepath.Join(state, "recents.json")}
+	mux.HandleFunc("GET /recents", recent.get)
+	mux.HandleFunc("PUT /recents", recent.put)
+	(&items{dir: filepath.Join(state, "items")}).routes(mux)
 	return mux
 }
 

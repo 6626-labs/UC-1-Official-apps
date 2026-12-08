@@ -13,3 +13,9 @@
 .tb main img { display: block; max-width: 100%; background: #fff; border-radius: 8px; }
 .tb [hidden] { display: none; }
 .tb .row select { width: auto; }
+.tb .note { opacity: .7; font-size: 13px; margin: 4px 0; }
+.tb .row { align-items: center; }
+.tb .row input { width: auto; }
+.tb .out { white-space: pre-wrap; }
+.tb canvas { max-width: 100%; }
+@media print { .tb nav, .tb .row, .uc-bar { display: none; } }
