@@ -11,11 +11,16 @@
 <body>
 <!--bar-->
 <div class="tb">
-  <nav>
-    <input id="search" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off">
+  <nav aria-label="Tools">
+    <button type="button" id="find" class="find">Search tools <kbd>Ctrl K</kbd></button>
+    <a class="home" href="#home">Home</a>
     <div id="list"></div>
   </nav>
   <main id="tool"></main>
 </div>
+<dialog id="palette" aria-label="Search tools">
+  <input id="search" type="search" placeholder="Search 250+ tools, for example “decode certificate”" aria-label="Search tools" autocomplete="off" spellcheck="false">
+  <div id="results" role="listbox"></div>
+</dialog>
 </body>
 </html>

@@ -17,6 +17,9 @@ import (
 //go:embed static
 var static embed.FS
 
+// The brand fonts are served by the app itself.
+const csp = web.SelfScript + "; font-src 'self'"
+
 func handler(state string) http.Handler {
 	fav := &favourites{path: filepath.Join(state, "favourites.json")}
 	files, err := fs.Sub(static, "static")
@@ -33,17 +36,17 @@ func handler(state string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", web.Healthz)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
-		web.Headers(w, web.SelfScript)
+		web.Headers(w, csp)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(page)
 	})
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, _ *http.Request) {
-		web.Headers(w, web.SelfScript)
+		web.Headers(w, csp)
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		_, _ = w.Write([]byte(web.CSS))
 	})
 	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
-		web.Headers(w, web.SelfScript)
+		web.Headers(w, csp)
 		assets.ServeHTTP(w, r)
 	})
 	mux.HandleFunc("POST /api/{id}", registry(state))

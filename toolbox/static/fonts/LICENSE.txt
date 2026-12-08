@@ -1,0 +1,3 @@
+Archivo and Instrument Sans are licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org). Latin subsets, copied from the 6626 Labs brand
+files. Add the full licence text and copyright lines before publishing.
