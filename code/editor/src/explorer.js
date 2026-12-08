@@ -40,7 +40,7 @@ export function initExplorer(view) {
     onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRoot(); } },
     oncontextmenu: (e) => { e.preventDefault(); emptyMenu(e.clientX, e.clientY); } }, ui.chev, ui.title, ui.secActs);
   ui.tree = h("div", { class: "tree", role: "tree", tabindex: "0", "aria-label": "Files" });
-  ui.empty = h("div", { class: "viewmsg", hidden: true });
+  ui.empty = h("div", { class: "viewmsg xempty", hidden: true });
   ui.upload = h("input", { type: "file", multiple: true, hidden: true, onchange: () => { uploadPicked(ui.upload); } });
   ui.uploadDir = h("input", { type: "file", multiple: true, webkitdirectory: true, hidden: true, onchange: () => { uploadPicked(ui.uploadDir); } });
   view.replaceChildren(
@@ -207,7 +207,7 @@ export function render() {
     ui.empty.hidden = false;
     ui.empty.replaceChildren(h("p", {}, "You have no project open."),
       h("button", { class: "btn primary wide", type: "button", onclick: () => run("project.new") }, "New Project"),
-      app.projects.length ? h("button", { class: "btn wide", type: "button", onclick: () => run("project.switch") }, "Open Project…") : null);
+      ...(app.projects.length ? [h("button", { class: "btn wide", type: "button", onclick: () => run("project.switch") }, "Open Project…")] : []));
   } else if (!ui.empty.hidden) {
     ui.empty.replaceChildren(h("p", {}, "This project is empty."),
       h("button", { class: "btn primary wide", type: "button", onclick: () => newItem("file") }, "New File"),

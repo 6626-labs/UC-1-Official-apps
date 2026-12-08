@@ -30,6 +30,20 @@ export function keyName(e) {
   return [(e.ctrlKey || e.metaKey) && "Ctrl", e.altKey && "Alt", shift && "Shift", k].filter(Boolean).join("+");
 }
 
+// Export, with the shared upward arrow.
+function exportButton(onclick) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "uc-i");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", "M8 10V2M4.5 5.5 8 2l3.5 3.5M3 13.5h10");
+  svg.append(path);
+  const b = button("Export", onclick, "primary");
+  b.prepend(svg);
+  return b;
+}
+
 export async function editor(root, id) {
   document.body.classList.add("editing");
   const status = el("span", { className: "savestate", textContent: "Opening…" });
@@ -181,12 +195,13 @@ export async function editor(root, id) {
   const menubar = el("nav", { className: "menus", ariaLabel: "Menus" });
   const name = el("input", { className: "title", value: project.name, maxLength: 200, ariaLabel: "Project name" });
   name.onchange = () => api.update(project.id, { name: name.value }).then(() => toast("Renamed")).catch((e) => toast(e.message, true));
-  const searchBtn = button("Search commands  Ctrl+K", () => ed.run("search"), "searchbtn");
+  const searchBtn = button("Search commands", () => ed.run("search"), "searchbtn");
+  searchBtn.title = "Ctrl+K";
   const side = el("aside", { className: "side" });
   const statusbar = el("footer", { className: "status" });
   const stage = el("div", { className: "stage" }, wave);
   const shell = el("div", { className: "editor" },
-    el("div", { className: "top" }, name, menubar, el("span", { className: "spacer" }), searchBtn, status),
+    el("div", { className: "top" }, button("‹ Library", () => { location.hash = ""; }), name, menubar, el("span", { className: "spacer" }), status, searchBtn, exportButton(() => ed.run("export"))),
     el("div", { className: "body" },
       el("div", { className: "wavecol" }, overview, stage, transport, meterCanvas),
       side),

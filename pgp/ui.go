@@ -91,6 +91,10 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 </head>
 <body>
 {{bar "PGP" "./"}}{{barEnd}}
+{{if eq .Mode "keys"}}<div class="uc-tool"><div class="r">
+  <a class="button quiet" href="import">{{ico "import"}}Import keys</a>
+  <a class="button" href="generate">{{ico "new"}}New key</a>
+</div></div>{{end}}
 <main class="wrap">
 <nav class="tabs">
   <a href="./" {{if eq .Tab "keys"}}class="on"{{end}}>Keys</a>
@@ -115,9 +119,8 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 {{end}}
 
 {{if eq .Mode "keys"}}
-<div class="actions"><a class="button" href="generate">New key</a><a class="button quiet" href="import">Import keys</a></div>
+{{if .Keys}}
 <section class="card">
-  {{if not .Keys}}<p class="muted">No keys yet. Create your own key pair, then import the public keys of people you write to.</p>{{else}}
   <table>
   <tr><th>Name</th><th>Fingerprint</th><th>Expires</th><th></th></tr>
   {{range .Keys}}<tr>
@@ -126,8 +129,11 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
     <td>{{date .Expires}}</td>
     <td>{{if .Private}}<span class="tag">yours</span>{{end}} {{if .Expired}}<span class="tag err">expired</span>{{end}} {{if .Revoked}}<span class="tag err">revoked</span>{{end}}</td>
   </tr>{{end}}
-  </table>{{end}}
+  </table>
 </section>
+{{else}}
+<div class="uc-blank">{{ico "box"}}<p>No keys here yet.</p><div class="actions"><a class="button" href="generate">New key</a><a class="button quiet" href="import">Import keys</a></div></div>
+{{end}}
 <p class="muted small">Private keys stay on the UC-1, locked with their own passphrase. Encryption, decryption and signing happen on the device.</p>
 
 {{else if eq .Mode "key"}}{{with .Open}}

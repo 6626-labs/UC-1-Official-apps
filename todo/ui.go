@@ -123,13 +123,6 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Parse(`<!DOCTYP
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.List.Name}} · To-do</title>
 <style>{{.Style}}
-.layout { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 0 24px; align-items: start; }
-@media (max-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-.lists { display: flex; flex-direction: column; gap: 2px; margin: 0 -10px; }
-.lists a { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm); color: var(--text); }
-.lists a:hover { background: var(--fill); text-decoration: none; }
-.lists a.on { background: var(--fill); font-weight: 600; }
-.lists a span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inline-form { display: flex; gap: 8px; margin-top: 14px; }
 .inline-form input { flex: 1; min-width: 0; }
 .inline-form.flush { margin-top: 0; }
@@ -159,21 +152,22 @@ li.overdue .text { color: var(--bad); }
 </head>
 <body>
 {{bar "To-do" "./"}}{{barEnd}}
-<main class="wrap">
-{{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
-{{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
-<div class="layout">
-<aside class="card">
+<div class="uc-shell">
+<aside class="uc-side" aria-label="Lists">
   <h2>Lists</h2>
-  <nav class="lists" aria-label="Lists">{{$cur := .List.ID}}{{$f := .Filter}}
+  {{$cur := .List.ID}}{{$f := .Filter}}
   {{range .Lists}}<a href="./?l={{.ID}}"{{if eq .ID $cur}} class="on" aria-current="page"{{end}}><span>{{.Name}}</span><span class="muted" data-count="{{.ID}}">{{if .Left}}{{.Left}}{{end}}</span></a>
-  {{end}}</nav>
+  {{end}}
   <form class="inline-form" method="post" action="newlist">
     <input name="name" value="{{.NewName}}" maxlength="60" placeholder="New list" aria-label="New list name" required autocomplete="off">
     <button class="quiet" type="submit">Add</button>
   </form>
 </aside>
-
+<div class="uc-main">
+<main class="wrap">
+{{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
+{{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
+{{$cur := .List.ID}}{{$f := .Filter}}
 <section>
 {{with .Edit}}
 <section class="card">
@@ -193,7 +187,7 @@ li.overdue .text { color: var(--bad); }
   <a href="./?l={{.List.ID}}&amp;f=done"{{if eq .Filter "done"}} class="on" aria-current="page"{{end}}>Done</a>
 </nav>
 <section class="card">
-  <div class="head"><h2>{{.List.Name}}</h2><span class="muted small" id="left" aria-live="polite">{{.LeftText}}</span></div>
+  <div class="head"><span class="muted small" id="left" aria-live="polite">{{.LeftText}}</span></div>
   <form class="inline-form" id="add" method="post" action="add">
     <input type="hidden" name="l" value="{{.List.ID}}"><input type="hidden" name="f" value="{{.Filter}}">
     <input name="text" value="{{.Draft}}" maxlength="500" placeholder="Add a task" aria-label="New task" required autocomplete="off" {{if or .Focus (eq .Total 0)}}autofocus{{end}}>
@@ -218,7 +212,7 @@ li.overdue .text { color: var(--bad); }
     </form>
   </li>
   {{end}}</ul>
-  {{else if eq .Total 0}}<p class="muted">No tasks yet. Type one above and press Enter.</p>
+  {{else if eq .Total 0}}<div class="uc-blank">{{ico "box"}}<p>No tasks here yet.</p></div>
   {{else if eq .Filter "active"}}<p class="muted">All done. Switch to Done to see finished tasks.</p>
   {{else}}<p class="muted">Nothing done yet. Tick a task when you finish it.</p>{{end}}
   {{if .DoneN}}
@@ -244,9 +238,11 @@ li.overdue .text { color: var(--bad); }
 </details>
 {{end}}
 </section>
-</div>
+
 <p class="muted small">Lists are kept on the UC-1. Nothing leaves the device.</p>
 </main>
+</div>
+</div>
 </body>
 </html>
 `))

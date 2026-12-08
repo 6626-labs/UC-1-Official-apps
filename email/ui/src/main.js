@@ -1,7 +1,7 @@
 // Mail for the UC-1: three panes like Apple Mail. Accounts and folders on
 // the left, the message list in the middle, the message on the right.
 
-import { h, clear, closeLayer, isMod, toast } from "./dom.js";
+import { h, icon, clear, closeLayer, isMod, toast } from "./dom.js";
 import { S, on, emit, applyState, pref, isLocal, rolePath } from "./state.js";
 import { mountSidebar, loadFolders, setUnread } from "./sidebar.js";
 import { mountList, reload, refreshTop, next, prev, focusSearch } from "./list.js";
@@ -25,7 +25,18 @@ function boot() {
   const reader = h("section.pane.reader", { "aria-label": "Message" });
   const grip1 = h("div.grip", { role: "separator", "aria-orientation": "vertical", "aria-label": "Resize the sidebar", tabindex: "0" });
   const grip2 = h("div.grip", { role: "separator", "aria-orientation": "vertical", "aria-label": "Resize the message list", tabindex: "0" });
-  clear(app, side, grip1, list, grip2, reader);
+  // With no account yet there is nothing to list: a toolbar and an empty
+  // screen take the place of the message panes.
+  const addBtn = () => h("button", { type: "button", on: { click: () => emit("add-account") } }, "Add account");
+  const first = h("section.pane.first", { "aria-label": "No accounts" },
+    h("div.first-bar",
+      h("button.quiet", { type: "button", on: { click: () => emit("settings") } }, icon("gear"), "Settings"),
+      h("button", { type: "button", on: { click: () => emit("add-account") } }, icon("plus"), "Add account")),
+    h("div.first-blank", icon("envelope"), h("p", "No mail accounts here yet."), addBtn()));
+  const fresh = () => app.classList.toggle("fresh", !S.accounts.length);
+  clear(app, side, grip1, list, grip2, reader, first);
+  fresh();
+  on("accounts", fresh);
   app.removeAttribute("aria-busy");
   const widths = pref("widths") || {};
   if (widths.side) app.style.setProperty("--side-w", widths.side + "px");
@@ -58,10 +69,6 @@ function boot() {
   });
 
   for (const a of S.accounts) if (!S.collapsed.has(a.id)) loadFolders(a.id);
-  if (!S.accounts.length) {
-    emit("view", "sidebar");
-    setTimeout(() => openSettings(), 50);
-  }
   document.addEventListener("keydown", keys);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
   schedule();

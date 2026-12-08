@@ -71,8 +71,6 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{if and .Pad .Pad.ID}}{{.Pad.Title}} · {{end}}Notepad</title>
 <style>{{.Style}}
-.search { display: flex; gap: 8px; margin: 0 0 8px; }
-.search input { flex: 1; }
 .pads { list-style: none; padding: 0; margin: 0; }
 .pads li { padding: 12px 0; border-top: 1px solid var(--separator); }
 .pads li:first-child { border-top: 0; padding-top: 0; }
@@ -86,17 +84,24 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 <script src="static/notepad.js" defer></script>
 </head>
 <body>
-{{bar "Notepad" "./"}}<a class="button" href="pad">New pad</a>{{barEnd}}
+{{bar "Notepad" "./"}}{{barEnd}}
+{{if eq .Mode "list"}}<div class="uc-tool">
+  <form method="get" action="./" role="search"><input type="search" name="q" value="{{.Query}}" placeholder="Search pads" aria-label="Search pads"></form>
+  <div class="r">
+    <details class="uc-pop"><summary class="button quiet">{{ico "import"}}Upload</summary><div>
+    <form method="post" action="upload" enctype="multipart/form-data">
+      <label for="file">Text file (up to 1 MB)</label><input id="file" type="file" name="file" accept=".txt,text/plain" required>
+      <div class="actions"><button type="submit">Upload</button></div>
+    </form></div></details>
+    <a class="button" href="pad">{{ico "new"}}New pad</a>
+  </div>
+</div>{{end}}
 <main class="wrap">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
 
 {{if eq .Mode "list"}}
-<form class="search" method="get" action="./" role="search">
-  <input type="search" name="q" value="{{.Query}}" placeholder="Search pads" aria-label="Search pads">
-  <button class="quiet" type="submit">Search</button>
-</form>
-<section class="card">
+{{if or .Hits .Query}}<section class="card">
   {{if .Query}}<p class="muted small">{{plural (len .Hits) "pad matches" "pads match"}} “{{.Query}}”. <a href="./">Show all</a></p>{{end}}
   {{if .Hits}}
   <ul class="pads">
@@ -106,17 +111,11 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
     {{if .Line}}<p class="line small mono">{{.Line}}</p>{{end}}
   </li>{{end}}
   </ul>
-  {{else if .Query}}<p class="muted">Nothing found. Try another word.</p>
-  {{else}}<p class="muted">No pads yet. Choose <b>New pad</b> to start writing, or upload a text file below.</p>{{end}}
+  {{else}}<p class="muted">Nothing found. Try another word.</p>{{end}}
 </section>
-<details class="card"><summary>Upload a text file</summary>
-<form method="post" action="upload" enctype="multipart/form-data">
-  <label for="file">Text file (up to 1 MB)</label><input id="file" type="file" name="file" accept=".txt,text/plain" required>
-  <p class="muted small">The file becomes a new pad named after it.</p>
-  <div class="actions"><button type="submit">Upload</button></div>
-</form>
-</details>
-<p class="muted small">Pads are plain text, kept on the UC-1.</p>
+{{else}}
+<div class="uc-blank">{{ico "box"}}<p>No pads here yet.</p><div class="actions"><a class="button" href="pad">New pad</a></div></div>
+{{end}}
 
 {{else if eq .Mode "pad"}}{{with .Pad}}
 <a class="back" href="./">All pads</a>

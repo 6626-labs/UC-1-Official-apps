@@ -228,7 +228,7 @@ func TestHandlers(t *testing.T) {
 	h := a.handler()
 
 	w := do(t, h, "GET", "/", nil, "")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "No pads yet") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "No pads here yet") {
 		t.Fatalf("empty list: %d %s", w.Code, w.Body)
 	}
 	if csp := w.Header().Get("Content-Security-Policy"); csp != web.SelfScript {

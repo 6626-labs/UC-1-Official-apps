@@ -82,8 +82,8 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 <title>File Tools</title>
 <style>{{.Style}}
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 12px; }
-.tools a.card { display: block; text-decoration: none; color: var(--muted); margin: 0; font-size: 14px; transition: box-shadow 0.15s ease, transform 0.15s ease; }
-.tools a.card:hover { box-shadow: var(--shadow-pop); transform: translateY(-1px); }
+.tools a.card { display: block; text-decoration: none; color: var(--muted); margin: 0; font-size: 14px; border: 1px solid var(--border); }
+.tools a.card:hover { border-color: var(--accent); }
 .tools h2 { color: var(--text); }
 .risk { color: var(--bad); font-weight: 650; }
 .hashes td { font-family: var(--mono); font-size: 12px; word-break: break-all; }
@@ -103,7 +103,7 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 <body>
 {{if eq .Mode "edit"}}{{bar "File Tools" "../"}}{{else}}{{bar "File Tools" "./"}}{{end}}{{barEnd}}
 <main class="wrap">
-{{if ne .Mode "edit"}}<nav class="tabs">
+{{if and (ne .Mode "edit") (ne .Mode "home")}}<nav class="tabs">
   <a href="inspect" {{if eq .Tab "inspect"}}class="on"{{end}}>Inspect</a>
   <a href="scrub" {{if eq .Tab "scrub"}}class="on"{{end}}>Remove metadata</a>
   <a href="redact" {{if eq .Tab "redact"}}class="on"{{end}}>Redact</a>

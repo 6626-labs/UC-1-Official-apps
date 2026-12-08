@@ -100,7 +100,7 @@ export function renderTree() {
   const focusPath = document.activeElement?.closest?.(".tree") ? document.activeElement.dataset.path + "|" + document.activeElement.dataset.acct : null;
   const out = [];
   if (!S.accounts.length) {
-    out.push(h("div.empty-side", h("p", "No mail accounts yet."), h("button", { type: "button", on: { click: () => emit("add-account") } }, icon("plus"), "Add account")));
+    out.push(h("div.empty-side", h("p", "No mail accounts yet.")));
   }
   for (const acct of S.accounts) {
     const open = !S.collapsed.has(acct.id);

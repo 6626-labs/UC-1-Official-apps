@@ -23,18 +23,15 @@ export class Library {
   build() {
     this.side = h("nav", { class: "side", "aria-label": "Library" });
     this.grid = h("div", { class: "cards", role: "list" });
-    this.heading = h("h1", {}, "All decks");
     this.search = h("input", { type: "search", placeholder: "Search", "aria-label": "Search decks", oninput: debounce(() => { this.q = this.search.value.trim().toLowerCase(); this.draw(); }, 120) });
     this.top = h("div", { class: "libbar" },
-      this.heading, h("span", { class: "spacer" }),
-      h("div", { class: "searchbox" }, icon("search"), this.search),
+      h("div", { class: "searchbox" }, icon("search"), this.search), h("span", { class: "spacer" }),
       h("button", { type: "button", class: "quiet", title: "Sort", onclick: (e) => this.sortMenu(e.currentTarget) }, icon("chevDown"), "Sort"),
       h("button", { type: "button", class: "quiet", onclick: (e) => this.importMenu(e.currentTarget) }, icon("import"), "Import"),
       h("button", { type: "button", onclick: () => this.newDeck() }, icon("plus"), "New deck"),
     );
-    this.note = h("p", { class: "libnote muted small" }, "Decks are saved on this UC-1. Editing and presenting run in this browser.");
-    this.mainEl = h("main", { class: "libmain" }, this.top, this.grid, this.note);
-    this.el = h("div", { class: "library" }, this.side, this.mainEl);
+    this.mainEl = h("main", { class: "libmain" }, this.grid);
+    this.el = h("div", { class: "library" }, this.top, h("div", { class: "libbody" }, this.side, this.mainEl));
     this.root.replaceChildren(this.el);
     document.title = "Slides";
     // Dropping files on the library imports them.
@@ -130,7 +127,6 @@ export class Library {
   draw() {
     this.drawSide();
     const list = this.visible();
-    this.heading.textContent = this.where === "all" ? "All decks" : this.where === "trash" ? "Recently deleted" : this.folderName(this.where);
     this.grid.replaceChildren();
     if (this.where === "trash") {
       this.grid.append(h("div", { class: "trashnote" }, h("p", { class: "muted small" }, "Decks here are deleted for good after 30 days."),
@@ -139,8 +135,8 @@ export class Library {
     if (!list.length) {
       this.grid.append(h("div", { class: "empty" },
         this.q ? h("p", {}, `No decks match "${this.search.value}".`) : this.where === "trash" ? h("p", {}, "Nothing was deleted recently.") : [
-          h("p", { class: "big" }, "No decks yet"),
-          h("p", { class: "muted" }, "Make one from a template, or import a PowerPoint file."),
+          h("div", { class: "boxicon" }, icon("decks")),
+          h("p", { class: "muted" }, "No decks here yet."),
           h("div", { class: "actions" }, h("button", { type: "button", onclick: () => this.newDeck() }, "New deck"), h("button", { type: "button", class: "quiet", onclick: () => this.importPptx() }, "Import PowerPoint…")),
         ]));
       return;

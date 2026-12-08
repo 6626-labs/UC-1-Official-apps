@@ -102,7 +102,7 @@ func str(v any) string { s, _ := v.(string); return s }
 func TestPagesAndHeaders(t *testing.T) {
 	c := newClient(t, t.TempDir())
 	rec := c.send(httptest.NewRequest("GET", "/", nil))
-	if !strings.Contains(rec.Body.String(), "Set up Key Vault") {
+	if !strings.Contains(rec.Body.String(), "Create vault") {
 		t.Fatal("no setup page")
 	}
 	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "frame-ancestors 'self'") || strings.Contains(csp, "unsafe-eval") {
