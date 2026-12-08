@@ -11,10 +11,12 @@ import barcode from "./tools-barcode.js";
 import compare from "./tools-compare.js";
 import more from "./tools-more.js";
 import file from "./tools-file.js";
+import gData from "./g-data.js";
+import gEncode from "./g-encode.js";
 import { detect } from "./detect.js";
 import { savedTools } from "./tools-saved.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode];
 
 // Keep each group together in the list.
 const order = [...new Set(tools.map((t) => t.group))];

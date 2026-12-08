@@ -19,3 +19,5 @@
 .tb .out { white-space: pre-wrap; }
 .tb canvas { max-width: 100%; }
 @media print { .tb nav, .tb .row, .uc-bar { display: none; } }
+.tb .tree details > :not(summary) { margin-left: 18px; }
+.tb button.link { background: none; color: inherit; padding: 1px 4px; font: inherit; }
