@@ -21,3 +21,7 @@
 @media print { .tb nav, .tb .row, .uc-bar { display: none; } }
 .tb .tree details > :not(summary) { margin-left: 18px; }
 .tb button.link { background: none; color: inherit; padding: 1px 4px; font: inherit; }
+.tb .sheet { display: grid; gap: 10px; margin-top: 12px; }
+.tb .sheet figure { margin: 0; text-align: center; break-inside: avoid; background: #fff; color: #000; }
+.tb .sheet img { width: 100%; max-height: 180px; object-fit: contain; }
+@media print { .tb main > :not(div):not(.sheet), .tb main label, .tb main textarea, .tb main select, .tb main input { display: none; } }

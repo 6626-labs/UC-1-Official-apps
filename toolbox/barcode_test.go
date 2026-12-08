@@ -10,7 +10,7 @@ import (
 func TestBarcodeRoundTrip(t *testing.T) {
 	for format, text := range map[string]string{
 		"QR code": "https://example.test/é", "Code 128": "UC1-0042", "Code 39": "ABC123",
-		"EAN-13": "4006381333931", "EAN-8": "96385074", "UPC-A": "036000291452", "ITF": "12345678",
+		"EAN-13": "4006381333931", "Data Matrix": "UC-1 data", "Codabar": "40156", "EAN-8": "96385074", "UPC-A": "036000291452", "ITF": "12345678",
 	} {
 		img, err := barcodeMake(values{"in": text, "format": format})
 		if err != nil {

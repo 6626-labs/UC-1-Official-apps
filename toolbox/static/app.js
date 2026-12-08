@@ -67,6 +67,18 @@ async function valueOf(spec, f) {
   return spec.raw ? f.files[0] : readFile(f.files[0]);
 }
 
+document.addEventListener("paste", (e) => {
+  const file = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith("image/"));
+  const input = $("tool").querySelector('input[type=file][accept*="image"]');
+  if (!file || !input) return;
+  e.preventDefault();
+  const data = new DataTransfer();
+  data.items.add(file);
+  input.files = data.files;
+  input.dispatchEvent(new Event("input"));
+  input.dispatchEvent(new Event("change"));
+});
+
 function header(t, main) {
   const where = t.device ? "Runs on the UC-1" : "Runs in this browser";
   main.append(el("h2", { textContent: t.name }),
