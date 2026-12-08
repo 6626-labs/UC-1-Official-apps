@@ -1,0 +1,11 @@
+.tb { display: flex; gap: 24px; padding: 16px; align-items: flex-start; }
+.tb nav { width: 250px; flex: none; max-height: calc(100vh - 90px); overflow: auto; padding: 4px; }
+.tb main { flex: 1; min-width: 0; }
+.tb nav h3 { font-size: 12px; text-transform: uppercase; opacity: .6; margin: 14px 8px 4px; }
+.tb nav a { display: block; padding: 4px 8px; border-radius: 8px; text-decoration: none; }
+.tb nav a[aria-current] { background: var(--fill); font-weight: 600; }
+.tb label { display: block; margin: 12px 0 4px; }
+.tb .row { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.tb textarea { min-height: 170px; }
+.tb .err { color: var(--bad-dot); }
+@media (max-width: 640px) { .tb { flex-direction: column; } .tb nav { width: 100%; max-height: 40vh; } }

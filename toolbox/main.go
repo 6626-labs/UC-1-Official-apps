@@ -1,0 +1,56 @@
+// Toolbox: offline utilities. Tools run in the host browser; nothing typed
+// into them is stored or sent anywhere.
+package main
+
+import (
+	"embed"
+	"io/fs"
+	"log"
+	"net/http"
+	"os"
+	"strings"
+
+	"github.com/6626-labs/UC-1-Official-apps/internal/web"
+)
+
+//go:embed static
+var static embed.FS
+
+func handler() http.Handler {
+	files, err := fs.Sub(static, "static")
+	if err != nil {
+		panic(err)
+	}
+	index, err := fs.ReadFile(files, "index.html")
+	if err != nil {
+		panic(err)
+	}
+	page := []byte(strings.Replace(string(index), "<!--bar-->", web.BarHTML("Toolbox", "./"), 1))
+	assets := http.StripPrefix("/static/", http.FileServerFS(files))
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", web.Healthz)
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
+		web.Headers(w, web.SelfScript)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(page)
+	})
+	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, _ *http.Request) {
+		web.Headers(w, web.SelfScript)
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte(web.CSS))
+	})
+	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
+		web.Headers(w, web.SelfScript)
+		assets.ServeHTTP(w, r)
+	})
+	return mux
+}
+
+func main() {
+	listen := web.EnvOr("TOOLBOX_LISTEN", "127.0.0.1:8080")
+	if len(os.Args) > 1 && os.Args[1] == "--health" {
+		os.Exit(web.HealthCheck(listen))
+	}
+	log.Fatal(web.Serve(listen, handler()))
+}
