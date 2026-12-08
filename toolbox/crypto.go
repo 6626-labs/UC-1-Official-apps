@@ -109,14 +109,9 @@ const maxCerts = 20
 
 func certDecode(v values) (string, error) {
 	var b strings.Builder
-	rest, n := []byte(v["in"]), 0
-	for n < maxCerts {
-		var block *pem.Block
-		block, rest = pem.Decode(rest)
-		if block == nil {
-			break
-		}
-		if block.Type != "CERTIFICATE" {
+	n := 0
+	for _, block := range blocks(v["in"]) {
+		if n >= maxCerts || block.Type != "CERTIFICATE" {
 			continue
 		}
 		c, err := x509.ParseCertificate(block.Bytes)
@@ -140,7 +135,7 @@ func certDecode(v values) (string, error) {
 			strings.Join(names, ", "), c.PublicKeyAlgorithm, c.SignatureAlgorithm, c.IsCA, c.SerialNumber, sha256.Sum256(c.Raw))
 	}
 	if n == 0 {
-		return "", errors.New("no PEM certificate found")
+		return "", errors.New("no certificate found (PEM, or DER as Base64)")
 	}
 	b.WriteString("The chain and revocation were not checked.\n")
 	return b.String(), nil
