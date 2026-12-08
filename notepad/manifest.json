@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "notepad",
   "name": "Notepad",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A plain-text scratchpad: quick pads of text kept on this device, with search, word counts and .txt download and upload. No network.",
   "icon": "icon.svg",
   "containers": {

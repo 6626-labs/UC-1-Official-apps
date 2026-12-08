@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "markup",
   "name": "Markup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write Markdown and LaTeX documents on this device and see them rendered side by side, with formulas drawn natively by the browser. Export to HTML. No network.",
   "icon": "icon.svg",
   "containers": {

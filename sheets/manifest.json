@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sheets",
   "name": "Sheets",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spreadsheets with formulas, charts, pivot tables and Excel (.xlsx) and CSV import and export. Workbooks, versions and Recently deleted are kept on this device; editing and calculation run in the host browser. No network.",
   "icon": "icon.svg",
   "containers": {

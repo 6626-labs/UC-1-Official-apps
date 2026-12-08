@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "slides",
   "name": "Slides",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Presentations with themes, layouts, charts, tables, transitions, builds and a presenter view. Decks, pictures and versions are saved on this device; editing, presenting and PowerPoint import and export run in your browser. No network.",
   "icon": "icon.svg",
   "containers": {

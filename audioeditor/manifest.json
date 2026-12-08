@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "audioeditor",
   "name": "Audio Editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Waveform editor with restoration, loudness and speech tools. Editing happens in your browser; projects and originals stay on this device. No network, no AI.",
   "icon": "icon.svg",
   "containers": {

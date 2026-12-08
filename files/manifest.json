@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "files",
   "name": "Files",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Keep your files on this device: upload, download, folders, rename, move and delete from any browser. Nothing is left on the host. No network.",
   "icon": "icon.svg",
   "containers": {

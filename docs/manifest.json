@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "docs",
   "name": "Docs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A word processor for letters, reports, essays and notes: page layout, styles, tables, pictures, comments, track changes, versions, and Word, PDF and Markdown export. Documents are saved on this device; editing runs in your browser. No network.",
   "icon": "icon.svg",
   "containers": {

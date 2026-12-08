@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "vectoreditor",
   "name": "Vector Editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vector drawing for icons, logos and print: pen, shapes, booleans, type and SVG. Drawing happens in your browser; files stay on this device. No network, no AI.",
   "icon": "icon.svg",
   "containers": {
