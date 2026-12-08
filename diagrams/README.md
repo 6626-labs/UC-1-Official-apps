@@ -9,6 +9,6 @@ network and no cookies. Its SVG is only ever shown through `<img>`.
 
     go test ./diagrams && (cd diagrams && node --test model.test.mjs)
 
-Not built yet (see DESIGN.md): visual editing of Mermaid diagrams, swimlane
+Not built yet: visual editing of Mermaid diagrams, swimlane
 containers, CSV import, ZIP export, linking into Docs and Slides, PlantUML,
 Graphviz, draw.io import.
