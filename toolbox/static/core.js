@@ -2,8 +2,11 @@
 // run is pure and throws an Error with a plain message on bad input.
 import data from "./tools-data.js";
 import encode from "./tools-encode.js";
+import time from "./tools-time.js";
+import numbers from "./tools-numbers.js";
+import network from "./tools-network.js";
 
-export const tools = [...data, ...encode];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network];
 
 export function search(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

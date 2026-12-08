@@ -44,3 +44,29 @@ test("encodings", () => {
   assert.throws(() => run("base64", { in: "a", dir: "decode" }), /Base64/);
   assert.throws(() => run("hex", { in: "abc", dir: "decode" }), /hex/);
 });
+
+test("time", () => {
+  assert.match(run("unix-time", { in: "0" }), /1970-01-01T00:00:00.000Z/);
+  assert.match(run("unix-time", { in: "1700000000000" }), /Unix seconds: 1700000000\n/);
+  assert.equal(run("date-diff", { from: "2026-01-02", to: "2026-01-05" }), "Calendar days: 3\nWeekdays (holidays not removed): 1");
+  assert.equal(run("date-add", { from: "2024-02-28", days: "1" }), "2024-02-29 (Thursday)");
+  assert.throws(() => run("date-add", { from: "2026-02-30", days: "1" }), /YYYY-MM-DD/);
+});
+
+test("numbers and accounting", () => {
+  assert.match(run("base", { in: "0xff", from: "hex" }), /decimal: 255/);
+  assert.equal(run("tape", { in: "0.1\n0.2\n(1,000.00)" }), "Entries: 3\nTotal: -999.70");
+  assert.equal(run("gaps", { in: "1 2 2 4 8" }), "Range: 1-8\nMissing: 3, 5-7\nDuplicated: 2");
+  assert.match(run("iban", { in: "GB82 WEST 1234 5698 7654 32" }), /correct/);
+  assert.match(run("iban", { in: "GB82 WEST 1234 5698 7654 33" }), /WRONG/);
+  assert.match(run("luhn", { in: "4111 1111 1111 1111" }), /Passes/);
+});
+
+test("network", () => {
+  const out = run("subnet", { in: "192.168.1.10/24" });
+  assert.match(out, /Network: 192.168.1.0\/24/);
+  assert.match(out, /Usable addresses: 254/);
+  assert.match(run("subnet", { in: "10.0.0.1/0" }), /Broadcast: 255.255.255.255/);
+  assert.throws(() => run("subnet", { in: "10.0.0.256/8" }), /IPv4/);
+  assert.match(run("chmod", { in: "640" }), /^rw-r-----/);
+});
