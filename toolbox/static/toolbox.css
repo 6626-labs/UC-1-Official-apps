@@ -9,3 +9,4 @@
 .tb textarea { min-height: 170px; }
 .tb .err { color: var(--bad-dot); }
 @media (max-width: 640px) { .tb { flex-direction: column; } .tb nav { width: 100%; max-height: 40vh; } }
+.tb .err:empty { display: none; }
