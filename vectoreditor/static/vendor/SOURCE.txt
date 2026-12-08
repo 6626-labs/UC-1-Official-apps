@@ -1,0 +1,5 @@
+paper 0.12.18 (dist/paper-core.min.js) and opentype.js 1.3.4 (dist/opentype.min.js),
+unmodified, from registry.npmjs.org. Both MIT.
+
+3a8c73ecdf3929a7fe05f96b82e8146193ea449c5c3e889c5f4fe0184a30ed96  paper-core.min.js
+c0f9c7ca85e18075a8819e5fe2dee6e1d535f9a2269f5314f36cce94a183adba  opentype.min.js

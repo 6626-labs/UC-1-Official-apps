@@ -33,6 +33,7 @@ on:
           - sheets
           - slides
           - audioeditor
+          - vectoreditor
 
 permissions:
   contents: read
