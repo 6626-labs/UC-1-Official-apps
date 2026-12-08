@@ -1,0 +1,3 @@
+pdfium.js and pdfium.wasm: @embedpdf/pdfium 2.15.1 from registry.npmjs.org
+(dist/index.browser.js without its source map line, and dist/pdfium.wasm).
+Package SHA-512: qDH4gEkGSQT0iM+07Hpm3LyvoB7PEFbW3Qyk6+LPkEYLJYfHagkHM1OzYlDq2EDOhJRguykTkzdMOT3/w27x5Q==

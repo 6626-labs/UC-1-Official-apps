@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+# PDF Editor: pure Go server, static binary on an empty image. The PDF engine
+# is a WebAssembly file served to the browser.
+# Build from the repository root:
+#   podman build --platform linux/arm64 -f pdfeditor/Containerfile -t uc1-pdf-editor .
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY pdfeditor/ pdfeditor/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./pdfeditor
+
+FROM scratch
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
