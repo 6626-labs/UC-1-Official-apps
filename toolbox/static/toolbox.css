@@ -1,24 +1,14 @@
-/* Pocket Instrument: chassis grey, cobalt, graphite, one orange light. */
+/* Layout and type of our own; every colour comes from the shared style, so
+   Toolbox matches the dashboard and the other apps in light and dark. */
 @font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
-  --cobalt: #2340d8; --mist: #d9e0ff; --slate: #545b6b; --graphite: #15171c; --chassis: #eceef1; --signal: #ea4b14;
-  --bg: var(--chassis); --surface: #ffffff; --surface-2: #f6f7f9; --text: var(--graphite); --muted: var(--slate);
-  --line: #d6d9e0; --border: var(--line); --separator: var(--line);
-  --accent: var(--cobalt); --accent-hover: #1b33b4; --accent-text: #ffffff; --tint: var(--mist);
-  --fill: #e6e8ee; --fill-hover: #dbdee6; --toolbar: rgba(236, 238, 241, 0.85);
-  --radius: 10px; --radius-sm: 6px;
+  --line: var(--border); --tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  --radius: 14px; --radius-sm: 8px;
   --sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: "Archivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
   font-family: var(--sans);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: var(--graphite); --surface: #1d2027; --surface-2: #181b21; --text: var(--chassis); --muted: #a9b0c4; --line: #2f333d;
-    --accent: #7d92ff; --accent-hover: #9bacff; --accent-text: #0d0f14; --tint: #252b4a;
-    --fill: #272b34; --fill-hover: #323743; --toolbar: rgba(21, 23, 28, 0.85);
-  }
 }
 body { font-family: var(--sans); letter-spacing: 0; overflow: hidden; }
 h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-spacing: 0; }
@@ -43,15 +33,15 @@ h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-
 .tb nav summary small { color: var(--muted); font: 11px var(--mono); }
 .tb nav details a { margin-left: 34px; }
 
-.mark { display: inline-grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 5px; background: var(--graphite); color: #fff; font: 700 11px var(--mono); }
-@media (prefers-color-scheme: dark) { .mark { background: #000; } }
+.mark { display: inline-grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 5px; background: var(--tint); color: var(--accent); font: 700 11px var(--mono); }
+.tb nav a[aria-current] .mark { color: inherit; }
 
 /* Main */
 .tb main { overflow: auto; padding: 28px clamp(16px, 3.5vw, 44px) 60px; }
 .tb main > * { max-width: 1280px; margin-left: auto; margin-right: auto; }
 .tb h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 27px; font-weight: 800; line-height: 1.15; }
 .tb main h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; margin: 26px auto 10px; }
-.led { width: 9px; height: 9px; background: var(--signal); border-radius: 1px; align-self: flex-end; margin: 0 0 7px -6px; }
+.led { width: 9px; height: 9px; background: var(--accent); border-radius: 1px; align-self: flex-end; margin: 0 0 7px -6px; }
 
 .head { margin-bottom: 18px; }
 .tb .crumb { display: inline-block; background: none; border: 0; padding: 0; margin-bottom: 6px; color: var(--accent); font-size: 12.5px; font-weight: 600; cursor: pointer; }
@@ -60,7 +50,7 @@ h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-
 .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 4px; background: var(--fill); color: var(--muted); }
 .badge.device { background: var(--tint); color: var(--accent); }
-.badge.device::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--signal); margin-right: 6px; vertical-align: 1px; }
+.badge.device::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
 .badge.link { color: var(--accent); }
 .tb .note { color: var(--muted); font-size: 13px; margin: 0; }
 
@@ -103,7 +93,7 @@ h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-
 .tb .row input[type=range] { max-width: 130px; }
 .tb .err { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 12px; font-size: 13.5px; }
 .tb .err:empty { display: none; }
-.warn { border: 1px solid var(--signal); border-left-width: 4px; border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 12px; font-size: 13.5px; }
+.warn { border: 1px solid var(--warn-dot); border-left-width: 4px; border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 12px; font-size: 13.5px; }
 .save { margin-top: 14px; }
 .save summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; }
 
@@ -152,7 +142,7 @@ h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-
 .keys div { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0; }
 .keys span { font: 11px var(--mono); padding: 7px; background: var(--fill); border-radius: 5px; }
 .keys .hit { background: var(--tint); color: var(--accent); }
-.keys .down { outline: 2px solid var(--signal); }
+.keys .down { outline: 2px solid var(--warn-dot); }
 .stage { height: 360px; border-radius: var(--radius); position: relative; overflow: hidden; touch-action: none; margin-top: 8px; }
 .stage.light { background: var(--fill); }
 .stage i { position: absolute; width: 3px; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
