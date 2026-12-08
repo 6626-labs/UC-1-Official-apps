@@ -20,6 +20,7 @@ device and is opened from the UC-1 dashboard in the host computer's browser.
 | [Docs](docs/) | Word processor with page layout, track changes, comments and .docx import/export | 64 MiB | No |
 | [Sheets](sheets/) | Spreadsheet with 435 functions, charts, pivot tables and .xlsx import/export | 48 MiB | No |
 | [Slides](slides/) | Presentations with themes, animations, presenter view and .pptx import/export | 64 MiB | No |
+| [Vector Editor](vectoreditor/) | Vector drawing: pen, shapes, booleans, type, symbols; SVG, PDF and DXF files | 64 MiB | No |
 
 ## Layout
 
