@@ -130,9 +130,11 @@ details.uc-pop > summary::-webkit-details-marker { display: none; }
 .uc-side a.on { background: var(--tint); color: var(--accent); }
 .uc-side h2 { margin: 12px 10px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .uc-side .end { margin-top: auto; }
+/* With no toolbar between them, the side menu starts right under the bar. */
+.uc-bar + .uc-shell { min-height: calc(100vh - 53px); }
 .uc-main { flex: 1; min-width: 0; }
 .uc-main > .wrap { padding-top: 20px; }
-@media (max-width: 720px) { .uc-shell { flex-direction: column; min-height: 0; } .uc-side { width: auto; border-right: 0; border-bottom: 1px solid var(--separator); } .uc-tool { padding: 8px 12px; } }
+@media (max-width: 720px) { .uc-shell, .uc-bar + .uc-shell { flex-direction: column; min-height: 0; } .uc-side { width: auto; border-right: 0; border-bottom: 1px solid var(--separator); } .uc-tool { padding: 8px 12px; } }
 
 /* Setup and unlock screens. */
 .uc-gate { max-width: 440px; margin: 48px auto 0; }

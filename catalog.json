@@ -729,12 +729,12 @@
         "schemaVersion": 1,
         "id": "todo",
         "name": "To-do",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "description": "To-do lists kept on this device: quick entry, due dates, notes and filters. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-todo@sha256:64c88ef4fa3a2d39976dde7cc70676e1a5020aa2b912c6683c7443ecc623e058",
+            "image": "ghcr.io/6626-labs/uc1-todo@sha256:c89b6da4423f66a6f37f2683fb108ce7210222bda9b5aad3a8f05c992d4ea0c7",
             "env": {
               "TODO_LISTEN": "0.0.0.0:8080",
               "TODO_STATE": "/data"
@@ -780,12 +780,12 @@
         "schemaVersion": 1,
         "id": "vectoreditor",
         "name": "Vector Editor",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "description": "Vector drawing for icons, logos and print: pen, shapes, booleans, type and SVG. Drawing happens in your browser; files stay on this device. No network, no AI.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:15653a831a7725d7cd54bb74cb414722a0efc59fae8b4407228d28db5040ee4b",
+            "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:747b791ff3ce1c58b1077b6ff4e340b93f08d73eb6889c69899678aed0c07525",
             "env": {
               "VECTOREDITOR_LISTEN": "0.0.0.0:8080",
               "VECTOREDITOR_STATE": "/data"
