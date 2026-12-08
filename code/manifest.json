@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "code",
   "name": "Code",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A lightweight editor in the style of VS Code for projects kept on this device: file tree, tabs, search and replace, command palette, source control with the Git app. Editing runs in the host browser; the UC-1 only stores the files. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-code@sha256:4ec545e6721eebea4f15c5cb0b7bfaa61aa9cee0e23686cb2bcf3bd4cb4f88bc",
+      "image": "ghcr.io/6626-labs/uc1-code@sha256:745bf1b48558a041955bb89ac7ad438ce3e9f2c9c25ab1ec65d18af9bcb07a7c",
       "env": {
         "CODE_LISTEN": "0.0.0.0:8080",
         "CODE_STATE": "/data"

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "todo",
   "name": "To-do",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "To-do lists kept on this device: quick entry, due dates, notes and filters. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-todo@sha256:fdcfe9438c817c2614c159dd198326c8fb0a7b407d2acf74f7eaad1aadebb208",
+      "image": "ghcr.io/6626-labs/uc1-todo@sha256:64c88ef4fa3a2d39976dde7cc70676e1a5020aa2b912c6683c7443ecc623e058",
       "env": {
         "TODO_LISTEN": "0.0.0.0:8080",
         "TODO_STATE": "/data"

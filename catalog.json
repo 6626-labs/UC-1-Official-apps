@@ -6,12 +6,12 @@
         "schemaVersion": 1,
         "id": "audioeditor",
         "name": "Audio Editor",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Waveform editor with restoration, loudness and speech tools. Editing happens in your browser; projects and originals stay on this device. No network, no AI.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-audioeditor@sha256:6cc1d4e80efcba8a4d61a2a82f5507e4e564c5091655af87a9dfcd89e7ac6ad2",
+            "image": "ghcr.io/6626-labs/uc1-audioeditor@sha256:30b320a862663265e3409552c71e29cea597c05064edbd506b5aa45bd97feda8",
             "env": {
               "AUDIOEDITOR_LISTEN": "0.0.0.0:8080",
               "AUDIOEDITOR_STATE": "/data"
@@ -57,12 +57,12 @@
         "schemaVersion": 1,
         "id": "authenticator",
         "name": "Authenticator",
-        "version": "0.4.0",
+        "version": "0.5.0",
         "description": "Two-factor codes (TOTP and HOTP) from secrets kept encrypted on this device. The host browser only ever sees the current code. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:b534f546b20b440b559549cbe559da32792d0c7c197555a2bd30151eb019c659",
+            "image": "ghcr.io/6626-labs/uc1-authenticator@sha256:ab05a9068dacce4f7b422c5860e83b2925cb44244c9f44c1141695f1e1374b71",
             "env": {
               "AUTH_LISTEN": "0.0.0.0:8080",
               "AUTH_STATE": "/data",
@@ -109,12 +109,12 @@
         "schemaVersion": 1,
         "id": "code",
         "name": "Code",
-        "version": "0.6.0",
+        "version": "0.7.0",
         "description": "A lightweight editor in the style of VS Code for projects kept on this device: file tree, tabs, search and replace, command palette, source control with the Git app. Editing runs in the host browser; the UC-1 only stores the files. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-code@sha256:4ec545e6721eebea4f15c5cb0b7bfaa61aa9cee0e23686cb2bcf3bd4cb4f88bc",
+            "image": "ghcr.io/6626-labs/uc1-code@sha256:745bf1b48558a041955bb89ac7ad438ce3e9f2c9c25ab1ec65d18af9bcb07a7c",
             "env": {
               "CODE_LISTEN": "0.0.0.0:8080",
               "CODE_STATE": "/data"
@@ -163,12 +163,12 @@
         "schemaVersion": 1,
         "id": "docs",
         "name": "Docs",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "A word processor for letters, reports, essays and notes: page layout, styles, tables, pictures, comments, track changes, versions, and Word, PDF and Markdown export. Documents are saved on this device; editing runs in your browser. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-docs@sha256:8473a731fa08031b6976ad0e53728e578240865ea23c13746051efc85f382511",
+            "image": "ghcr.io/6626-labs/uc1-docs@sha256:0f0337fa14bc13be66c6c190a725c84d03e107eb304003325155f577d787842e",
             "env": {
               "DOCS_LISTEN": "0.0.0.0:8080",
               "DOCS_STATE": "/data"
@@ -214,12 +214,12 @@
         "schemaVersion": 1,
         "id": "email",
         "name": "Mail",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Your mail accounts (Gmail, Outlook, iCloud, Yahoo, Fastmail and any IMAP server) in one app, each kept separate. Uses the Internet (USB host or Wi-Fi) only to reach your mail servers while you use it. Passwords and saved messages stay on this device.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-email@sha256:84411777b535360f0e87df799cd7b3f83a9c19be53ca64a9ad224f7494f9f05e",
+            "image": "ghcr.io/6626-labs/uc1-email@sha256:d023666a1511470e702f0f067489353565ae93fad17603317cf5e78068043149",
             "env": {
               "EMAIL_LISTEN": "0.0.0.0:8080",
               "EMAIL_STATE": "/data",
@@ -272,12 +272,12 @@
         "schemaVersion": 1,
         "id": "files",
         "name": "Files",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Keep your files on this device: upload, download, folders, rename, move and delete from any browser. Nothing is left on the host. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-files@sha256:9d4e5394bd59a6acd7e7738191853acf8afff181f488fdc35c3a6d6ee4cbc317",
+            "image": "ghcr.io/6626-labs/uc1-files@sha256:dddd54a779420e6544723698b500045cf43da47f5ec75d2e930a4fc85aeff36b",
             "env": {
               "FILES_LISTEN": "0.0.0.0:8080",
               "FILES_STATE": "/data"
@@ -323,12 +323,12 @@
         "schemaVersion": 1,
         "id": "filetools",
         "name": "File Tools",
-        "version": "0.4.0",
+        "version": "0.5.0",
         "description": "See and remove the metadata in photos, videos, PDFs and Office files, redact PDFs and pictures for real, hash files, and combine or split PDFs. Nothing is stored. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:15df250bae56f6eab55de7e49ec4c3ebc93afa2549072a45eb862dc1cf108e98",
+            "image": "ghcr.io/6626-labs/uc1-filetools@sha256:eb50a628f175123f7ee5a5161dca4cff0bc4066562b11247efb427529132d0aa",
             "env": {
               "FILETOOLS_LISTEN": "0.0.0.0:8080",
               "FILETOOLS_TMP": "/tmp"
@@ -364,12 +364,12 @@
         "schemaVersion": 1,
         "id": "git",
         "name": "Git",
-        "version": "0.5.1",
+        "version": "0.6.0",
         "description": "Private Git repositories on this device. Browse code and history from any browser; clone and push over HTTP. Imports public repositories over USB-host or Wi-Fi.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-git@sha256:a546a8ca3aa4855a0a3eede40791872821f4211ce82605d8b5b739dd59b8ef1d",
+            "image": "ghcr.io/6626-labs/uc1-git@sha256:0e65f9fbfa4b5385be2eee3153429b26b4a525b51a6d5359497ed22fd80e2baf",
             "env": {
               "GIT_LISTEN": "0.0.0.0:8080",
               "GIT_STATE": "/data",
@@ -422,12 +422,12 @@
         "schemaVersion": 1,
         "id": "keyvault",
         "name": "Key Vault",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Your SSH keys and API keys in one vault encrypted with your passphrase on this device. Generate and import SSH keys, keep tokens by project and environment, export .env files. Secrets reach the computer only when you copy or export them. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-keyvault@sha256:c40fe97a769e8a78e18668bf5eddc4342c74c9e4149285ac4c975e25795207fb",
+            "image": "ghcr.io/6626-labs/uc1-keyvault@sha256:fb4b223abfdea8c0560b37ac9a47c0530c328bcc5c6444425611498cd2f0bac3",
             "env": {
               "KEYVAULT_LISTEN": "0.0.0.0:8080",
               "KEYVAULT_STATE": "/data",
@@ -474,12 +474,12 @@
         "schemaVersion": 1,
         "id": "markup",
         "name": "Markup",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Write Markdown and LaTeX documents on this device and see them rendered side by side, with formulas drawn natively by the browser. Export to HTML. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-markup@sha256:ee0c796d64852473fa962d409f742ade4f9f8b59565c4a13363f56d47b9be10d",
+            "image": "ghcr.io/6626-labs/uc1-markup@sha256:24eedbfc6ee9205616a1abefdc5a8e6c00b32d9688a94225911887d3a4a43329",
             "env": {
               "MARKUP_LISTEN": "0.0.0.0:8080",
               "MARKUP_STATE": "/data"
@@ -525,12 +525,12 @@
         "schemaVersion": 1,
         "id": "notepad",
         "name": "Notepad",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "A plain-text scratchpad: quick pads of text kept on this device, with search, word counts and .txt download and upload. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-notepad@sha256:e6175836b4453b77c6d0da717bd60f2ebc5f9dfdaafdfbff833f95147fb70f8b",
+            "image": "ghcr.io/6626-labs/uc1-notepad@sha256:c745a3135d35cb780c142aa06a2c57977f95bde1e1aa26cba5fb05f8aa4eb1c6",
             "env": {
               "NOTEPAD_LISTEN": "0.0.0.0:8080",
               "NOTEPAD_STATE": "/data"
@@ -576,12 +576,12 @@
         "schemaVersion": 1,
         "id": "pgp",
         "name": "PGP",
-        "version": "0.4.0",
+        "version": "0.5.0",
         "description": "OpenPGP keys that never leave this device: encrypt, decrypt, sign and verify text and files from any browser. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:6633d26bd0f8d97c7971c02929ba168dce171ece1185c73ffe4ec55e73f3dfe7",
+            "image": "ghcr.io/6626-labs/uc1-pgp@sha256:7334efd4e4259fbf6c0b361c8ef05a46cacf88ddee1ee6deabaf651e41be2f68",
             "env": {
               "PGP_LISTEN": "0.0.0.0:8080",
               "PGP_STATE": "/data"
@@ -627,12 +627,12 @@
         "schemaVersion": 1,
         "id": "sheets",
         "name": "Sheets",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Spreadsheets with formulas, charts, pivot tables and Excel (.xlsx) and CSV import and export. Workbooks, versions and Recently deleted are kept on this device; editing and calculation run in the host browser. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-sheets@sha256:7bd79845e6a9d1681f5ea940834121ff5d8b34f206658fe88462fbadea480578",
+            "image": "ghcr.io/6626-labs/uc1-sheets@sha256:fd67bf6d7c1b6bb7b2b7fa303eeb6cf53ab710e58d2a117f82e2f234bad50e3c",
             "env": {
               "SHEETS_LISTEN": "0.0.0.0:8080",
               "SHEETS_STATE": "/data"
@@ -678,12 +678,12 @@
         "schemaVersion": 1,
         "id": "slides",
         "name": "Slides",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Presentations with themes, layouts, charts, tables, transitions, builds and a presenter view. Decks, pictures and versions are saved on this device; editing, presenting and PowerPoint import and export run in your browser. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-slides@sha256:f277ded73ce5db4b1f161bb145ae846f8897ef88898162ad3ff60af0bc520b44",
+            "image": "ghcr.io/6626-labs/uc1-slides@sha256:c47c6170e7a61f6e53f6ca9a0bea48ea7dec2f08fb01ebfa81ff3cd16a08ee45",
             "env": {
               "SLIDES_LISTEN": "0.0.0.0:8080",
               "SLIDES_STATE": "/data"
@@ -729,12 +729,12 @@
         "schemaVersion": 1,
         "id": "todo",
         "name": "To-do",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "To-do lists kept on this device: quick entry, due dates, notes and filters. No network.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-todo@sha256:fdcfe9438c817c2614c159dd198326c8fb0a7b407d2acf74f7eaad1aadebb208",
+            "image": "ghcr.io/6626-labs/uc1-todo@sha256:64c88ef4fa3a2d39976dde7cc70676e1a5020aa2b912c6683c7443ecc623e058",
             "env": {
               "TODO_LISTEN": "0.0.0.0:8080",
               "TODO_STATE": "/data"
@@ -780,12 +780,12 @@
         "schemaVersion": 1,
         "id": "vectoreditor",
         "name": "Vector Editor",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Vector drawing for icons, logos and print: pen, shapes, booleans, type and SVG. Drawing happens in your browser; files stay on this device. No network, no AI.",
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:3aa28e98deb0dd8ebdad466bcdf2b47398ea52b6e14e121e123e736543bb9d5c",
+            "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:15653a831a7725d7cd54bb74cb414722a0efc59fae8b4407228d28db5040ee4b",
             "env": {
               "VECTOREDITOR_LISTEN": "0.0.0.0:8080",
               "VECTOREDITOR_STATE": "/data"

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "email",
   "name": "Mail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Your mail accounts (Gmail, Outlook, iCloud, Yahoo, Fastmail and any IMAP server) in one app, each kept separate. Uses the Internet (USB host or Wi-Fi) only to reach your mail servers while you use it. Passwords and saved messages stay on this device.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-email@sha256:84411777b535360f0e87df799cd7b3f83a9c19be53ca64a9ad224f7494f9f05e",
+      "image": "ghcr.io/6626-labs/uc1-email@sha256:d023666a1511470e702f0f067489353565ae93fad17603317cf5e78068043149",
       "env": {
         "EMAIL_LISTEN": "0.0.0.0:8080",
         "EMAIL_STATE": "/data",

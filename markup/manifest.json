@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "markup",
   "name": "Markup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write Markdown and LaTeX documents on this device and see them rendered side by side, with formulas drawn natively by the browser. Export to HTML. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-markup@sha256:ee0c796d64852473fa962d409f742ade4f9f8b59565c4a13363f56d47b9be10d",
+      "image": "ghcr.io/6626-labs/uc1-markup@sha256:24eedbfc6ee9205616a1abefdc5a8e6c00b32d9688a94225911887d3a4a43329",
       "env": {
         "MARKUP_LISTEN": "0.0.0.0:8080",
         "MARKUP_STATE": "/data"

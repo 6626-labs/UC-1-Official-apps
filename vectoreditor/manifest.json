@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "vectoreditor",
   "name": "Vector Editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vector drawing for icons, logos and print: pen, shapes, booleans, type and SVG. Drawing happens in your browser; files stay on this device. No network, no AI.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:3aa28e98deb0dd8ebdad466bcdf2b47398ea52b6e14e121e123e736543bb9d5c",
+      "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:15653a831a7725d7cd54bb74cb414722a0efc59fae8b4407228d28db5040ee4b",
       "env": { "VECTOREDITOR_LISTEN": "0.0.0.0:8080", "VECTOREDITOR_STATE": "/data" },
       "ports": [8080],
       "mounts": { "projects": { "path": "/data" } },

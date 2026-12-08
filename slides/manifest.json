@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "slides",
   "name": "Slides",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Presentations with themes, layouts, charts, tables, transitions, builds and a presenter view. Decks, pictures and versions are saved on this device; editing, presenting and PowerPoint import and export run in your browser. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-slides@sha256:f277ded73ce5db4b1f161bb145ae846f8897ef88898162ad3ff60af0bc520b44",
+      "image": "ghcr.io/6626-labs/uc1-slides@sha256:c47c6170e7a61f6e53f6ca9a0bea48ea7dec2f08fb01ebfa81ff3cd16a08ee45",
       "env": {
         "SLIDES_LISTEN": "0.0.0.0:8080",
         "SLIDES_STATE": "/data"

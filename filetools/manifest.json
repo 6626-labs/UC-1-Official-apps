@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "filetools",
   "name": "File Tools",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "See and remove the metadata in photos, videos, PDFs and Office files, redact PDFs and pictures for real, hash files, and combine or split PDFs. Nothing is stored. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-filetools@sha256:15df250bae56f6eab55de7e49ec4c3ebc93afa2549072a45eb862dc1cf108e98",
+      "image": "ghcr.io/6626-labs/uc1-filetools@sha256:eb50a628f175123f7ee5a5161dca4cff0bc4066562b11247efb427529132d0aa",
       "env": {
         "FILETOOLS_LISTEN": "0.0.0.0:8080",
         "FILETOOLS_TMP": "/tmp"

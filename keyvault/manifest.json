@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "keyvault",
   "name": "Key Vault",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Your SSH keys and API keys in one vault encrypted with your passphrase on this device. Generate and import SSH keys, keep tokens by project and environment, export .env files. Secrets reach the computer only when you copy or export them. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-keyvault@sha256:c40fe97a769e8a78e18668bf5eddc4342c74c9e4149285ac4c975e25795207fb",
+      "image": "ghcr.io/6626-labs/uc1-keyvault@sha256:fb4b223abfdea8c0560b37ac9a47c0530c328bcc5c6444425611498cd2f0bac3",
       "env": {
         "KEYVAULT_LISTEN": "0.0.0.0:8080",
         "KEYVAULT_STATE": "/data",

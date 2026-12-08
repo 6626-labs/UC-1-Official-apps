@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "files",
   "name": "Files",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Keep your files on this device: upload, download, folders, rename, move and delete from any browser. Nothing is left on the host. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-files@sha256:9d4e5394bd59a6acd7e7738191853acf8afff181f488fdc35c3a6d6ee4cbc317",
+      "image": "ghcr.io/6626-labs/uc1-files@sha256:dddd54a779420e6544723698b500045cf43da47f5ec75d2e930a4fc85aeff36b",
       "env": {
         "FILES_LISTEN": "0.0.0.0:8080",
         "FILES_STATE": "/data"

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "pgp",
   "name": "PGP",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "OpenPGP keys that never leave this device: encrypt, decrypt, sign and verify text and files from any browser. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-pgp@sha256:6633d26bd0f8d97c7971c02929ba168dce171ece1185c73ffe4ec55e73f3dfe7",
+      "image": "ghcr.io/6626-labs/uc1-pgp@sha256:7334efd4e4259fbf6c0b361c8ef05a46cacf88ddee1ee6deabaf651e41be2f68",
       "env": {
         "PGP_LISTEN": "0.0.0.0:8080",
         "PGP_STATE": "/data"

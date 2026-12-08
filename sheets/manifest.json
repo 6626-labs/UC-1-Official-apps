@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "sheets",
   "name": "Sheets",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spreadsheets with formulas, charts, pivot tables and Excel (.xlsx) and CSV import and export. Workbooks, versions and Recently deleted are kept on this device; editing and calculation run in the host browser. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-sheets@sha256:7bd79845e6a9d1681f5ea940834121ff5d8b34f206658fe88462fbadea480578",
+      "image": "ghcr.io/6626-labs/uc1-sheets@sha256:fd67bf6d7c1b6bb7b2b7fa303eeb6cf53ab710e58d2a117f82e2f234bad50e3c",
       "env": {
         "SHEETS_LISTEN": "0.0.0.0:8080",
         "SHEETS_STATE": "/data"
