@@ -13,7 +13,7 @@ numbers; rotating, moving, deleting, inserting and extracting pages; filling
 forms; true redaction with a check; passwords; document details; flatten;
 export to PDF, text and PNG; printing; picture to PDF.
 
-Not built yet (see DESIGN.md): certificate signatures and timestamps,
+Not built yet: certificate signatures and timestamps,
 editing existing text, OCR, compare, form creation, optimize, link editing,
 sanitizing hidden content, Office conversion.
 
