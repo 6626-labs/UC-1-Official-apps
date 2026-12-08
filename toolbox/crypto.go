@@ -22,6 +22,7 @@ import (
 	"math/big"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/6626-labs/UC-1-Official-apps/internal/web"
@@ -42,6 +43,9 @@ var deviceTools = map[string]func(values) (string, error){
 	"barcode-read":  barcodeRead,
 }
 
+// One job at a time: two large pictures at once would pass the memory limit.
+var busy sync.Mutex
+
 func runTool(w http.ResponseWriter, r *http.Request) {
 	web.Headers(w, web.NoScript)
 	fn, ok := deviceTools[r.PathValue("id")]
@@ -54,7 +58,11 @@ func runTool(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "input is too large or malformed", http.StatusBadRequest)
 		return
 	}
-	out, err := fn(in)
+	busy.Lock()
+	out, err := func() (string, error) {
+		defer busy.Unlock()
+		return fn(in)
+	}()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 		return
