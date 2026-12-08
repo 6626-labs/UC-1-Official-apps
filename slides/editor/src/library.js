@@ -66,7 +66,7 @@ export class Library {
 
   drawSide() {
     const item = (id, label, ic, count, extra = {}) => {
-      const b = h("button", { type: "button", class: "si" + (this.where === id ? " on" : ""), "aria-current": this.where === id ? "page" : undefined, onclick: () => { this.where = id; sessionStore("lib-where", id); this.draw(); }, ...extra }, icon(ic), h("span", { class: "sl" }, label), count ? h("span", { class: "cnt" }, String(count)) : "");
+      const b = h("button", { type: "button", class: "si" + (this.where === id ? " on" : ""), "aria-current": this.where === id ? "page" : undefined, onclick: () => { this.where = id; sessionStore("lib-where", id); this.draw(); }, ...extra }, icon(ic), h("span", { class: "slb" }, label), count ? h("span", { class: "cnt" }, String(count)) : "");
       if (id !== "trash") {
         b.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("text/x-deck")) { e.preventDefault(); b.classList.add("dropon"); } });
         b.addEventListener("dragleave", () => b.classList.remove("dropon"));

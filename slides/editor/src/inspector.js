@@ -597,13 +597,13 @@ export class Inspector {
       s.objects[0].text.paras = [M.para(t.name)];
       s.objects[1].text.paras = [M.para("Subtitle")];
       const el = renderSlide(td, s, { mode: "thumb", media: () => "" });
-      el.style.transform = `scale(${120 / d.size.w})`;
+      el.style.transform = `scale(${104 / d.size.w})`;
       el.style.transformOrigin = "0 0";
       tgrid.append(h("button", { type: "button", class: "theme" + (d.theme.id === t.id ? " on" : ""), title: t.name, "aria-label": "Theme " + t.name, onclick: () => {
         applyTheme(ed.deck, t.id);
         ed.commit("Change theme", { all: true });
         for (const sl of ed.deck.slides) for (const o of sl.objects) if (o.text && sl === ed.slide()) ed.canvas.afterTextChange(o);
-      } }, h("div", { class: "lt", style: { width: "120px", height: (120 * d.size.h) / d.size.w + "px" } }, el), h("span", {}, t.name)));
+      } }, h("div", { class: "lt", style: { width: "104px", height: (104 * d.size.h) / d.size.w + "px" } }, el), h("span", {}, t.name)));
     }
     const setColor = (k, v) => { ed.deck.theme.colors[k] = v; ed.commit("Theme colour", { all: true }); };
     const sizeKey = d.size.w === 1920 && d.size.h === 1080 ? "wide" : d.size.w === 1440 && d.size.h === 1080 ? "standard" : "custom";

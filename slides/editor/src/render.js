@@ -18,7 +18,7 @@ export const SLIDE_CSS = `
 .sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;overflow:visible}
 .sl .tb{outline:none;overflow-wrap:break-word;word-break:normal;white-space:pre-wrap;counter-reset:n0 n1 n2 n3 n4}
 .sl .tb p{margin:0;position:relative;min-height:1em}
-.sl .tb p[data-list]::before{display:inline-block;width:1.15em;margin-left:-1.15em;text-align:left;white-space:nowrap}
+.sl .tb p[data-list]::before{display:inline-block;width:1.15em;margin-left:-1.15em;text-align:left;white-space:nowrap;color:var(--bc,inherit);font-size:var(--bs,inherit)}
 .sl .tb p[data-list=bullet]::before{content:"\\2022"}
 .sl .tb p[data-list=bullet][data-lvl="1"]::before{content:"\\2013"}
 .sl .tb p[data-list=bullet][data-lvl="2"]::before{content:"\\25E6"}
@@ -125,8 +125,8 @@ export function parasHtml(ps, theme, def, scale = 1, prompt = "") {
     const runs = (p.runs || []).filter((r) => r.t !== "");
     // A paragraph's bullet takes the size and colour of its first run.
     if (runs[0] && (runs[0].size || runs[0].color)) {
-      if (runs[0].size) st += `font-size:${round(runs[0].size * PT * scale)}px;`;
-      if (runs[0].color) st += `color:${resolveColor(theme, runs[0].color)};`;
+      if (runs[0].size) st += `--bs:${round(runs[0].size * PT * scale)}px;`;
+      if (runs[0].color) st += `--bc:${resolveColor(theme, runs[0].color)};`;
     }
     let inner = "";
     for (const r of runs) {
