@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+# Slides: pure Go. The browser bundle (slides/static/) is committed and
+# embedded, so this build needs no Node.js. Rebuild it with
+# `cd slides/editor && npm ci && npm run build` when slides/editor changes.
+#
+# Build from the repository root (the build context must include go.mod and
+# internal/):
+#   podman build --platform linux/arm64 -f slides/Containerfile -t uc1-slides .
+#
+# TODO: pin both base images by digest (image@sha256:...) before the first
+# signed release.
+
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY slides/ slides/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./slides
+
+FROM scratch
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
