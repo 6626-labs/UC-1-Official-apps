@@ -30,22 +30,23 @@ jobs:
         run: go run ./internal/cmd/catalog -check
 
   editor-bundle:
-    name: ${{ matrix.app }} browser bundle is up to date
+    name: ${{ matrix.dir }} browser bundle is up to date
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        app: [code, docs, sheets, slides]
+        dir: [code/editor, docs/editor, sheets/editor, slides/editor, email/ui]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ${{ matrix.app }}/editor/package-lock.json
-      - name: Rebuild ${{ matrix.app }}/static from ${{ matrix.app }}/editor
-        working-directory: ${{ matrix.app }}/editor
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - name: Rebuild static files from ${{ matrix.dir }}
+        working-directory: ${{ matrix.dir }}
         run: |
           npm ci
           npm run build
           git diff --exit-code ../static
+          if npm run | grep -q '^  test$'; then npm test; fi
