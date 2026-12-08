@@ -96,3 +96,23 @@ h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-
   .printing img { max-width: 100%; max-height: 100vh; }
 }
 .dg .toolbar select, .dg .subbar select { width: auto; max-width: 240px; }
+
+/* Library screen: toolbar under the top bar, then the list. */
+.library { max-width: none; margin: 0; padding: 0 28px 60px; }
+.library .actions.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 -28px 14px; padding: 8px 28px; min-height: 53px; border-bottom: 1px solid var(--separator); }
+.dg .library .actions.toolbar input { width: 280px; max-width: 60vw; margin: 0 auto 0 0; padding: 5px 12px; background: var(--fill); border-color: transparent; }
+.dg .library .actions.toolbar button, .dg .library .blank button { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 7px 16px; font: 500 14px var(--sans); color: var(--accent); }
+.dg .library .actions.toolbar button.primary, .dg .library .blank button.primary { color: var(--accent-text); }
+.uc-i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.library .blank { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 56px 16px; color: var(--muted); text-align: center; }
+.library .blank p { margin: 0; }
+.library .blank > .uc-i { width: 36px; height: 36px; stroke-width: 1; }
+.library .blank div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.library .tabs { margin-top: 0; }
+.library h2 { margin: 18px 0 8px; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); column-gap: 4px; row-gap: 8px; }
+.dg .card { padding: 10px; border-radius: 12px; gap: 2px; }
+.card > :first-child { width: 24px; height: 24px; border-radius: 6px; margin-bottom: 4px; }
+.card > :first-child svg { width: 15px; height: 15px; }
+.card strong { font-size: 13px; }
+.card span:last-child { font-size: 12px; line-height: 1.35; }

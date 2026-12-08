@@ -64,10 +64,19 @@ async function library() {
   const card = (title, blurb, onclick) => el("button", { type: "button", className: "card", onclick },
     icon(title), el("strong", { textContent: title }), el("span", { textContent: blurb }));
 
+  const withImportIcon = (b) => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("class", "uc-i");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", "M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10");
+    svg.append(path);
+    b.prepend(svg);
+    return b;
+  };
   app.replaceChildren(el("div", { className: "library" },
-    el("header", {}, el("h1", {}, "Diagrams", el("i", { className: "led" })),
-      el("p", { textContent: `${templates.text.length} text diagram types and a drag-and-drop canvas. Stored on the UC-1, drawn in this browser, no internet.` })),
-    el("div", { className: "actions" }, button("Import a file", importFile), search),
+    el("div", { className: "actions toolbar" }, search, withImportIcon(button("Import a file", importFile))),
     el("h2", { textContent: "Drag and drop" }),
     el("div", { className: "cards" }, ...templates.canvas.map(([title, blurb, content]) => card(title, blurb, () => create(title === "Blank canvas" ? "Untitled canvas" : title, "canvas", JSON.stringify(content))))),
     el("h2", { textContent: "Written as text" }),
