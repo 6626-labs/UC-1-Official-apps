@@ -34,6 +34,8 @@ var deviceTools = map[string]func(values) (string, error){
 	"hmac":          hmacText,
 	"cert":          certDecode,
 	"jwt-verify":    jwtVerify,
+	"csr":           csrDecode,
+	"key-match":     keyMatch,
 	"regex":         regexTest,
 	"regex-replace": regexReplace,
 	"barcode":       barcodeMake,

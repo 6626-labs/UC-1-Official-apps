@@ -128,7 +128,7 @@ function renderTool() {
   const target = carried !== null && inputs.find(([id]) => id === "in");
   if (target) target[1].value = carried;
   carried = null;
-  if (target || t.random || !t.inputs.length) run();
+  if (target || t.random || t.auto || !t.inputs.length) run();
 }
 
 const refresh = () => { renderList(); renderTool(); };

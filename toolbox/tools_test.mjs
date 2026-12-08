@@ -90,3 +90,17 @@ test("compare, patterns and detection", () => {
   for (const s of ["10.0.0.1", "1700000000", "aGVsbG8gd29ybGQ="])
     for (const link of detect.links({ in: s })) assert.ok(tools.some((t) => t.id === link.id));
 });
+
+test("legal, accounting, web and reference", () => {
+  check([
+    ["number-lines", { prefix: "EX-", start: "9", width: "3", in: "a\nb" }, "EX-009  a\nEX-010  b"],
+    ["tax", { amount: "100", rate: "14.975", mode: "before tax" }, "Before tax: 100.00\nTax: 14.98\nTotal: 114.98"],
+    ["tax", { amount: "114.98", rate: "14.975", mode: "amount includes tax" }, "Before tax: 100.00\nTax: 14.98\nTotal: 114.98"],
+    ["percent", { a: "80", b: "100" }, "Difference: 20.00\nChange: 25.00%"],
+    ["trim", { in: "  a   b \n\n c " }, "a b\nc"],
+    ["http-status", { q: "404" }, "404 Not Found"],
+  ]);
+  assert.match(run("bytes", { in: "1", unit: "MiB" }), /KiB: 1024\n/);
+  assert.match(run("colour", { in: "#000000" }), /white: 21.00:1/);
+  assert.match(run("url-parts", { in: "https://u@x.test/p?a=1" }), /Query a = 1[\s\S]*user name/);
+});

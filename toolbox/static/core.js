@@ -9,9 +9,14 @@ import random from "./tools-random.js";
 import device from "./tools-device.js";
 import barcode from "./tools-barcode.js";
 import compare from "./tools-compare.js";
+import more from "./tools-more.js";
 import { detect } from "./detect.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more];
+
+// Keep each group together in the list.
+const order = [...new Set(tools.map((t) => t.group))];
+tools.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
 
 tools.unshift({
   group: "Start", id: "detect", name: "What is this?", keywords: "paste detect identify",
