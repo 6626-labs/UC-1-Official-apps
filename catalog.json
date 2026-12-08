@@ -117,7 +117,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-docs@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-docs@sha256:8473a731fa08031b6976ad0e53728e578240865ea23c13746051efc85f382511",
             "env": {
               "DOCS_LISTEN": "0.0.0.0:8080",
               "DOCS_STATE": "/data"
@@ -168,7 +168,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-email@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-email@sha256:84411777b535360f0e87df799cd7b3f83a9c19be53ca64a9ad224f7494f9f05e",
             "env": {
               "EMAIL_LISTEN": "0.0.0.0:8080",
               "EMAIL_STATE": "/data",
@@ -376,7 +376,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-keyvault@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-keyvault@sha256:c40fe97a769e8a78e18668bf5eddc4342c74c9e4149285ac4c975e25795207fb",
             "env": {
               "KEYVAULT_LISTEN": "0.0.0.0:8080",
               "KEYVAULT_STATE": "/data",
@@ -581,7 +581,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-sheets@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-sheets@sha256:7bd79845e6a9d1681f5ea940834121ff5d8b34f206658fe88462fbadea480578",
             "env": {
               "SHEETS_LISTEN": "0.0.0.0:8080",
               "SHEETS_STATE": "/data"
@@ -632,7 +632,7 @@
         "icon": "icon.svg",
         "containers": {
           "web": {
-            "image": "ghcr.io/6626-labs/uc1-slides@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "image": "ghcr.io/6626-labs/uc1-slides@sha256:f277ded73ce5db4b1f161bb145ae846f8897ef88898162ad3ff60af0bc520b44",
             "env": {
               "SLIDES_LISTEN": "0.0.0.0:8080",
               "SLIDES_STATE": "/data"

@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-email@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-email@sha256:84411777b535360f0e87df799cd7b3f83a9c19be53ca64a9ad224f7494f9f05e",
       "env": {
         "EMAIL_LISTEN": "0.0.0.0:8080",
         "EMAIL_STATE": "/data",
