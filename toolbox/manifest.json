@@ -3,7 +3,7 @@
   "id": "toolbox",
   "name": "Toolbox",
   "version": "0.1.0",
-  "description": "Everyday tools for data, text, encodings, time, numbers and networks. Includes barcodes. Only your list of favourite tools is kept. No network.",
+  "description": "Over 250 offline tools for data, security, barcodes, legal, accounting and journalism. Only what you choose to save is kept. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {

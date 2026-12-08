@@ -46,7 +46,7 @@ func handler(state string) http.Handler {
 		web.Headers(w, web.SelfScript)
 		assets.ServeHTTP(w, r)
 	})
-	mux.HandleFunc("POST /api/{id}", runTool)
+	mux.HandleFunc("POST /api/{id}", registry(state))
 	mux.HandleFunc("GET /favourites", fav.get)
 	mux.HandleFunc("PUT /favourites", fav.put)
 	recent := &favourites{path: filepath.Join(state, "recents.json")}

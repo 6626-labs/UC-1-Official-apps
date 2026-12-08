@@ -43,12 +43,28 @@ var deviceTools = map[string]func(values) (string, error){
 	"barcode-read":  barcodeRead,
 }
 
+// registry adds the tools that need the app's state to the stateless ones.
+func registry(state string) http.HandlerFunc {
+	s := sealer{dir: state}
+	tools := map[string]func(values) (string, error){
+		"seal": s.seal, "receipt-verify": s.verify, "custody": s.custody,
+		"time": func(values) (string, error) { return time.Now().UTC().Format("2006-01-02T15:04:05.000Z"), nil },
+	}
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := tools[r.PathValue("id")]; ok {
+			runWith(tools, w, r)
+			return
+		}
+		runWith(deviceTools, w, r)
+	}
+}
+
 // One job at a time: two large pictures at once would pass the memory limit.
 var busy sync.Mutex
 
-func runTool(w http.ResponseWriter, r *http.Request) {
+func runWith(tools map[string]func(values) (string, error), w http.ResponseWriter, r *http.Request) {
 	web.Headers(w, web.NoScript)
-	fn, ok := deviceTools[r.PathValue("id")]
+	fn, ok := tools[r.PathValue("id")]
 	if !ok {
 		http.NotFound(w, r)
 		return

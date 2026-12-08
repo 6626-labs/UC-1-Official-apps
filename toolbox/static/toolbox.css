@@ -26,3 +26,11 @@
 .tb .sheet img { width: 100%; max-height: 180px; object-fit: contain; }
 @media print { .tb main > :not(div):not(.sheet), .tb main label, .tb main textarea, .tb main select, .tb main input { display: none; } }
 .tb .scroll { overflow: auto; max-height: 70vh; }
+.tb .keys div { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0; }
+.tb .keys span { font: 11px var(--mono); padding: 6px; background: var(--fill); border-radius: 5px; }
+.tb .keys .hit { background: #7bc47f; color: #000; }
+.tb .keys .down { outline: 2px solid var(--accent); }
+.tb .stage { height: 360px; border-radius: 10px; position: relative; overflow: hidden; touch-action: none; margin-top: 8px; }
+.tb .stage.light { background: var(--fill); }
+.tb .stage i { position: absolute; width: 3px; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
+.tb .stage:fullscreen { height: 100%; border-radius: 0; }

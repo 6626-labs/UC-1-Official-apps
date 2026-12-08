@@ -24,10 +24,12 @@ import gWeb from "./g-web.js";
 import gFiles from "./g-files.js";
 import gJournal from "./g-journal.js";
 import gOffice from "./g-office.js";
+import { deviceTools } from "./g-device.js";
+import gMisc from "./g-misc.js";
 import { detect } from "./detect.js";
 import { savedTools } from "./tools-saved.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode, ...gTokens, ...gText, ...gCompare, ...gPattern, ...gTime, ...gNetwork, ...gBarcode, ...gWeb, ...gFiles, ...gJournal, ...gOffice];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode, ...gTokens, ...gText, ...gCompare, ...gPattern, ...gTime, ...gNetwork, ...gBarcode, ...gWeb, ...gFiles, ...gJournal, ...gOffice, ...gMisc];
 
 // Keep each group together in the list.
 const order = [...new Set(tools.map((t) => t.group))];
@@ -40,6 +42,7 @@ tools.unshift({
   links: (v) => detect(v.in).map((d) => ({ id: d.id, text: "Open in " + tools.find((t) => t.id === d.id).name, input: v.in.trim() })),
 });
 tools.splice(1, 0, ...savedTools(tools));
+tools.push(...deviceTools(tools));
 
 // One line under a tool's title: what its answer does not prove.
 export const limits = {
