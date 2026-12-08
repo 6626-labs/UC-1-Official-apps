@@ -6,7 +6,7 @@ regular expressions and a few formats run on the device. Only what you
 explicitly save is stored: favourites, recents, saved items, the custody log
 and the receipt key.
 
-The plan is in [DESIGN.md](DESIGN.md).
+
 
 Add a tool: one `tool(...)` entry (or `{id, group, name, render}`) in a
 `static/g-*.js` file, with test vectors in a `*.test.mjs` file.
