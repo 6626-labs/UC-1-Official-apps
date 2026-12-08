@@ -59,6 +59,21 @@ async function fromImages(files) {
   }
 }
 
+// The shared library icons: new, import, and the empty-screen box.
+const GLYPH = { new: "M8 3v10M3 8h10", import: "M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10", box: "M4.5 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM2.5 6.5h11M6.5 6.5v7" };
+function glyph(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "uc-i");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", GLYPH[name]);
+  svg.append(path);
+  return svg;
+}
+const withIcon = (b, name) => { b.prepend(glyph(name)); return b; };
+
 async function library() {
   const docs = await api.list();
   const search = el("input", { type: "search", placeholder: "Search your documents", ariaLabel: "Search your documents" });
@@ -70,6 +85,13 @@ async function library() {
     try { await fn(); } catch (e) { toast(e.message, true); }
     route();
   };
+  const addPDF = async () => { const f = await pick("application/pdf,.pdf"); if (f) upload([f]); };
+  const newPDF = () => act(async () => {
+    await ready();
+    const pdf = PDF.blank();
+    try { location.hash = await add("Untitled.pdf", pdf.save()); } finally { pdf.close(); }
+  });
+  const picturePDF = async () => { const f = await pick("image/*"); if (f) act(() => fromImages([f])); };
   const draw = () => {
     const q = search.value.toLowerCase();
     const shown = docs.filter((d) => !!d.trashed === trash && d.name.toLowerCase().includes(q));
@@ -95,23 +117,22 @@ async function library() {
               if (name) act(() => api.change(d.id, { name }));
             }, "quiet"), button("Delete", () => act(() => api.change(d.id, { trashed: true })), "quiet")]));
     }));
-    if (!shown.length) rows.append(el("p", { className: "empty", textContent: trash ? "Nothing here." : q ? "No document matches." : "No documents yet. Add a PDF, or drop one anywhere on this page." }));
+    if (!shown.length) {
+      rows.append(trash || q
+        ? el("p", { className: "empty", textContent: trash ? "Nothing here." : "No document matches." })
+        : el("div", { className: "blank" }, glyph("box"), el("p", { textContent: "No documents here yet." }),
+          el("div", {}, button("New blank document", newPDF, "primary"), button("Add PDF", addPDF))));
+    }
   };
   search.oninput = draw;
 
   app.replaceChildren(el("div", { className: "library" },
-    el("header", {}, el("h1", {}, "PDF Editor", el("i", { className: "led" })),
-      el("p", { textContent: "Your documents stay on the UC-1. Editing happens in this browser, with no internet." })),
-    el("div", { className: "actions" },
-      button("Add PDF", async () => { const f = await pick("application/pdf,.pdf"); if (f) upload([f]); }, "primary"),
-      button("New blank document", () => act(async () => {
-        await ready();
-        const pdf = PDF.blank();
-        try { location.hash = await add("Untitled.pdf", pdf.save()); } finally { pdf.close(); }
-      })),
-      button("Picture to PDF", async () => { const f = await pick("image/*"); if (f) act(() => fromImages([f])); }),
-      search),
-    tabs, rows));
+    el("div", { className: "actions toolbar" },
+      search,
+      withIcon(button("Add PDF", addPDF), "import"),
+      withIcon(button("Picture to PDF", picturePDF), "import"),
+      withIcon(button("New blank document", newPDF, "primary"), "new")),
+        tabs, rows));
   draw();
 }
 
