@@ -2,6 +2,7 @@
 import * as api from "./api.js";
 import { el, button, toast, pick, select } from "./ui.js";
 import * as templates from "./templates.js";
+import { icon } from "./icons.js";
 import { textEditor, extractMermaid } from "./text-editor.js";
 import { canvasEditor } from "./canvas-editor.js";
 import { clean } from "./model.js";
@@ -52,7 +53,7 @@ async function library() {
       });
       return el("article", {},
         el("button", { type: "button", className: "open", onclick: () => !trash && (location.hash = d.id) },
-          el("span", { className: "mark", textContent: d.kind === "text" ? "{ }" : "▢" }),
+          icon(d.kind === "text" ? "text doc" : "canvas doc"),
           el("span", {}, el("strong", { textContent: d.name }), el("small", { textContent: `${d.kind === "text" ? "Text diagram" : "Canvas"} · ${new Date(d.updated).toLocaleString()}` }))),
         ...(trash ? [button("Restore", () => act(() => api.update(d.id, { trashed: false }))), forever]
           : [button("Delete", () => act(() => api.update(d.id, { trashed: true })))]));
@@ -60,17 +61,17 @@ async function library() {
     if (!shown.length) rows.append(el("p", { className: "empty", textContent: trash ? "Nothing here." : q ? "No diagram matches." : "No diagrams yet. Pick a starting point above." }));
   };
   search.oninput = draw;
-  const card = (title, blurb, glyph, onclick) => el("button", { type: "button", className: "card", onclick },
-    el("span", { className: "mark", textContent: glyph }), el("strong", { textContent: title }), el("span", { textContent: blurb }));
+  const card = (title, blurb, onclick) => el("button", { type: "button", className: "card", onclick },
+    icon(title), el("strong", { textContent: title }), el("span", { textContent: blurb }));
 
   app.replaceChildren(el("div", { className: "library" },
     el("header", {}, el("h1", {}, "Diagrams", el("i", { className: "led" })),
       el("p", { textContent: `${templates.text.length} text diagram types and a drag-and-drop canvas. Stored on the UC-1, drawn in this browser, no internet.` })),
     el("div", { className: "actions" }, button("Import a file", importFile), search),
     el("h2", { textContent: "Drag and drop" }),
-    el("div", { className: "cards" }, ...templates.canvas.map(([title, blurb, content]) => card(title, blurb, "▢", () => create(title === "Blank canvas" ? "Untitled canvas" : title, "canvas", JSON.stringify(content))))),
+    el("div", { className: "cards" }, ...templates.canvas.map(([title, blurb, content]) => card(title, blurb, () => create(title === "Blank canvas" ? "Untitled canvas" : title, "canvas", JSON.stringify(content))))),
     el("h2", { textContent: "Written as text" }),
-    el("div", { className: "cards" }, ...templates.text.map(([title, blurb, content]) => card(title, blurb, "{ }", () => create(title, "text", content)))),
+    el("div", { className: "cards" }, ...templates.text.map(([title, blurb, content]) => card(title, blurb, () => create(title, "text", content)))),
     el("h2", { textContent: "Your diagrams" }), tabs, rows));
   draw();
 }

@@ -25,7 +25,11 @@ h1, h2, h3, .uc-title { font-family: var(--display); font-stretch: 125%; letter-
 .dg .card:hover { border-color: var(--accent); background: var(--surface); }
 .card strong { font-size: 14px; }
 .card span:last-child { color: var(--muted); font-size: 12.5px; }
-.mark { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 7px; background: var(--tint); color: var(--accent); font: 700 11px var(--mono); }
+.mark { display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 9px; background: var(--tint); color: var(--accent); font: 700 11px var(--mono); }
+.mark svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mark svg .f { fill: currentColor; stroke: none; }
+.mark svg .s { fill: currentColor; fill-opacity: .22; }
+.mark svg .o { fill: var(--surface); }
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; }
 .dg .tabs button { background: none; color: var(--muted); }
 .dg .tabs button.on { background: var(--tint); color: var(--accent); }
