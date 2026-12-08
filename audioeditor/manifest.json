@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-audioeditor@sha256:6cc1d4e80efcba8a4d61a2a82f5507e4e564c5091655af87a9dfcd89e7ac6ad2",
+      "image": "ghcr.io/6626-labs/uc1-audioeditor@sha256:30b320a862663265e3409552c71e29cea597c05064edbd506b5aa45bd97feda8",
       "env": { "AUDIOEDITOR_LISTEN": "0.0.0.0:8080", "AUDIOEDITOR_STATE": "/data" },
       "ports": [8080],
       "mounts": { "projects": { "path": "/data" } },

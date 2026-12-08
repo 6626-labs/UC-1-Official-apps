@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-slides@sha256:f277ded73ce5db4b1f161bb145ae846f8897ef88898162ad3ff60af0bc520b44",
+      "image": "ghcr.io/6626-labs/uc1-slides@sha256:c47c6170e7a61f6e53f6ca9a0bea48ea7dec2f08fb01ebfa81ff3cd16a08ee45",
       "env": {
         "SLIDES_LISTEN": "0.0.0.0:8080",
         "SLIDES_STATE": "/data"

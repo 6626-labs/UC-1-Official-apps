@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-docs@sha256:8473a731fa08031b6976ad0e53728e578240865ea23c13746051efc85f382511",
+      "image": "ghcr.io/6626-labs/uc1-docs@sha256:0f0337fa14bc13be66c6c190a725c84d03e107eb304003325155f577d787842e",
       "env": {
         "DOCS_LISTEN": "0.0.0.0:8080",
         "DOCS_STATE": "/data"

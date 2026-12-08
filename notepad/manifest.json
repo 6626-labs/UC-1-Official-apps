@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-notepad@sha256:e6175836b4453b77c6d0da717bd60f2ebc5f9dfdaafdfbff833f95147fb70f8b",
+      "image": "ghcr.io/6626-labs/uc1-notepad@sha256:c745a3135d35cb780c142aa06a2c57977f95bde1e1aa26cba5fb05f8aa4eb1c6",
       "env": {
         "NOTEPAD_LISTEN": "0.0.0.0:8080",
         "NOTEPAD_STATE": "/data"
