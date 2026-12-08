@@ -8,7 +8,7 @@ import (
 )
 
 func TestRoutes(t *testing.T) {
-	h := handler()
+	h := handler(t.TempDir())
 	for path, want := range map[string]string{
 		"/":               "uc-bar",
 		"/style.css":      ":root",

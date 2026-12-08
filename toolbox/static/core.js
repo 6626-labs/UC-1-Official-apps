@@ -7,8 +7,9 @@ import numbers from "./tools-numbers.js";
 import network from "./tools-network.js";
 import random from "./tools-random.js";
 import device from "./tools-device.js";
+import barcode from "./tools-barcode.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode];
 
 export function search(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

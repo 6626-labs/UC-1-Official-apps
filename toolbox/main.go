@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/6626-labs/UC-1-Official-apps/internal/web"
@@ -16,7 +17,8 @@ import (
 //go:embed static
 var static embed.FS
 
-func handler() http.Handler {
+func handler(state string) http.Handler {
+	fav := &favourites{path: filepath.Join(state, "favourites.json")}
 	files, err := fs.Sub(static, "static")
 	if err != nil {
 		panic(err)
@@ -45,6 +47,8 @@ func handler() http.Handler {
 		assets.ServeHTTP(w, r)
 	})
 	mux.HandleFunc("POST /api/{id}", runTool)
+	mux.HandleFunc("GET /favourites", fav.get)
+	mux.HandleFunc("PUT /favourites", fav.put)
 	return mux
 }
 
@@ -53,5 +57,5 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--health" {
 		os.Exit(web.HealthCheck(listen))
 	}
-	log.Fatal(web.Serve(listen, handler()))
+	log.Fatal(web.Serve(listen, handler(web.EnvOr("TOOLBOX_STATE", "data"))))
 }

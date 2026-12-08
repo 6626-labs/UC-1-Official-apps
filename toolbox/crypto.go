@@ -30,10 +30,12 @@ import (
 type values map[string]string
 
 var deviceTools = map[string]func(values) (string, error){
-	"hash":       hashText,
-	"hmac":       hmacText,
-	"cert":       certDecode,
-	"jwt-verify": jwtVerify,
+	"hash":         hashText,
+	"hmac":         hmacText,
+	"cert":         certDecode,
+	"jwt-verify":   jwtVerify,
+	"barcode":      barcodeMake,
+	"barcode-read": barcodeRead,
 }
 
 func runTool(w http.ResponseWriter, r *http.Request) {
@@ -44,7 +46,7 @@ func runTool(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in values
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&in); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 6<<20)).Decode(&in); err != nil {
 		http.Error(w, "input is too large or malformed", http.StatusBadRequest)
 		return
 	}

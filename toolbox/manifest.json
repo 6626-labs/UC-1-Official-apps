@@ -3,17 +3,19 @@
   "id": "toolbox",
   "name": "Toolbox",
   "version": "0.1.0",
-  "description": "Everyday tools for data, text, encodings, time, numbers and networks. Hashes and signature checks run on the device, the rest in your browser. Nothing is kept. No network.",
+  "description": "Everyday tools for data, text, encodings, time, numbers and networks. Includes barcodes. Only your list of favourite tools is kept. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {
       "image": "ghcr.io/6626-labs/uc1-toolbox@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "env": { "TOOLBOX_LISTEN": "0.0.0.0:8080" },
+      "env": { "TOOLBOX_LISTEN": "0.0.0.0:8080", "TOOLBOX_STATE": "/data" },
+      "mounts": { "prefs": { "path": "/data" } },
       "ports": [8080],
       "health": { "command": ["/app", "--health"], "intervalSeconds": 15, "timeoutSeconds": 3, "retries": 3 },
-      "memoryLimitMiB": 32
+      "memoryLimitMiB": 64
     }
   },
+  "volumes": { "prefs": { "description": "Your favourite tools. Nothing typed into a tool is kept." } },
   "route": { "container": "web", "port": 8080 },
   "lifecycle": { "minPlatformVersion": "0.1.0" }
 }

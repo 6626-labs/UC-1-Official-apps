@@ -10,3 +10,5 @@
 .tb .err { color: var(--bad-dot); }
 @media (max-width: 640px) { .tb { flex-direction: column; } .tb nav { width: 100%; max-height: 40vh; } }
 .tb .err:empty { display: none; }
+.tb main img { display: block; max-width: 100%; background: #fff; border-radius: 8px; }
+.tb [hidden] { display: none; }

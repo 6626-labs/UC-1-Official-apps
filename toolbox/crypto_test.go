@@ -20,7 +20,7 @@ import (
 func call(t *testing.T, id, body string) (int, string) {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/"+id, strings.NewReader(body)))
+	handler(t.TempDir()).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/"+id, strings.NewReader(body)))
 	return rec.Code, rec.Body.String()
 }
 
@@ -36,7 +36,7 @@ func TestHashAndHMAC(t *testing.T) {
 	if code, _ := call(t, "nope", `{}`); code != http.StatusNotFound {
 		t.Fatal(code)
 	}
-	if code, _ := call(t, "hash", `{"in":"`+strings.Repeat("a", 2<<20)+`"}`); code != http.StatusBadRequest {
+	if code, _ := call(t, "hash", `{"in":"`+strings.Repeat("a", 7<<20)+`"}`); code != http.StatusBadRequest {
 		t.Fatal(code)
 	}
 }

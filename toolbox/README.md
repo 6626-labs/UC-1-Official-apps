@@ -9,5 +9,5 @@ vectors in `tools_test.mjs`.
 
     go test ./toolbox && (cd toolbox && node --test tools_test.mjs)
 
-Not done yet: file hashing, CSRs and key matching, barcodes,
-favourites and saved items, paste detection, catalog entry and `build.sh`.
+Not done yet: file hashing, CSRs and key matching, saved items,
+paste detection, catalog entry and `build.sh`.

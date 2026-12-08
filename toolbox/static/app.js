@@ -11,15 +11,35 @@ function current() {
   return tools.find((t) => t.id === location.hash.slice(1)) || tools[0];
 }
 
+let favourites = [];
+
+async function saveFavourites() {
+  const res = await fetch("favourites", { method: "PUT", body: JSON.stringify(favourites) });
+  if (!res.ok) throw new Error("Favourites were not saved");
+}
+
+const readFile = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error("The file could not be read"));
+  reader.readAsDataURL(file);
+});
+
 function renderList() {
   const list = $("list");
   list.textContent = "";
-  let group = "";
-  for (const t of search($("search").value)) {
-    if (t.group !== group) list.append(el("h3", { textContent: (group = t.group) }));
+  const found = search($("search").value);
+  const link = (t) => {
     const a = el("a", { href: "#" + t.id, textContent: t.name });
     if (t.id === current().id) a.setAttribute("aria-current", "page");
-    list.append(a);
+    return a;
+  };
+  const starred = found.filter((t) => favourites.includes(t.id));
+  if (starred.length) list.append(el("h3", { textContent: "Favourites" }), ...starred.map(link));
+  let group = "";
+  for (const t of found) {
+    if (t.group !== group) list.append(el("h3", { textContent: (group = t.group) }));
+    list.append(link(t));
   }
 }
 
@@ -38,26 +58,35 @@ function renderTool() {
   const inputs = t.inputs.map((spec) => {
     const field = spec.options
       ? el("select", {}, ...spec.options.map((o) => el("option", { textContent: o })))
-      : el(spec.line ? "input" : "textarea", { className: "mono", spellcheck: false, autocomplete: "off", value: spec.value || "" });
+      : spec.file
+        ? el("input", { type: "file", accept: "image/png,image/jpeg,image/gif" })
+        : el(spec.line ? "input" : "textarea", { className: "mono", spellcheck: false, autocomplete: "off", value: spec.value || "" });
     field.id = "in-" + spec.id;
     main.append(el("label", { htmlFor: field.id, textContent: spec.label }), field);
     return [spec.id, field];
   });
   const output = el("textarea", { className: "mono", readOnly: true, id: "out" });
+  const picture = el("img", { alt: "Barcode", hidden: true });
+  const save = el("a", { textContent: "Download PNG", download: "barcode.png", className: "button quiet", hidden: true });
   const error = el("p", { className: "err", role: "alert" });
   let latest = 0;
   const run = async () => {
     const turn = ++latest;
-    const values = Object.fromEntries(inputs.map(([id, f]) => [id, f.value]));
     let result = "", problem = "";
     try {
+      const values = {};
+      for (const [id, f] of inputs) values[id] = f.type === "file" ? (f.files[0] ? await readFile(f.files[0]) : "") : f.value;
       result = String(await t.run(values));
     } catch (e) {
       problem = e.message;
     }
     // A slower earlier answer must not replace a newer one.
     if (turn !== latest) return;
-    output.value = result;
+    const isImage = result.startsWith("data:image/png;base64,");
+    picture.hidden = save.hidden = !isImage;
+    if (isImage) picture.src = save.href = result;
+    output.hidden = copyButton.hidden = isImage;
+    output.value = isImage ? "" : result;
     error.textContent = problem;
   };
   for (const [, f] of inputs) f.addEventListener("input", run);
@@ -65,10 +94,25 @@ function renderTool() {
   copyButton.onclick = () => copy(output, copyButton);
   const again = el("button", { textContent: "Run again" });
   again.onclick = run;
-  const buttons = el("div", { className: "row" }, copyButton);
+  const star = el("button", { className: "quiet" });
+  const label = () => (star.textContent = favourites.includes(t.id) ? "★ Favourite" : "☆ Favourite");
+  star.onclick = async () => {
+    const before = favourites;
+    favourites = before.includes(t.id) ? before.filter((id) => id !== t.id) : [...before, t.id];
+    try {
+      await saveFavourites();
+    } catch (e) {
+      favourites = before;
+      error.textContent = e.message;
+    }
+    label();
+    renderList();
+  };
+  label();
+  const buttons = el("div", { className: "row" }, copyButton, save, star);
   if (t.random) buttons.prepend(again);
   main.prepend(el("h2", { textContent: t.name }));
-  main.append(error, el("label", { htmlFor: "out", textContent: "Result" }), output, buttons);
+  main.append(error, el("label", { htmlFor: "out", textContent: "Result" }), output, picture, buttons);
   if (t.random || !t.inputs.length) run();
 }
 
@@ -76,3 +120,5 @@ const refresh = () => { renderList(); renderTool(); };
 $("search").addEventListener("input", renderList);
 window.addEventListener("hashchange", refresh);
 refresh();
+// Only the list is redrawn, so nothing already typed is lost.
+fetch("favourites").then((r) => (r.ok ? r.json() : [])).then((ids) => { favourites = ids; renderList(); });
