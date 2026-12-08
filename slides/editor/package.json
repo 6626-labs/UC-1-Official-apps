@@ -1,0 +1,17 @@
+{
+  "name": "uc1-slides-editor",
+  "private": true,
+  "description": "Browser bundle for the UC-1 Slides app: editor, presenter and .pptx import/export.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "pptxgenjs": "4.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

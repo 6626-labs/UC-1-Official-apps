@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+# Mail: pure Go, static binary on an empty image, plus the CA certificates
+# it needs to check mail servers' TLS certificates. The browser bundle
+# (email/static/app.js and app.css) is committed and embedded, so this build
+# needs no Node.js. Rebuild it with `cd email/ui && npm ci && npm run build`
+# when email/ui changes. The dev helper (email/devmail) and the fake mail
+# server (email/internal/fakemail) are not part of the image.
+#
+# Build from the repository root (the build context must include go.mod and
+# internal/):
+#   podman build --platform linux/arm64 -f email/Containerfile -t uc1-email .
+#
+# TODO: pin both base images by digest (image@sha256:...) before the first
+# signed release.
+
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+RUN apk add --no-cache ca-certificates
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY email/ email/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./email
+
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]

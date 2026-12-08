@@ -15,6 +15,11 @@ device and is opened from the UC-1 dashboard in the host computer's browser.
 | [To-do](todo/) | To-do lists with due dates, notes and All/Active/Done filters | 32 MiB | No |
 | [Files](files/) | File storage on the device: folders, upload and download | 32 MiB | No |
 | [Markup](markup/) | Markdown and LaTeX documents with code, side-by-side and preview views | 48 MiB | No |
+| [Key Vault](keyvault/) | SSH keys and API keys in one encrypted vault; `.env` export per project | 64 MiB | No |
+| [Mail](email/) | Email for any number of separate accounts (IMAP/SMTP, OAuth), with Saved copies kept on the device | 96 MiB | Yes (USB host, Wi-Fi) |
+| [Docs](docs/) | Word processor with page layout, track changes, comments and .docx import/export | 64 MiB | No |
+| [Sheets](sheets/) | Spreadsheet with 435 functions, charts, pivot tables and .xlsx import/export | 48 MiB | No |
+| [Slides](slides/) | Presentations with themes, animations, presenter view and .pptx import/export | 64 MiB | No |
 
 ## Layout
 
