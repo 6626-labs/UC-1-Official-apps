@@ -238,7 +238,7 @@ func TestFolders(t *testing.T) {
 		t.Fatal("subfolder not listed")
 	}
 	post(h, "/mkdir", url.Values{"name": {"Empty"}})
-	if rec := get(h, "/?p=Empty"); !strings.Contains(rec.Body.String(), "This folder is empty") {
+	if rec := get(h, "/?p=Empty"); !strings.Contains(rec.Body.String(), "No files here yet") {
 		t.Fatal("no empty state")
 	}
 	// Search finds nested files.

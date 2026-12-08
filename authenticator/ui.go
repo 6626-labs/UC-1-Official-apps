@@ -58,25 +58,23 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Parse(`<!DOCTYP
 {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
 
 {{if eq .Mode "setup"}}
-<section class="card">
-  <h2>Create your authenticator</h2>
+<section class="card uc-gate">
   <p class="muted">Two-factor secrets are encrypted on the UC-1 with this passphrase. It is separate from the dashboard login and cannot be recovered.</p>
   <form method="post" action="setup">
     <label for="p1">Passphrase</label><input id="p1" type="password" name="passphrase" minlength="8" autocomplete="new-password" required autofocus>
     <label for="p2">Repeat passphrase</label><input id="p2" type="password" name="confirm" minlength="8" autocomplete="new-password" required>
-    <div class="actions"><button type="submit">Create</button></div>
+    <div class="actions"><button type="submit">Create authenticator</button></div>
   </form>
 </section>
 
 {{else if eq .Mode "unlock"}}
-<section class="card">
-  <h2>Unlock</h2>
+<section class="card uc-gate">
   <form method="post" action="unlock">
     <label for="p">Passphrase</label><input id="p" type="password" name="passphrase" autocomplete="current-password" required autofocus>
     <div class="actions"><button type="submit">Unlock</button></div>
   </form>
 </section>
-<details class="card"><summary>Forgot the passphrase?</summary>
+<details class="card uc-gate" style="margin-top:12px"><summary>Forgot the passphrase?</summary>
   <p class="muted">The secrets cannot be recovered without it. You can erase the vault and add your accounts again.</p>
   <form method="post" action="erase"><label for="e">Type ERASE</label><input id="e" name="confirm" autocomplete="off">
   <div class="actions"><button class="danger" type="submit">Erase every account</button></div></form>

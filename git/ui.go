@@ -120,6 +120,10 @@ select.ref { width: auto; }
 </head>
 <body>
 {{bar "Git" "./"}}{{barEnd}}
+{{if eq .Mode "list"}}<div class="uc-tool"><div class="r">
+  <a class="button quiet" href="new#import">{{ico "import"}}Import</a>
+  <a class="button" href="new">{{ico "new"}}New repository</a>
+</div></div>{{end}}
 <main class="wrap">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 
@@ -134,14 +138,16 @@ select.ref { width: auto; }
 {{define "commits"}}<table class="commits">{{$name := .Repo.Name}}{{range .Commits}}<tr><td class="id"><a href="commit?name={{$name}}&id={{.ID}}">{{.Short}}</a></td><td>{{.Subject}}<div class="muted small">{{.Author}}</div></td><td class="when">{{ago .When}}</td></tr>{{end}}</table>{{end}}
 
 {{if eq .Mode "list"}}
-<div class="actions"><a class="button" href="new">New repository</a></div>
+{{if .Repos}}
 <section class="card">
-  {{if not .Repos}}<p class="muted">No repositories yet. Create one, or import a public repository.</p>{{end}}
   <table>{{range .Repos}}<tr>
     <td>{{if .Importing}}<b>{{.Name}}</b>{{else}}<a href="repo?name={{.Name}}"><b>{{.Name}}</b></a>{{end}}<div class="muted small">{{.Description}}</div></td>
     <td class="muted small" style="text-align:right">{{if .Importing}}{{if .Importing.Err}}<span class="err">Import failed: {{.Importing.Err}}</span>{{else}}Importing… <a href="./">refresh</a>{{end}}{{else if .Empty}}empty{{else}}{{ago .Updated}}{{end}}</td>
   </tr>{{end}}</table>
 </section>
+{{else}}
+<div class="uc-blank">{{ico "box"}}<p>No repositories here yet.</p><div class="actions"><a class="button" href="new">New repository</a><a class="button quiet" href="new#import">Import</a></div></div>
+{{end}}
 
 {{else if eq .Mode "new"}}
 <section class="card"><h2>New repository</h2>
@@ -151,7 +157,7 @@ select.ref { width: auto; }
   <label for="d">Description</label><input id="d" name="description" value="{{index .Values "description"}}">
   <div class="actions"><button type="submit">Create</button><a href="./">Cancel</a></div>
 </form></section>
-<section class="card"><h2>Import a public repository</h2>
+<section class="card" id="import"><h2>Import a public repository</h2>
 <form method="post" action="import">
   <label for="u">URL</label><input id="u" name="url" value="{{index .Values "url"}}" placeholder="https://github.com/owner/project.git" required>
   <label for="in">Name on the UC-1 (optional)</label><input id="in" name="name" value="{{index .Values "iname"}}">

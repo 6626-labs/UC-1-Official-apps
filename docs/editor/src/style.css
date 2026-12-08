@@ -75,7 +75,10 @@ button.link-btn:hover { background: none; text-decoration: underline; }
 .seg button:active { transform: none; }
 
 /* ---- library ---------------------------------------------------------------- */
-.library { flex: 1; min-height: 0; display: flex; position: relative; }
+.library { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.lib-body { flex: 1; min-height: 0; display: flex; position: relative; }
+.lib-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lib-box svg { width: 36px; height: 36px; }
 .library.drop::after { content: "Drop to import"; position: absolute; inset: 10px; border: 2px dashed var(--accent); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); pointer-events: none; z-index: 5; }
 .lib-side { width: 230px; flex: none; background: var(--sidebar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-right: 1px solid var(--separator); padding: 14px 10px; display: flex; flex-direction: column; gap: 1px; overflow: auto; }
 .src-title { font-family: var(--display); font-weight: 700; font-size: 20px; padding: 4px 10px 10px; }
@@ -91,15 +94,14 @@ button.link-btn:hover { background: none; text-decoration: underline; }
 .src-add { color: var(--muted); }
 .src-sp { flex: 1; min-height: 16px; }
 .src-note { font-size: 11.5px; color: var(--muted); padding: 8px 10px 0; margin: 0; }
-.lib-main { flex: 1; min-width: 0; overflow: auto; padding: 0 28px 48px; }
-.lib-head { position: sticky; top: 0; z-index: 3; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); margin: 0 -28px; padding: 0 28px; }
-.lib-bar { display: flex; align-items: center; gap: 10px; padding: 14px 0 12px; flex-wrap: wrap; }
-.lib-bar h1 { font-size: 22px; margin: 0; }
+.lib-main { flex: 1; min-width: 0; overflow: auto; padding: 14px 28px 48px; }
+.lib-head { flex: none; background: var(--toolbar); border-bottom: 1px solid var(--separator); padding: 0 28px; }
+.lib-bar { display: flex; align-items: center; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
 .lib-spacer { flex: 1; }
 .lib-search { width: 240px; padding: 6px 12px; border-radius: 8px; font-size: 13.5px; }
 .lib-side-btn { display: none; }
-.lib-note { color: var(--muted); font-size: 13px; margin: -6px 0 8px; }
-.lib-empty { text-align: center; color: var(--muted); padding: 60px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lib-note { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+.lib-empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 60px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .lib-grid.as-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 26px 22px; padding-top: 10px; }
 .doc-card { position: relative; border-radius: 10px; outline: none; cursor: default; content-visibility: auto; contain-intrinsic-size: 168px 280px; }
 .as-grid .doc-card { padding: 8px; }
@@ -427,8 +429,8 @@ label.mini input { width: 100%; }
   .lib-side { position: absolute; z-index: 10; height: 100%; transform: translateX(-100%); transition: transform .18s ease; box-shadow: var(--shadow-pop); }
   .library.side-shown .lib-side { transform: none; }
   .lib-side-btn { display: inline-flex; }
-  .lib-main { padding: 0 16px 40px; }
-  .lib-head { margin: 0 -16px; padding: 0 16px; }
+  .lib-main { padding: 12px 16px 40px; }
+  .lib-head { padding: 0 16px; }
   .lib-search { width: 100%; order: 10; }
   .lib-grid.as-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; }
   .dc-thumb { height: 170px; }

@@ -150,8 +150,6 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 17px; font-weight: 600; margin: 0; }
 .crumbs a { color: var(--text); }
 .crumbs .sep { color: var(--muted); font-weight: 400; }
-.find { display: flex; gap: 8px; margin: 0; }
-.find input { width: 16rem; max-width: 60vw; padding: 6px 12px; }
 td.num, th.num { text-align: right; white-space: nowrap; }
 td.when { white-space: nowrap; }
 td.name { word-break: break-word; }
@@ -159,31 +157,37 @@ td.act { text-align: right; white-space: nowrap; }
 th a { color: var(--muted); }
 .kind { display: inline-block; width: 1.4em; color: var(--muted); }
 meter { width: 100%; height: 8px; }
-.space { margin-top: 24px; }
 @media (max-width: 640px) { td.when, th.when { display: none; } }
 </style>
 </head>
 <body>
-{{bar "Files" "./"}}{{if not (eq .Mode "error")}}<a class="button" href="{{link "upload" .Dir}}">Upload</a><a class="button quiet" href="{{link "mkdir" .Dir}}">New folder</a>{{end}}{{barEnd}}
+{{bar "Files" "./"}}{{barEnd}}
+{{if not (eq .Mode "error")}}<div class="uc-tool">
+  <form method="get" action="./" role="search">{{if .Dir}}<input type="hidden" name="p" value="{{.Dir}}">{{end}}<input type="search" name="q" value="{{.Query}}" placeholder="Search by name" aria-label="Search by name"></form>
+  <div class="r"><a class="button quiet" href="{{link "upload" .Dir}}">{{ico "import"}}Upload</a><a class="button" href="{{link "mkdir" .Dir}}">{{ico "new"}}New folder</a></div>
+</div>{{end}}
+<div class="uc-shell">
+<nav class="uc-side" aria-label="Places">
+  <a href="./" class="on">All files</a>
+  {{if .Total}}<div class="end small muted" style="padding:0 10px"><meter min="0" max="100" value="{{.Percent}}" aria-label="Space used">{{.Percent}}%</meter><p>{{bytes .Used}} used of {{bytes .Total}} · {{bytes .Free}} free</p></div>{{end}}
+</nav>
+<div class="uc-main">
 <main class="wrap">
 {{define "crumbs"}}<nav class="crumbs" aria-label="Folder">{{range $i, $c := .}}{{if $i}}<span class="sep">/</span>{{end}}<a href="{{link "" $c.Path}}">{{$c.Name}}</a>{{end}}</nav>{{end}}
 {{if or (eq .Mode "list") (eq .Mode "search")}}
-<div class="row">
-  {{template "crumbs" .Crumbs}}
-  <form class="find" method="get" action="./" role="search">{{if .Dir}}<input type="hidden" name="p" value="{{.Dir}}">{{end}}
-    <input type="search" name="q" value="{{.Query}}" placeholder="Search by name" aria-label="Search by name">
-    <button class="quiet" type="submit">Search</button></form>
-</div>
+{{if or .Dir (eq .Mode "search")}}{{template "crumbs" .Crumbs}}{{end}}
 {{else if .Crumbs}}{{template "crumbs" .Crumbs}}{{end}}
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
 
 {{if or (eq .Mode "list") (eq .Mode "search")}}
+{{if and (eq .Mode "list") (not .Entries)}}
+<div class="uc-blank">{{ico "box"}}<p>No files here yet.</p><div class="actions"><a class="button" href="{{link "mkdir" .Dir}}">New folder</a><a class="button quiet" href="{{link "upload" .Dir}}">Upload</a></div></div>
+{{else}}
 <section class="card">
 {{if eq .Mode "search"}}<p class="muted small">Results for “{{.Query}}” in this folder and the folders inside it. <a href="{{link "" .Dir}}">Clear search</a></p>{{end}}
 {{if not .Entries}}
-  {{if eq .Mode "search"}}<p class="muted">Nothing here has a name containing “{{.Query}}”.</p>
-  {{else}}<p class="muted">This folder is empty. Use <a href="{{link "upload" .Dir}}">Upload</a> to add files, or <a href="{{link "mkdir" .Dir}}">New folder</a> to make one.</p>{{end}}
+  <p class="muted">Nothing here has a name containing “{{.Query}}”.</p>
 {{else}}
   <table>
   <tr><th><a href="{{.SortLink "name"}}">Name{{.Arrow "name"}}</a></th><th class="num"><a href="{{.SortLink "size"}}">Size{{.Arrow "size"}}</a></th><th class="when"><a href="{{.SortLink "date"}}">Modified (UTC){{.Arrow "date"}}</a></th><th></th></tr>
@@ -198,6 +202,7 @@ meter { width: 100%; height: 8px; }
   {{if .Truncated}}<p class="muted small">Only the first {{len .Entries}} are shown. {{if eq .Mode "search"}}Search for something more precise.{{else}}Use search, or split this folder into smaller ones.{{end}}</p>{{end}}
 {{end}}
 </section>
+{{end}}
 
 {{else if eq .Mode "item"}}{{with .Item}}
 <section class="card">
@@ -245,11 +250,9 @@ meter { width: 100%; height: 8px; }
 </form></section>
 {{end}}
 
-{{if .Total}}<div class="space small muted">
-  <meter min="0" max="100" value="{{.Percent}}" aria-label="Space used">{{.Percent}}%</meter>
-  <p>{{bytes .Used}} used of {{bytes .Total}} · {{bytes .Free}} free</p>
-</div>{{end}}
 </main>
+</div>
+</div>
 </body>
 </html>
 `))

@@ -10,7 +10,16 @@ const link = (label, iconName, onclick) =>
   h("button", { class: "wl", type: "button", onclick }, icon(iconName), h("span", {}, label));
 
 export function welcomePage() {
-  const files = app.project ? recent().slice(0, 8) : [];
+  if (!app.project) {
+    return h("div", { class: "welcome blank" },
+      icon("project"),
+      h("p", {}, "No project open yet."),
+      h("div", { class: "wactions" },
+        h("button", { class: "pill primary", type: "button", onclick: () => run("project.new") }, "New project"),
+        h("button", { class: "pill", type: "button", onclick: () => run("git.clone") }, "Clone repository"),
+        app.projects.length ? h("button", { class: "pill", type: "button", onclick: () => run("project.switch") }, "Open project") : null));
+  }
+  const files = recent().slice(0, 8);
   const keys = [
     ["Show All Commands", "cmd.palette"],
     ["Go to File", "quickOpen"],
@@ -20,17 +29,14 @@ export function welcomePage() {
   ];
   return h("div", { class: "welcome" },
     h("div", { class: "wcol" },
-      h("h1", {}, "Code"),
-      h("p", { class: "wsub" }, app.project ? `Project: ${app.project}` : "Files live on your UC-1. Editing happens in this browser."),
       h("h2", {}, "Start"),
-      app.project ? [
+      [
         link("New File…", "newFile", () => run("file.new")),
         link("New Folder…", "newFolder", () => run("folder.new")),
         link("Clone Git Repository…", "branch", () => run("git.clone")),
         link("Upload Files…", "upload", () => run("file.upload")),
-      ] : null,
+      ],
       link("New Project…", "project", () => run("project.new")),
-      app.project ? null : link("Clone Git Repository…", "branch", () => run("git.clone")),
       app.projects.length ? link("Open Project…", "files", () => run("project.switch")) : null,
       files.length ? [
         h("h2", {}, "Recent"),

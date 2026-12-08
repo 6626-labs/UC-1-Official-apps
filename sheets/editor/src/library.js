@@ -24,9 +24,8 @@ export async function showLibrary(root, open) {
   const sortSel = h('select.lib-sort', { 'aria-label': 'Sort by', on: { change: (e) => { sort = e.target.value; setPref('sheets.sort', sort); draw(); } } }, h('option', { value: 'date', selected: sort === 'date' }, 'Date edited'), h('option', { value: 'name', selected: sort === 'name' }, 'Name'));
   // On narrow screens the source list becomes a menu.
   const placeSel = h('select.lib-place', { 'aria-label': 'Show', on: { change: (e) => { place = e.target.value; draw(); } } });
-  const bar = h('header.lib-bar', h('h1.lib-title', 'Sheets'), placeSel, search, h('div.tb-spacer'), sortSel, viewSeg, importBtn, newBtn);
-  const status = h('p.lib-note', icon('saved', 14), 'Workbooks are saved on this UC-1. Editing happens in this browser.');
-  root.replaceChildren(h('div.library', bar, h('div.lib-body', side, h('div.lib-content', main, status))));
+  const bar = h('header.lib-bar', placeSel, search, h('div.tb-spacer'), sortSel, viewSeg, importBtn, newBtn);
+  root.replaceChildren(h('div.library', bar, h('div.lib-body', side, h('div.lib-content', main))));
 
   async function load() {
     try { lib = await api.library(); } catch (e) { main.replaceChildren(h('p.err', { role: 'alert' }, e.message)); return; }
@@ -37,7 +36,6 @@ export async function showLibrary(root, open) {
     placeSel.value = place;
     const item = (id, label, ic, count) => h('button.side-item' + (place === id ? '.on' : ''), { type: 'button', 'aria-current': place === id ? 'page' : null, on: { click: () => { place = id; draw(); }, contextmenu: (e) => { if (!id.startsWith('f:')) return; e.preventDefault(); folderMenu(id.slice(2), e.clientX, e.clientY); } } }, icon(ic, 17), h('span', label), count != null ? h('span.side-count', String(count)) : null);
     side.replaceChildren(
-      h('div.side-head', 'Library'),
       item('all', 'All workbooks', 'sheet', lib.books.length),
       h('div.side-head', 'Folders', h('button.tb.side-add', { type: 'button', 'aria-label': 'New folder', 'data-tip': 'New folder', on: { click: newFolder } }, icon('plus', 15))),
       ...lib.folders.map((f) => item('f:' + f.id, f.name, 'folder', lib.books.filter((b) => b.folder === f.id).length)),
@@ -51,16 +49,15 @@ export async function showLibrary(root, open) {
     let books = place === 'deleted' ? lib.deleted : place === 'all' ? lib.books : lib.books.filter((b) => b.folder === place.slice(2));
     if (query) books = books.filter((b) => b.name.toLowerCase().includes(query));
     books = [...books].sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => b.updated.localeCompare(a.updated));
-    const heading = place === 'all' ? 'All workbooks' : place === 'deleted' ? 'Recently deleted' : lib.folders.find((f) => 'f:' + f.id === place)?.name || '';
     const sub = place === 'deleted' ? h('p.muted.small', 'Workbooks here are removed for good after 30 days.') : null;
     if (!books.length) {
-      main.replaceChildren(...[h('h2.lib-h', heading), sub, h('div.lib-empty', icon(place === 'deleted' ? 'trash' : 'sheet', 40),
+      main.replaceChildren(...[sub, h('div.lib-empty', icon(place === 'deleted' ? 'trash' : 'sheet', 40),
         h('p', query ? 'No workbooks match your search.' : place === 'deleted' ? 'Nothing was deleted recently.' : 'No workbooks here yet.'),
         place !== 'deleted' && !query ? h('div.actions', h('button', { type: 'button', on: { click: () => chooseTemplate() } }, 'New workbook'), h('button.quiet', { type: 'button', on: { click: importInto } }, 'Import a file')) : null)].filter(Boolean));
       return;
     }
     const cards = books.map((b) => card(b));
-    main.replaceChildren(...[h('h2.lib-h', heading), sub, h(view === 'grid' ? 'div.cards' : 'div.rows', { role: 'list' }, cards)].filter(Boolean));
+    main.replaceChildren(...[sub, h(view === 'grid' ? 'div.cards' : 'div.rows', { role: 'list' }, cards)].filter(Boolean));
   }
   function card(b) {
     const deleted = place === 'deleted';

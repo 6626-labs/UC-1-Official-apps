@@ -329,8 +329,15 @@ textarea.si { height: 20px; }
 
 .welcome { height: 100%; overflow: auto; display: flex; flex-wrap: wrap; gap: 40px 64px; align-content: flex-start; padding: 8vh 6vw; }
 .wcol { flex: 1 1 320px; max-width: 460px; display: flex; flex-direction: column; align-items: flex-start; }
-.welcome h1 { font: 300 36px/1.2 var(--sans); margin: 0 0 4px; color: var(--wb-fg); }
-.welcome .wsub { margin: 0 0 24px; font-size: 16px; color: var(--wb-dim); }
+.welcome.blank { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 18px; color: var(--wb-dim); }
+.welcome.blank > svg { width: 36px; height: 36px; }
+.welcome.blank p { margin: 0; }
+.wactions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.welcome .pill, .xempty .btn { border-radius: 999px !important; }
+.welcome .pill { background: var(--fill); color: var(--accent); padding: 7px 16px; font-size: 14px; }
+.welcome .pill:hover { background: var(--fill-hover); }
+.welcome .pill.primary { background: var(--accent); color: var(--accent-text); }
+.welcome .pill.primary:hover { background: var(--accent-hover); }
 .welcome h2 { font: 400 17px/1.4 var(--sans); margin: 18px 0 6px; color: var(--wb-fg); }
 .wl { gap: 8px; padding: 3px 4px !important; margin: 1px 0 !important; color: var(--wb-accent-text) !important; border-radius: 4px !important; max-width: 100%; }
 .wl:hover { background: var(--wb-hover) !important; }

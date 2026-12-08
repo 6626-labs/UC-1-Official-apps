@@ -31,6 +31,12 @@ export function thumb(preview, pageKey) {
   return page;
 }
 
+function boxIcon() {
+  const s = h("span.lib-box");
+  s.innerHTML = icon("doc");
+  return s;
+}
+
 export class Library {
   constructor(root, hooks) {
     this.root = root;
@@ -50,8 +56,8 @@ export class Library {
     this.side = h("nav.lib-side", { "aria-label": "Library" });
     this.head = h("div.lib-head");
     this.grid = h("div.lib-grid", { role: "list" });
-    this.main = h("main.lib-main", this.head, this.grid);
-    this.el = h("div.library", this.side, this.main);
+    this.main = h("main.lib-main", this.grid);
+    this.el = h("div.library", this.head, h("div.lib-body", this.side, this.main));
     this.root.append(this.el);
     // Drop files anywhere to import them.
     this.el.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); this.el.classList.add("drop"); } });
@@ -108,15 +114,13 @@ export class Library {
     const addFolder = h("button.src-add", { type: "button", onclick: () => this.newFolder() });
     addFolder.innerHTML = icon("plus") + "<span>New folder</span>";
     this.side.replaceChildren(
-      h("div.src-title", "Docs"),
       all,
       item("recent", "clock", "Recents"),
       h("div.src-h", "Folders"),
       ...folders,
       addFolder,
       h("div.src-sp"),
-      item("trash", "trash", "Recently deleted", d.deleted.length || null),
-      h("p.src-note", "Documents are saved on this UC-1."));
+      item("trash", "trash", "Recently deleted", d.deleted.length || null));
   }
 
   current() {
@@ -165,7 +169,7 @@ export class Library {
       ? [h("button.danger", { type: "button", disabled: !this.data.deleted.length, onclick: () => this.emptyTrash() }, "Empty")]
       : [importBtn, newBtn];
     this.head.replaceChildren(
-      h("div.lib-bar", sideBtn, h("h1", this.placeName()), h("span.lib-spacer"), search, sort, viewSeg, ...actions),
+      h("div.lib-bar", sideBtn, search, h("span.lib-spacer"), sort, viewSeg, ...actions),
       ...(this.place === "trash" ? [h("p.lib-note", "Documents here are removed for good after 30 days.")] : []));
   }
 
@@ -194,7 +198,7 @@ export class Library {
     if (!list.length) {
       const empty = this.hits ? h("p.lib-empty", "No documents match.") :
         trash ? h("p.lib-empty", "Nothing here. Deleted documents stay for 30 days.") :
-          h("div.lib-empty", h("p", "No documents yet."), h("button", { type: "button", onclick: () => this.newDoc() }, "New document"), h("p.small.muted", "Or drop .docx, .odt, .md, .html, .rtf or .txt files here to import them."));
+          h("div.lib-empty", boxIcon(), h("p", "No documents here yet."), h("div.lib-actions", h("button", { type: "button", onclick: () => this.newDoc() }, "New document"), h("button.quiet", { type: "button", onclick: () => this.pickImport() }, "Import a file")), h("p.small.muted", "Or drop .docx, .odt, .md, .html, .rtf or .txt files here."));
       this.grid.replaceChildren(empty);
       return;
     }

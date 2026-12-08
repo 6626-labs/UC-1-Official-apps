@@ -78,6 +78,21 @@ function raw() {
   });
 }
 
+// The shared library icons: new, import, and the empty-screen box.
+const GLYPH = { new: "M8 3v10M3 8h10", import: "M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10", box: "M4.5 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM2.5 6.5h11M6.5 6.5v7" };
+function glyph(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "uc-i");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", GLYPH[name]);
+  svg.append(path);
+  return svg;
+}
+const withIcon = (b, name) => { b.prepend(glyph(name)); return b; };
+
 async function library() {
   const docs = await api.list();
   const search = el("input", { type: "search", placeholder: "Search files", ariaLabel: "Search files" });
@@ -117,20 +132,22 @@ async function library() {
           ? [button("Restore", () => act(() => api.update(d.id, { trashed: false }))), forever]
           : [button("Rename", () => rename(d)), button("Folder", () => move(d)), button("Delete", () => act(() => api.update(d.id, { trashed: true })))])));
     }));
-    if (!shown.length) grid.append(el("p", { className: "empty", textContent: trash ? "Nothing here." : q ? "No file matches." : "No audio yet. Open a file, start a blank one, or drop files here." }));
+    if (!shown.length) {
+      grid.append(trash || q
+        ? el("p", { className: "empty", textContent: trash ? "Nothing here." : "No file matches." })
+        : el("div", { className: "blank" }, glyph("box"), el("p", { textContent: "No files here yet." }),
+          el("div", {}, button("New file", blank, "primary"), button("Open audio files", pickFiles))));
+    }
   };
   search.oninput = draw;
 
   app.replaceChildren(el("div", { className: "library" },
-    el("header", {}, el("h1", {}, "Audio Editor", el("i", { className: "led" })),
-      el("p", { textContent: "Cut, clean, measure and master audio. Files and originals stay on the UC-1, the work happens in this browser, no internet and no AI." })),
-    el("div", { className: "actions" },
-      button("Open audio files", pickFiles, "primary"),
-      button("New file", blank),
-      button("Import raw audio", raw),
-      el("span", { className: "hint", textContent: "WAV, AIFF, FLAC, MP3, Ogg, Opus, M4A, and the sound from MP4 or WebM video" }),
-      search),
-    tabs, folderBar, grid));
+    el("div", { className: "actions toolbar" },
+      search,
+      withIcon(button("Open audio files", pickFiles), "import"),
+      withIcon(button("Import raw audio", raw), "import"),
+      withIcon(button("New file", blank, "primary"), "new")),
+        tabs, folderBar, grid));
   draw();
 }
 

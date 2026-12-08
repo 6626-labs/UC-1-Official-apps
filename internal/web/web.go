@@ -64,8 +64,8 @@ func Serve(listen string, handler http.Handler) error {
 // CSP values. Pages without scripts use NoScript; pages that load the app's
 // own scripts use SelfScript. Inline scripts are never allowed.
 const (
-	NoScript   = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
-	SelfScript = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
+	NoScript   = "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
+	SelfScript = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
 )
 
 // Headers sets the headers every response from an official app carries.
@@ -95,6 +95,9 @@ func Guard(next http.Handler) http.Handler {
 			return
 		}
 		r = r.WithContext(context.WithValue(r.Context(), guardedKey{}, true))
+		if serveFont(w, r) {
+			return
+		}
 		switch r.Method {
 		case http.MethodGet, http.MethodHead, http.MethodOptions:
 		default:

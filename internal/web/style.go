@@ -14,7 +14,9 @@ import (
 //
 //	{{bar "App name" "./"}} … app actions … {{barEnd}}
 //	<main class="wrap"> … </main>
-const CSS = `:root {
+const CSS = `@font-face { font-family: "Archivo"; src: url("uc-fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("uc-fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
   color-scheme: light dark;
   --bg: #f5f5f7; --surface: #ffffff; --surface-2: #f2f2f7;
   --text: #1d1d1f; --muted: #6e6e73;
@@ -29,10 +31,11 @@ const CSS = `:root {
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
   --radius: 18px; --radius-sm: 10px;
   --page: 100%; /* full width, like the dashboard */
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", "Helvetica Neue", "Cantarell", "Ubuntu", Arial, sans-serif;
-  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  --sans: "Instrument Sans", "Helvetica Neue", system-ui, "Segoe UI", "Helvetica Neue", "Cantarell", "Ubuntu", Arial, sans-serif;
+  --display: "Archivo", "Arial Black", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "Liberation Mono", monospace;
-  font-family: var(--sans); font-size: 15px; line-height: 1.47; letter-spacing: -0.01em;
+  font-family: var(--sans); font-size: 15px; line-height: 1.47;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 @media (prefers-color-scheme: dark) {
@@ -59,7 +62,7 @@ html { scrollbar-gutter: stable; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; border-radius: 6px; }
-h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 125%; }
 
 /* Top bar: the same on every app. */
 .uc-bar { position: sticky; top: 0; z-index: 20; background: var(--toolbar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--separator); }
@@ -67,7 +70,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; }
 .uc-back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; padding: 5px 12px 5px 9px; border-radius: 999px; background: var(--fill); color: var(--accent); }
 .uc-back:hover { background: var(--fill-hover); text-decoration: none; }
 .uc-back svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.uc-title { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; color: var(--text); margin: 0; }
+.uc-title { font-family: var(--display); font-stretch: 125%; font-weight: 700; font-size: 15px; color: var(--text); margin: 0; }
 .uc-title:hover { text-decoration: none; }
 .uc-spacer { flex: 1; }
 .uc-actions { display: flex; align-items: center; gap: 8px; }
@@ -92,12 +95,47 @@ details.card[open] > summary::before { transform: rotate(45deg); }
 details.card[open] > summary { margin-bottom: 12px; }
 details > summary.small { cursor: pointer; color: var(--accent); margin: 12px 0 4px; }
 
-/* Segmented tabs */
-nav.tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; margin: 0 0 8px; background: var(--fill); border-radius: 999px; }
-nav.tabs a { padding: 5px 14px; border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 500; text-decoration: none; }
-nav.tabs a:hover { background: var(--fill-hover); }
-nav.tabs a.on { background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
-@media (prefers-color-scheme: dark) { nav.tabs a.on { background: var(--surface-2); box-shadow: none; } }
+/* Tabs: one style everywhere. */
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0 0 8px; border-bottom: 1px solid var(--separator); }
+nav.tabs a { padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+nav.tabs a:hover { background: var(--fill); }
+nav.tabs a.on { background: var(--tint); color: var(--accent); }
+
+/* Toolbar under the top bar: search on the left, then secondary and main
+   buttons on the right. */
+.uc-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 28px; border-bottom: 1px solid var(--separator); min-height: 53px; }
+.uc-tool form { margin: 0; }
+.uc-tool input[type=search] { width: 280px; max-width: 60vw; padding: 5px 12px; }
+.uc-tool .r { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.uc-i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A toolbar button that opens a small form, without a script. */
+details.uc-pop { position: relative; }
+details.uc-pop > summary { list-style: none; }
+details.uc-pop > summary::-webkit-details-marker { display: none; }
+.uc-pop > div { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 320px; max-width: 80vw; padding: 14px 16px 16px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); text-align: left; }
+.uc-pop > div label:first-child { margin-top: 0; }
+
+/* Empty screen: icon, one line, the same buttons as the toolbar. */
+.uc-blank { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 64px 16px; color: var(--muted); }
+.uc-blank p { margin: 0; }
+.uc-blank > .uc-i { width: 36px; height: 36px; stroke-width: 1; }
+.uc-blank .actions { margin: 0; justify-content: center; }
+
+/* Side menu. */
+.uc-shell { display: flex; align-items: stretch; min-height: calc(100vh - 107px); }
+.uc-side { width: 220px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; background: var(--surface-2); border-right: 1px solid var(--separator); }
+.uc-side a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 600; }
+.uc-side a:hover { background: var(--fill-hover); text-decoration: none; }
+.uc-side a.on { background: var(--tint); color: var(--accent); }
+.uc-side h2 { margin: 12px 10px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.uc-side .end { margin-top: auto; }
+.uc-main { flex: 1; min-width: 0; }
+.uc-main > .wrap { padding-top: 20px; }
+@media (max-width: 720px) { .uc-shell { flex-direction: column; min-height: 0; } .uc-side { width: auto; border-right: 0; border-bottom: 1px solid var(--separator); } .uc-tool { padding: 8px 12px; } }
+
+/* Setup and unlock screens. */
+.uc-gate { max-width: 440px; margin: 48px auto 0; }
 
 /* Forms */
 label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -111,9 +149,8 @@ textarea { resize: vertical; }
 textarea.mono, .mono { font-family: var(--mono); font-size: 13px; }
 
 /* Buttons: pills, like the dashboard. Plain buttons are the primary action. */
-button, .button { appearance: none; border: 0; background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 7px 16px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.15s ease, transform 0.1s ease; }
+button, .button { appearance: none; border: 0; background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 7px 16px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.15s ease; }
 button:hover, .button:hover { background: var(--accent-hover); text-decoration: none; }
-button:active, .button:active { transform: scale(0.97); }
 button.quiet, .button.quiet { background: var(--fill); color: var(--accent); }
 button.quiet:hover, .button.quiet:hover { background: var(--fill-hover); }
 button.danger, .button.danger { background: var(--bad-dot); color: #fff; }
@@ -165,7 +202,7 @@ func BarEnd() template.HTML { return template.HTML(`</div></div></header>`) }
 
 // Funcs are the template functions every app page uses: bar and barEnd.
 func Funcs() template.FuncMap {
-	return template.FuncMap{"bar": Bar, "barEnd": BarEnd}
+	return template.FuncMap{"bar": Bar, "barEnd": BarEnd, "ico": Icon}
 }
 
 // BarHTML is the whole bar with no actions, for pages that build it once

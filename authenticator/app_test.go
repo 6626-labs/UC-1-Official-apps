@@ -48,7 +48,7 @@ func (c *client) do(method, target string, form url.Values) *httptest.ResponseRe
 func TestFlow(t *testing.T) {
 	a := newApp(filepath.Join(t.TempDir(), "vault.json"), "/")
 	c := &client{t: t, h: a.handler()}
-	if rec := c.do("GET", "/", nil); !strings.Contains(rec.Body.String(), "Create your authenticator") {
+	if rec := c.do("GET", "/", nil); !strings.Contains(rec.Body.String(), "Create authenticator") {
 		t.Fatal("no setup page")
 	}
 	c.do("POST", "/setup", url.Values{"passphrase": {"correct horse"}, "confirm": {"correct horse"}})

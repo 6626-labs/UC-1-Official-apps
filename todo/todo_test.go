@@ -190,7 +190,7 @@ func TestHandlers(t *testing.T) {
 	inbox := firstList(a).ID
 
 	rec := do(h, "GET", "/", nil)
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "No tasks yet") || !strings.Contains(rec.Body.String(), `class="uc-bar"`) {
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "No tasks here yet") || !strings.Contains(rec.Body.String(), `class="uc-bar"`) {
 		t.Fatalf("home %d", rec.Code)
 	}
 	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'self';") {
@@ -275,7 +275,7 @@ func TestHandlers(t *testing.T) {
 		t.Fatalf("new list %d %q", rec.Code, loc)
 	}
 	do(h, "POST", "/renamelist", url.Values{"l": {gid}, "name": {"Shopping"}})
-	if b := do(h, "GET", "/?l="+gid, nil).Body.String(); !strings.Contains(b, "<h2>Shopping</h2>") {
+	if b := do(h, "GET", "/?l="+gid, nil).Body.String(); !strings.Contains(b, "<span>Shopping</span>") {
 		t.Fatal("rename")
 	}
 	if rec = do(h, "POST", "/deletelist", url.Values{"l": {gid}}); rec.Code != http.StatusSeeOther {

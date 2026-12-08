@@ -112,7 +112,6 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 <style>{{.Style}}{{.DocStyle}}
 .docs td { vertical-align: middle; }
 .docs .snip { display: block; margin-top: 2px; }
-.search { display: flex; gap: 8px; margin: 0; flex: 1; max-width: 420px; }
 .kinds { display: flex; gap: 4px 16px; flex-wrap: wrap; }
 .dhead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .dhead h1 { font-size: 22px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -138,19 +137,33 @@ textarea.src { display: block; height: calc(100vh - 250px); min-height: 320px; r
 {{else}}
 {{bar "Markup" "./"}}{{barEnd}}
 {{end}}
+{{if eq .Mode "list"}}<div class="uc-tool">
+  <form method="get" action="./" role="search"><input type="search" name="q" value="{{.Query}}" placeholder="Search titles and text" aria-label="Search documents"></form>
+  <div class="r">
+    <details class="uc-pop"><summary class="button quiet">{{ico "import"}}Upload</summary><div>
+      <form method="post" action="upload" enctype="multipart/form-data">
+        <label for="file">Markdown or LaTeX file (up to 1 MiB)</label><input id="file" type="file" name="file" accept=".md,.markdown,.tex,.latex,.txt" required>
+        <div class="actions"><button type="submit">Upload</button></div>
+      </form></div></details>
+    <details class="uc-pop" id="newdoc"><summary class="button">{{ico "new"}}New document</summary><div>
+      <form method="post" action="new">
+        <label for="title">Title</label><input id="title" name="title" maxlength="120" placeholder="Untitled" autocomplete="off">
+        <div class="kinds">
+          <label class="inline"><input type="radio" name="kind" value="md" checked> Markdown</label>
+          <label class="inline"><input type="radio" name="kind" value="tex"> LaTeX</label>
+        </div>
+        <div class="actions"><button type="submit">Create</button></div>
+      </form></div></details>
+  </div>
+</div>
+{{end}}
 <main class="wrap{{if eq .Mode "doc"}} v-{{.View}}{{end}}">
 {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
 {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
 
 {{if eq .Mode "list"}}
-<div class="row">
-  <form class="search" method="get" action="./" role="search">
-    <input type="search" name="q" value="{{.Query}}" placeholder="Search titles and text" aria-label="Search documents">
-    <button class="quiet" type="submit">Search</button>
-  </form>
-</div>
+{{if .Rows}}
 <section class="card">
-  {{if .Rows}}
   <table class="docs">
   <tr><th>Title</th><th>Type</th><th>Changed</th><th>Size</th></tr>
   {{range .Rows}}<tr>
@@ -160,29 +173,12 @@ textarea.src { display: block; height: calc(100vh - 250px); min-height: 320px; r
     <td class="small muted">{{size .Doc.Size}}</td>
   </tr>{{end}}
   </table>
-  {{else if .Query}}<p class="muted">No document matches “{{.Query}}”. <a href="./">Show all</a></p>
-  {{else}}<p class="muted">No documents yet. Create one below, or upload a .md or .tex file.</p>{{end}}
 </section>
-<div class="grid2">
-  <section class="card">
-    <h2>New document</h2>
-    <form method="post" action="new">
-      <label for="title">Title</label><input id="title" name="title" maxlength="120" placeholder="Untitled" autocomplete="off">
-      <div class="kinds">
-        <label class="inline"><input type="radio" name="kind" value="md" checked> Markdown</label>
-        <label class="inline"><input type="radio" name="kind" value="tex"> LaTeX</label>
-      </div>
-      <div class="actions"><button type="submit">Create</button></div>
-    </form>
-  </section>
-  <section class="card">
-    <h2>Upload</h2>
-    <form method="post" action="upload" enctype="multipart/form-data">
-      <label for="file">Markdown or LaTeX file (up to 1 MiB)</label><input id="file" type="file" name="file" accept=".md,.markdown,.tex,.latex,.txt" required>
-      <div class="actions"><button type="submit">Upload</button></div>
-    </form>
-  </section>
-</div>
+{{else if .Query}}<p class="muted">No document matches “{{.Query}}”. <a href="./">Show all</a></p>
+{{else}}
+<div class="uc-blank">{{ico "box"}}<p>No documents here yet.</p>
+  <form class="actions" method="post" action="new"><input type="hidden" name="kind" value="md"><button type="submit">New document</button></form></div>
+{{end}}
 
 {{else if eq .Mode "delete"}}
 <section class="card">

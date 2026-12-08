@@ -371,3 +371,14 @@ button.send .ic { width: 16px; height: 16px; }
 }
 body[data-embed] .app { border-top: 0; }
 .more-list:not([hidden]) + .grow { display: none; }
+
+/* First run: no accounts. */
+.first { display: none; }
+.app.fresh { grid-template-columns: var(--side-w) 1px minmax(0, 1fr); }
+.app.fresh > .list, .app.fresh > .reader, .app.fresh > .grip ~ .grip { display: none; }
+.app.fresh > .first { display: flex; background: var(--bg); }
+.first-bar { display: flex; justify-content: flex-end; gap: 10px; padding: 8px 28px; border-bottom: 1px solid var(--separator); }
+.first-blank { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 64px 16px; color: var(--muted); }
+.first-blank p { margin: 0; }
+.first-blank > .ic, .first-blank > .ic svg, .first-blank > svg { width: 36px; height: 36px; }
+@media (max-width: 800px) { .app.fresh { grid-template-columns: 1fr; } .app.fresh > .pane { display: none; } .app.fresh > .first { display: flex; } }

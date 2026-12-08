@@ -101,7 +101,7 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Library">
     <div class="side-head">
-      <span class="side-title">Key Vault</span>
+      <span class="side-title"></span>
       <button type="button" class="icon-btn" id="lock" data-tip="Lock" data-key="⇧L" aria-label="Lock">{{icon "lock"}}</button>
     </div>
     <nav class="side-scroll" id="nav">
@@ -141,9 +141,7 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
 {{else}}
 <main class="gate">
   <section class="gate-card">
-    <div class="gate-icon">{{icon "lock"}}</div>
     {{if eq .Mode "setup"}}
-    <h1>Set up Key Vault</h1>
     <p class="muted">Your SSH keys and API keys live on this UC-1, encrypted with a passphrase. It is separate from the dashboard login and cannot be recovered, so keep it somewhere safe.</p>
     {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
     <form method="post" action="setup">
@@ -153,7 +151,6 @@ var tmpl = template.Must(template.New("page").Funcs(web.Funcs()).Funcs(template.
       <div class="actions"><button type="submit">Create vault</button></div>
     </form>
     {{else}}
-    <h1>Key Vault is locked</h1>
     <p class="muted">Type the vault passphrase to open your keys on this computer.</p>
     {{if .Err}}<p class="err" role="alert">{{.Err}}</p>{{end}}
     {{if .Notice}}<p class="ok" role="status">{{.Notice}}</p>{{end}}
