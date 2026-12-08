@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-todo@sha256:64c88ef4fa3a2d39976dde7cc70676e1a5020aa2b912c6683c7443ecc623e058",
+      "image": "ghcr.io/6626-labs/uc1-todo@sha256:c89b6da4423f66a6f37f2683fb108ce7210222bda9b5aad3a8f05c992d4ea0c7",
       "env": {
         "TODO_LISTEN": "0.0.0.0:8080",
         "TODO_STATE": "/data"

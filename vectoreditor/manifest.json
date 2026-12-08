@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:15653a831a7725d7cd54bb74cb414722a0efc59fae8b4407228d28db5040ee4b",
+      "image": "ghcr.io/6626-labs/uc1-vectoreditor@sha256:747b791ff3ce1c58b1077b6ff4e340b93f08d73eb6889c69899678aed0c07525",
       "env": { "VECTOREDITOR_LISTEN": "0.0.0.0:8080", "VECTOREDITOR_STATE": "/data" },
       "ports": [8080],
       "mounts": { "projects": { "path": "/data" } },
