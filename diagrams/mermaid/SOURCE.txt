@@ -1,0 +1,2 @@
+mermaid.min.js and LICENSE: mermaid 12.4.1 from registry.npmjs.org (dist/mermaid.min.js).
+Package SHA-512: 8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==
