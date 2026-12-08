@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "todo",
   "name": "To-do",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "To-do lists kept on this device: quick entry, due dates, notes and filters. No network.",
   "icon": "icon.svg",
   "containers": {

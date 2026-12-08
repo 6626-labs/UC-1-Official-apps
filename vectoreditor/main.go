@@ -19,7 +19,7 @@ import (
 //go:embed static
 var static embed.FS
 
-const csp = web.SelfScript + "; font-src 'self'"
+const csp = web.SelfScript
 
 func handler(state string) http.Handler {
 	docs := &store{dir: filepath.Join(state, "projects")}
