@@ -11,7 +11,8 @@ function current() {
   return tools.find((t) => t.id === location.hash.slice(1)) || tools[0];
 }
 
-let favourites = [];
+let favourites = null; // until the device answers
+let showStar = () => {};
 let carried = null;
 
 async function saveFavourites() {
@@ -35,7 +36,7 @@ function renderList() {
     if (t.id === current().id) a.setAttribute("aria-current", "page");
     return a;
   };
-  const starred = found.filter((t) => favourites.includes(t.id));
+  const starred = found.filter((t) => favourites?.includes(t.id));
   if (starred.length) list.append(el("h3", { textContent: "Favourites" }), ...starred.map(link));
   let group = "";
   for (const t of found) {
@@ -75,8 +76,8 @@ function renderTool() {
   const run = async () => {
     const turn = ++latest;
     let result = "", problem = "";
+    const values = {};
     try {
-      const values = {};
       for (const [id, f] of inputs) values[id] = f.type === "file" ? (f.files[0] ? await readFile(f.files[0]) : "") : f.value;
       result = String(await t.run(values));
     } catch (e) {
@@ -102,7 +103,11 @@ function renderTool() {
   const again = el("button", { textContent: "Run again" });
   again.onclick = run;
   const star = el("button", { className: "quiet" });
-  const label = () => (star.textContent = favourites.includes(t.id) ? "★ Favourite" : "☆ Favourite");
+  const label = () => {
+    star.disabled = favourites === null;
+    star.textContent = favourites?.includes(t.id) ? "★ Favourite" : "☆ Favourite";
+  };
+  showStar = label;
   star.onclick = async () => {
     const before = favourites;
     favourites = before.includes(t.id) ? before.filter((id) => id !== t.id) : [...before, t.id];
@@ -131,4 +136,4 @@ $("search").addEventListener("input", renderList);
 window.addEventListener("hashchange", refresh);
 refresh();
 // Only the list is redrawn, so nothing already typed is lost.
-fetch("favourites").then((r) => (r.ok ? r.json() : [])).then((ids) => { favourites = ids; renderList(); });
+fetch("favourites").then((r) => (r.ok ? r.json() : null)).then((ids) => { favourites = ids; showStar(); renderList(); });
