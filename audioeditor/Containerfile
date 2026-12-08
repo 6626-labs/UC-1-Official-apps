@@ -1,0 +1,19 @@
+# syntax=docker/dockerfile:1
+# Audio Editor: pure Go server, static binary.
+# Build from the repository root:
+#   podman build --platform linux/arm64 -f audioeditor/Containerfile -t uc1-audioeditor .
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY internal/ internal/
+COPY schema/ schema/
+COPY audioeditor/ audioeditor/
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./audioeditor
+
+FROM scratch
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
