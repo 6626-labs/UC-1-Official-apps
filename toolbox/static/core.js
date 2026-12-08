@@ -20,10 +20,12 @@ import gPattern from "./g-pattern.js";
 import gTime from "./g-time.js";
 import gNetwork from "./g-network.js";
 import gBarcode from "./g-barcode.js";
+import gWeb from "./g-web.js";
+import gFiles from "./g-files.js";
 import { detect } from "./detect.js";
 import { savedTools } from "./tools-saved.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode, ...gTokens, ...gText, ...gCompare, ...gPattern, ...gTime, ...gNetwork, ...gBarcode];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode, ...gTokens, ...gText, ...gCompare, ...gPattern, ...gTime, ...gNetwork, ...gBarcode, ...gWeb, ...gFiles];
 
 // Keep each group together in the list.
 const order = [...new Set(tools.map((t) => t.group))];
