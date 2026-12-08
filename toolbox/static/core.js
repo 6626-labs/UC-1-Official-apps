@@ -5,8 +5,10 @@ import encode from "./tools-encode.js";
 import time from "./tools-time.js";
 import numbers from "./tools-numbers.js";
 import network from "./tools-network.js";
+import random from "./tools-random.js";
+import device from "./tools-device.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device];
 
 export function search(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

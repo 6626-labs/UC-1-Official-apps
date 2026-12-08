@@ -70,3 +70,10 @@ test("network", () => {
   assert.throws(() => run("subnet", { in: "10.0.0.256/8" }), /IPv4/);
   assert.match(run("chmod", { in: "640" }), /^rw-r-----/);
 });
+
+test("random and tokens", () => {
+  assert.match(run("password", { length: "30", set: "digits" }), /^\d{30}\n/);
+  assert.match(run("uuid", { n: "1" }), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(run("dice", { lo: "7", hi: "7" }), 7);
+  assert.match(run("jwt-decode", { in: "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjB9.x" }), /NOT CHECKED[\s\S]*exp: 1970/);
+});

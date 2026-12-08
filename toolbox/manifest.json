@@ -3,7 +3,7 @@
   "id": "toolbox",
   "name": "Toolbox",
   "version": "0.1.0",
-  "description": "Everyday tools for data, text, encodings, time, numbers and networks. They run in your browser and keep nothing. No network.",
+  "description": "Everyday tools for data, text, encodings, time, numbers and networks. Hashes and signature checks run on the device, the rest in your browser. Nothing is kept. No network.",
   "icon": "icon.svg",
   "containers": {
     "web": {

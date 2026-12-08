@@ -1,5 +1,5 @@
-// Toolbox: offline utilities. Tools run in the host browser; nothing typed
-// into them is stored or sent anywhere.
+// Toolbox: offline utilities. Most run in the host browser; hashing and
+// signature tools run on the device. Nothing typed in is stored.
 package main
 
 import (
@@ -44,6 +44,7 @@ func handler() http.Handler {
 		web.Headers(w, web.SelfScript)
 		assets.ServeHTTP(w, r)
 	})
+	mux.HandleFunc("POST /api/{id}", runTool)
 	return mux
 }
 

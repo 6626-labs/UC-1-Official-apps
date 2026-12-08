@@ -45,14 +45,20 @@ function renderTool() {
   });
   const output = el("textarea", { className: "mono", readOnly: true, id: "out" });
   const error = el("p", { className: "err", role: "alert" });
-  const run = () => {
-    error.textContent = "";
+  let latest = 0;
+  const run = async () => {
+    const turn = ++latest;
+    const values = Object.fromEntries(inputs.map(([id, f]) => [id, f.value]));
+    let result = "", problem = "";
     try {
-      output.value = String(t.run(Object.fromEntries(inputs.map(([id, f]) => [id, f.value]))));
+      result = String(await t.run(values));
     } catch (e) {
-      output.value = "";
-      error.textContent = e.message;
+      problem = e.message;
     }
+    // A slower earlier answer must not replace a newer one.
+    if (turn !== latest) return;
+    output.value = result;
+    error.textContent = problem;
   };
   for (const [, f] of inputs) f.addEventListener("input", run);
   const copyButton = el("button", { textContent: "Copy", className: "quiet" });
