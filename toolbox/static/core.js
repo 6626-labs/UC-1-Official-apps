@@ -14,10 +14,13 @@ import file from "./tools-file.js";
 import gData from "./g-data.js";
 import gEncode from "./g-encode.js";
 import gTokens from "./g-tokens.js";
+import gText from "./g-text.js";
+import gCompare from "./g-compare.js";
+import gPattern from "./g-pattern.js";
 import { detect } from "./detect.js";
 import { savedTools } from "./tools-saved.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode, ...gTokens];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file, ...gData, ...gEncode, ...gTokens, ...gText, ...gCompare, ...gPattern];
 
 // Keep each group together in the list.
 const order = [...new Set(tools.map((t) => t.group))];
