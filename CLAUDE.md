@@ -1,0 +1,26 @@
+# UC-1 official apps
+
+## UI rules (mandatory)
+
+Read [UI.md](UI.md) before changing anything a user can see: templates, CSS,
+page scripts, labels or empty states. It is the approved design.
+
+- Never deviate from UI.md, even when a request seems to call for it. Say which
+  rule it conflicts with and ask.
+- A pattern UI.md does not cover needs a mockup and the owner's approval before
+  any code. Add the approved pattern to UI.md in the same change.
+- Use the tokens and shared classes in `internal/web`. No new fonts, literal
+  colours, hover movement or page titles.
+- No title under the top bar. Toolbar: search left, main button last. Empty
+  screen: icon, "No <things> here yet.", main button first.
+- Never edit `internal/uicheck/baseline.json` to make a failing check pass.
+  Fix the UI. Lower a number when you remove an exception.
+- A new app follows UI.md from its first commit.
+- Before reporting UI work done: run `go test ./...`, run the app, and look at
+  screenshots of it empty and with content.
+
+## Other
+
+- Rebuild a bundled app's `static/` after changing its `editor/` or `ui/`
+  sources (`npm run build`); CI checks this.
+- This repository is public.
