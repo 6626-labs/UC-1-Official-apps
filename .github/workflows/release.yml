@@ -32,6 +32,7 @@ on:
           - docs
           - sheets
           - slides
+          - audioeditor
           - vectoreditor
 
 permissions:
