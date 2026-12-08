@@ -124,8 +124,6 @@ function home(main) {
     } }, mark(name), el("strong", { textContent: name }), el("span", { textContent: blurb }), el("small", { textContent: items.length + " tools" }));
   }));
   main.append(el("div", { className: "hero" },
-    el("h1", {}, "Toolbox", el("i", { className: "led" })),
-    el("p", { textContent: `${tools.length} tools that work with no internet. Nothing you type is kept unless you save it.` }),
     paste, found),
     ...chips("Favourites", favourites || []), ...chips("Recent", recents), el("h2", { textContent: "Browse" }), cards);
 }
