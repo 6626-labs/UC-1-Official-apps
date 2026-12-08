@@ -10,9 +10,10 @@ import device from "./tools-device.js";
 import barcode from "./tools-barcode.js";
 import compare from "./tools-compare.js";
 import more from "./tools-more.js";
+import file from "./tools-file.js";
 import { detect } from "./detect.js";
 
-export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more];
+export const tools = [...data, ...encode, ...time, ...numbers, ...network, ...random, ...device, ...barcode, ...compare, ...more, ...file];
 
 // Keep each group together in the list.
 const order = [...new Set(tools.map((t) => t.group))];

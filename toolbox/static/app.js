@@ -61,10 +61,11 @@ function renderTool() {
     const field = spec.options
       ? el("select", {}, ...spec.options.map((o) => el("option", { textContent: o })))
       : spec.file
-        ? el("input", { type: "file", accept: "image/png,image/jpeg,image/gif" })
+        ? el("input", spec.raw ? { type: "file" } : { type: "file", accept: "image/png,image/jpeg,image/gif" })
         : el(spec.line ? "input" : "textarea", { className: "mono", spellcheck: false, autocomplete: "off", value: spec.value || "" });
     field.id = "in-" + spec.id;
     main.append(el("label", { htmlFor: field.id, textContent: spec.label }), field);
+    field.dataset.raw = spec.raw ? "yes" : "";
     return [spec.id, field];
   });
   const output = el("textarea", { className: "mono", readOnly: true, id: "out" });
@@ -78,7 +79,7 @@ function renderTool() {
     let result = "", problem = "";
     const values = {};
     try {
-      for (const [id, f] of inputs) values[id] = f.type === "file" ? (f.files[0] ? await readFile(f.files[0]) : "") : f.value;
+      for (const [id, f] of inputs) values[id] = f.type !== "file" ? f.value : !f.files[0] ? "" : f.dataset.raw ? f.files[0] : await readFile(f.files[0]);
       result = String(await t.run(values));
     } catch (e) {
       problem = e.message;
@@ -121,7 +122,14 @@ function renderTool() {
     renderList();
   };
   label();
-  const buttons = el("div", { className: "row" }, copyButton, save, star);
+  const send = el("select", { ariaLabel: "Send result to" }, el("option", { value: "", textContent: "Send result to…" }),
+    ...tools.filter((o) => o.id !== t.id && o.inputs.some((i) => i.id === "in")).map((o) => el("option", { value: o.id, textContent: o.name })));
+  send.onchange = () => {
+    if (!send.value || !output.value) return (send.value = "");
+    carried = output.value;
+    location.hash = send.value;
+  };
+  const buttons = el("div", { className: "row" }, copyButton, send, save, star);
   if (t.random) buttons.prepend(again);
   main.prepend(el("h2", { textContent: t.name }));
   main.append(error, el("label", { htmlFor: "out", textContent: "Result" }), output, picture, links, buttons);

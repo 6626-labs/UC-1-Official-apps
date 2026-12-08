@@ -104,3 +104,17 @@ test("legal, accounting, web and reference", () => {
   assert.match(run("colour", { in: "#000000" }), /white: 21.00:1/);
   assert.match(run("url-parts", { in: "https://u@x.test/p?a=1" }), /Query a = 1[\s\S]*user name/);
 });
+
+test("streaming SHA-256 agrees with Node", async () => {
+  const { createHash, randomBytes } = await import("node:crypto");
+  const { Sha256 } = await import("./static/sha256.js");
+  for (const n of [0, 1, 55, 56, 63, 64, 65, 1000, 3 * (1 << 20) + 7]) {
+    const data = randomBytes(n);
+    const sum = new Sha256();
+    for (let i = 0; i < n; i += 4093) sum.update(data.subarray(i, i + 4093));
+    assert.equal(sum.hex(), createHash("sha256").update(data).digest("hex"), "length " + n);
+  }
+  const file = Object.assign(new Blob(["abc"]), { name: "a.txt" });
+  assert.match(await run("file-hash", { file, expected: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a.txt" }), /\nMATCHES/);
+  assert.match(await run("file-hash", { file, expected: "0".repeat(64) }), /DOES NOT MATCH/);
+});
