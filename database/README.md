@@ -1,11 +1,14 @@
 # Database
 
-Browse SQLite databases kept on the UC-1 from any computer's browser:
-tables, structure, sorting, filters, pictures and JSON in cells. Files never
-leave the device. No network, no AI, no telemetry.
+Browse and change the databases a UC-1 holds, from any computer's browser:
+SQLite files on the device, and PostgreSQL or MySQL/MariaDB servers reached
+over the network or through an SSH tunnel. Files never leave the device. No
+AI, no telemetry.
 
-This is version 0.1.0: **read only SQLite**. Editing, a SQL editor, export of
-results and servers (PostgreSQL, MySQL) are planned and not built.
+This is version 0.1.0. Read first, changes behind an explicit switch:
+SQLite files and server databases can be read and queried; writes are staged
+in the page and saved in one transaction when the person chooses, in write mode
+only.
 
 ## What it does
 
@@ -33,6 +36,59 @@ results and servers (PostgreSQL, MySQL) are planned and not built.
 
 Values are shown exactly: 64-bit integers are sent as text, NULL differs from
 the text "NULL" and from an empty string, and numbers come back as stored.
+
+- **SQL editor** (both kinds): CodeMirror with highlighting and completion of
+  table and column names. One statement per run, Ctrl+Enter to run, Esc to
+  cancel, the error with its line and column, `EXPLAIN`, saved queries and the
+  last 200 runs. Export of a query or a table, as CSV (formulas guarded), JSON
+  or SQL inserts, streamed.
+- **Write mode** (both kinds, off by default): turned on per person and
+  database, ends after 15 minutes idle or when turned off. Edit cells (Enter or
+  F2, Escape drops, Delete sets NULL), add and delete rows, review the SQL that
+  will run, save it as one transaction. Every change must touch exactly one
+  row, or the whole batch is rolled back. A copy of a SQLite file is kept before
+  its first change of a session and Restore puts it back. Tables without a key
+  cannot be changed on a server; SQLite tables without one use their rowid.
+- **Import CSV** into a new or an existing SQLite table (one transaction; a
+  new table's columns are text).
+- **Production connections** show a red tag and banner; write mode on one
+  needs its name typed, and the server checks it.
+
+## Server connections
+
+- **Vault**: passwords, certificate authority files, SSH keys and pinned host
+  keys live in one encrypted vault per person (`internal/vault`, Argon2id and
+  XChaCha20-Poly1305). The passphrase is not stored; the vault locks after ten
+  minutes idle or from the library. The page never receives a stored secret:
+  it only learns that one is stored.
+- **Connection form**: PostgreSQL or MySQL/MariaDB, host, port, database, user,
+  password, encryption (verify certificate and host name by default; verify
+  against an authority only; encrypt without checking; no encryption, the last
+  two with a warning), certificate authority, production flag, SSH tunnel.
+- **Test connection** says which step failed: `dns`, `address`, `tcp`, `ssh`,
+  `hostkey`, `tls`, `login` or `database`. The message names no host, user or
+  password.
+- **Addresses**: every address is resolved and checked before it is used. This
+  computer, the unspecified address and link-local addresses are refused, for
+  the server and for the SSH host. Private LAN addresses are allowed. The
+  connection dials the checked address, so a name cannot be pointed somewhere
+  else in between. The far side of a tunnel is not checked.
+- **SSH tunnel**: the host key must be pinned. An unknown key stops the
+  connection before any login and the form shows its fingerprint to trust; a
+  changed key blocks the connection until it is checked again.
+- **Connections**: at most two open at a time, each closed after five minutes
+  without use (a timer armed when it opens). Changing a connection's settings
+  closes it.
+- **Reading**: PostgreSQL shows the `public` schema; MySQL shows the database in
+  the connection. Pages sort by the key when no sort is chosen, so paging is
+  stable. Values come back as text, numbers exact, bytea as bytes.
+- **Queries** run in a read-only transaction that is always rolled back.
+  Cancel stops the statement on the server: PostgreSQL by a cancel request,
+  MySQL by `KILL QUERY` on a second connection.
+- **Encryption and LOAD DATA**: `LOAD DATA LOCAL` stays disabled on MySQL.
+  Errors from the driver are not shown in full: only the sentence the engine
+  gave, without host or password.
+
 
 ## Limits that protect a 512 MB device
 
@@ -71,12 +127,23 @@ Every file and every name in it is treated as hostile.
   Writes need `application/json` and pass the same-origin guard.
 - Each person's library is separate (keyed by a hash of the platform user
   id); ids are never paths.
+- Server connections: the vault is encrypted and opened only with the
+  passphrase; a session key lasts while the browser is in use and ten minutes
+  after. Nothing in a response carries a secret. Logs hold the kind of an error,
+  never its text, SQL, values, host or user names.
+- Writes are refused by the server unless the person is in write mode; SQL in
+  the editor runs with a read-only transaction on a server, and with a
+  writable connection in write mode on a SQLite file, where ATTACH, VACUUM INTO,
+  views, triggers and extensions are still refused.
 
 ## State
 
 ```
 /data/users/<hash of user id>/library.json     {"format":1, items, folders}
 /data/users/<hash>/sqlite/<id>/db.sqlite       the database file
+/data/users/<hash>/sqlite/<id>/snapshot.sqlite copy taken before the first change of a write session
+/data/users/<hash>/sqlite/<id>/meta.json       saved queries and history (SQLite and servers)
+/data/users/<hash>/vault.json                  server connections, sealed with the passphrase
 /data/uploads/<id>.part                        partial imports, cleared at start
 /data/tmp/                                     SQLite temporary files, cleared at start
 ```
@@ -97,23 +164,42 @@ the app restarts itself with it when it is missing.
 | `POST api/uploads` `{name,size}`, `PUT api/uploads/{id}?offset=`, `POST api/uploads/{id}/finish`, `GET`/`DELETE api/uploads/{id}` | Chunked import with progress |
 | `GET api/db/{id}/schema`, `GET api/db/{id}/table?name=`, `GET api/db/{id}/object?name=` | Tree, structure, any definition |
 | `POST api/db/{id}/rows`, `POST api/db/{id}/count`, `POST api/db/{id}/cell` | A page, its row count, one whole value |
-| `GET api/db/{id}/download` | The database file |
+| `GET api/db/{id}/download` | The database file (SQLite only) |
+| `GET api/db/{id}/mode`, `POST api/db/{id}/mode` `{write, confirm?}` | Write mode for this browser session |
+| `POST api/db/{id}/changes` `{changes, preview?}` | Preview or save staged changes |
+| `POST api/db/{id}/restore`, `POST api/db/{id}/import?table=&create=` | Restore the copy; CSV import (SQLite) |
+| `POST api/db/{id}/query` `{sql, queryId, explain, confirmed}`, `POST api/db/{id}/cancel` | Run one statement; cancel it |
+| `POST api/db/{id}/export` | Streamed export of a query or a table |
+| `GET api/vault`, `POST api/vault/create`, `POST api/vault/unlock`, `POST api/vault/lock` | The vault |
+| `GET api/connections`, `POST api/connections`, `PUT`/`DELETE api/connections/{id}`, `POST api/connections/test` | Server connections (no secret comes back) |
 
 A cell is `["n"]`, `["i","12"]`, `["r","1.5"]`, `["t","text"]`, `["t","start",bytes]`
 when cut, `["t","",bytes,1]` when too big to read, or
 `["b","first bytes in hex",bytes,"image/png"]`.
 
-## Not built yet
+## Not built or not checked
 
-SQL editor, saved queries and history; writing and staged edits; CSV import
-and export of results; PostgreSQL and MySQL connections with an SSH tunnel;
-the full download of a single value above 1 MB; WITHOUT ROWID and view cells
-cannot be read whole (they show their first 1,000 characters).
+- **MySQL/MariaDB** is built against the approved driver and its SQL is tested
+  without a server; it has not been run against a MySQL or MariaDB server.
+- **Server databases** show only one schema (PostgreSQL `public`, or the MySQL
+  database). Triggers and functions are not listed for servers.
+- **Server SQL editor** runs read-only; changes go through the grid. Saved
+  queries and history for servers are kept with the library on the device,
+  not in the vault.
+- **Import** of CSV, and "Download the SQLite file", are SQLite only.
+- **Whole values** above 1 MB are not downloaded; a whole value of a view or a
+  WITHOUT ROWID table is not read (the grid shows the first 1,000 characters).
+- **Not measured on the device**: the memory budget (idle under 15 MB, peak
+  under 64 MB) and the 512 MB arm64 device itself have not been measured here;
+  the development VM and the device still need that run before release.
+- **TLS**: encrypted connections are built and their settings checked, but no
+  test server with a certificate was run.
 
 ## Build and test
 
 ```
 go vet ./database && go test ./database
+go vet -tags e2e ./database      # the browser build (see policy_e2e.go)
 go build -o /tmp/database-app ./database && DATABASE_STATE=/tmp/dbdata /tmp/database-app    # http://127.0.0.1:8315/
 ```
 
