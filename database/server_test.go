@@ -385,3 +385,85 @@ func TestServerAddressPolicy(t *testing.T) {
 		t.Errorf("loopback through the device policy: %d %s", w.Code, w.Body.String())
 	}
 }
+
+// TestServerWrites: staged changes reach the server by primary key, each one
+// touches one row, and write mode is needed (and for production, the name).
+func TestServerWrites(t *testing.T) {
+	fx := pgFixture(t)
+	a, cookie := serverApp(t)
+	id := createServer(t, a, cookie, fx)
+	base := "/api/db/" + id + "/"
+	if code := sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: []change{{Op: "delete", Table: "nokey", Key: map[string]*cellIn{}}}}, nil); code != 403 {
+		t.Fatalf("changes without write mode: %d", code)
+	}
+	var mode map[string]any
+	if code := sget(t, a, cookie, "POST", base+"mode", map[string]any{"write": true}, &mode); code != 200 {
+		t.Fatalf("write mode: %d", code)
+	}
+	upd := change{Op: "update", Table: "customers", Key: map[string]*cellIn{"id": {K: "i", V: "5"}}, Values: map[string]*cellIn{"name": {K: "t", V: "O'Brien; DROP"}, "total": {K: "r", V: "9.5"}, "note": nil}}
+	var pv changesRes
+	sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: []change{upd}, Preview: true}, &pv)
+	want := `UPDATE "public"."customers" SET "name" = 'O''Brien; DROP', "note" = NULL, "total" = 9.5 WHERE "id" = 5`
+	if len(pv.Statements) != 1 || pv.Statements[0] != want {
+		t.Fatalf("preview: %v want %s", pv.Statements, want)
+	}
+	var res changesRes
+	if code := sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: []change{upd}}, &res); code != 200 || res.Applied != 1 {
+		t.Fatalf("apply: %d %+v", code, res)
+	}
+	var out map[string]string
+	sget(t, a, cookie, "POST", base+"query", queryReq{SQL: "SELECT name FROM customers WHERE id = 5"}, nil)
+	var q queryRes
+	sget(t, a, cookie, "POST", base+"query", queryReq{SQL: "SELECT name FROM customers WHERE id = 5"}, &q)
+	if fmt.Sprint(q.Rows[0][0]) != "[t O'Brien; DROP]" {
+		t.Fatalf("the change did not reach the server: %v", q.Rows)
+	}
+	_ = out
+	// A batch with a change that matches no row is rolled back as a whole.
+	bad := []change{
+		{Op: "insert", Table: "customers", Values: map[string]*cellIn{"id": {K: "i", V: "900"}, "name": {K: "t", V: "New"}}},
+		{Op: "update", Table: "customers", Key: map[string]*cellIn{"id": {K: "i", V: "99999"}}, Values: map[string]*cellIn{"name": {K: "t", V: "x"}}},
+	}
+	if code := sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: bad}, nil); code != 400 {
+		t.Fatalf("a batch with a missing row: %d", code)
+	}
+	var count map[string]string
+	sget(t, a, cookie, "POST", base+"count", rowsReq{Table: "customers"}, &count)
+	if count["count"] != "250" {
+		t.Errorf("the insert of a failed batch was kept: %s", count["count"])
+	}
+	// The keyless table cannot be changed.
+	if code := sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: []change{{Op: "delete", Table: "nokey", Key: map[string]*cellIn{"a": {K: "t", V: "x"}}}}}, nil); code != 400 {
+		t.Errorf("keyless table: %d", code)
+	}
+	// Insert and delete by key.
+	sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: []change{
+		{Op: "insert", Table: "customers", Values: map[string]*cellIn{"id": {K: "i", V: "900"}, "name": {K: "t", V: "New"}}},
+	}}, nil)
+	sget(t, a, cookie, "POST", base+"changes", changesReq{Changes: []change{
+		{Op: "delete", Table: "customers", Key: map[string]*cellIn{"id": {K: "i", V: "900"}}},
+	}}, nil)
+	sget(t, a, cookie, "POST", base+"count", rowsReq{Table: "customers"}, &count)
+	if count["count"] != "250" {
+		t.Errorf("after insert and delete: %s", count["count"])
+	}
+}
+
+// TestServerProductionNeedsItsName: write mode on a production connection
+// asks for the name, and the server checks it.
+func TestServerProductionNeedsItsName(t *testing.T) {
+	fx := pgFixture(t)
+	a, cookie := serverApp(t)
+	var v connView
+	withCookie(t, a, cookie, "owner", "POST", "/api/connections", map[string]any{"name": "live shop", "engine": "postgres", "host": fx.Host, "port": fx.Port, "database": fx.Database, "user": fx.User, "password": fx.Password, "tls": "off", "production": true}, &v)
+	base := "/api/db/" + v.ID + "/"
+	if code := sget(t, a, cookie, "POST", base+"mode", map[string]any{"write": true}, nil); code != 400 {
+		t.Fatalf("production without the name: %d", code)
+	}
+	if code := sget(t, a, cookie, "POST", base+"mode", map[string]any{"write": true, "confirm": "live sho"}, nil); code != 400 {
+		t.Fatalf("a wrong name: %d", code)
+	}
+	if code := sget(t, a, cookie, "POST", base+"mode", map[string]any{"write": true, "confirm": "live shop"}, nil); code != 200 {
+		t.Fatalf("the right name: %d", code)
+	}
+}

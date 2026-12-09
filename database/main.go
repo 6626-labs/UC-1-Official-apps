@@ -212,6 +212,7 @@ func (a *app) routes() http.Handler {
 	handle("POST /api/vault/create", a.vaultCreate)
 	handle("POST /api/vault/unlock", a.vaultUnlock)
 	handle("POST /api/vault/lock", a.vaultLock)
+	handle("POST /api/connections/test", a.testConnection)
 	handle("GET /api/connections", a.listConnections)
 	handle("POST /api/connections", a.createConnection)
 	handle("PUT /api/connections/{id}", a.updateConnection)
@@ -536,6 +537,10 @@ func (a *app) dbCell(w http.ResponseWriter, r *http.Request, user string) {
 	if !decode(w, r, &req) {
 		return
 	}
+	if _, ok := a.serverItem(user, r.PathValue("id")); ok {
+		http.Error(w, "Whole values are read through the grid for servers.", http.StatusBadRequest)
+		return
+	}
 	a.read(w, r, user, queryTimeout, func(ctx context.Context, rd *reader) (any, error) {
 		return rd.cell(ctx, req)
 	})
@@ -545,6 +550,10 @@ func (a *app) dbCell(w http.ResponseWriter, r *http.Request, user string) {
 // imports are switched to the rollback journal.
 func (a *app) dbDownload(w http.ResponseWriter, r *http.Request, user string) {
 	id := r.PathValue("id")
+	if _, ok := a.serverItem(user, id); ok {
+		http.Error(w, "Only SQLite databases can be downloaded as a file.", http.StatusBadRequest)
+		return
+	}
 	it, err := a.store.owns(user, id)
 	if err != nil {
 		fail(w, err)

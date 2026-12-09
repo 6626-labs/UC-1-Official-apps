@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
@@ -473,4 +474,46 @@ func (a *app) storedConnection(w http.ResponseWriter, r *http.Request, user, id 
 // from the device: this computer, the unspecified address and link-local.
 func refusedAddress(ip net.IP) bool {
 	return ip.IsLoopback() || ip.IsUnspecified() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsInterfaceLocalMulticast()
+}
+
+// testConnection tries a connection without keeping it. The answer names the
+// step that failed; for an SSH host key it gives the fingerprint, so the
+// person can trust it and save the connection with it. A stored connection
+// may be tested with its secrets left out.
+func (a *app) testConnection(w http.ResponseWriter, r *http.Request, user string) {
+	var req struct {
+		ID string `json:"id"`
+		connReq
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	c := connection{ID: req.ID}
+	if req.ID != "" {
+		stored, ok := a.storedConnection(w, r, user, req.ID)
+		if !ok {
+			return
+		}
+		c = stored
+	}
+	if err := req.connReq.apply(&c); err != nil {
+		fail(w, err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	rem, err := dialRemote(ctx, c, a.policy)
+	if err != nil {
+		step, msg := stepOf(err)
+		out := map[string]any{"ok": false, "step": step, "message": msg}
+		var hk *hostKeyError
+		if errors.As(err, &hk) {
+			out["hostKey"] = hk.fingerprint
+			out["hostKeyChanged"] = hk.changed
+		}
+		reply(w, out, nil)
+		return
+	}
+	rem.close()
+	reply(w, map[string]any{"ok": true, "message": "Connected and logged in."}, nil)
 }

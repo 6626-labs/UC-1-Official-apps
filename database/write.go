@@ -160,7 +160,7 @@ func (a *app) dbModeState(w http.ResponseWriter, r *http.Request, user string) {
 		return
 	}
 	if _, ok := a.serverItem(user, id); ok {
-		reply(w, map[string]bool{"write": false}, nil)
+		reply(w, map[string]bool{"write": a.session(user, id, false) != nil}, nil)
 		return
 	}
 	reply(w, map[string]bool{"write": a.session(user, id, false) != nil}, nil)
@@ -169,13 +169,18 @@ func (a *app) dbModeState(w http.ResponseWriter, r *http.Request, user string) {
 func (a *app) dbSetMode(w http.ResponseWriter, r *http.Request, user string) {
 	id := r.PathValue("id")
 	var req struct {
-		Write bool `json:"write"`
+		Write   bool   `json:"write"`
+		Confirm string `json:"confirm"`
 	}
 	if !decode(w, r, &req) {
 		return
 	}
 	if _, err := a.store.owns(user, id); err != nil {
 		fail(w, err)
+		return
+	}
+	if _, ok := a.serverItem(user, id); ok {
+		a.serverSetMode(w, r, user, id, req.Write, req.Confirm)
 		return
 	}
 	path, err := a.store.dbPath(user, id)
@@ -506,6 +511,10 @@ func (a *app) dbChanges(w http.ResponseWriter, r *http.Request, user string) {
 		fail(w, err)
 		return
 	}
+	if _, ok := a.serverItem(user, id); ok {
+		a.serverChanges(w, r, user, id, req)
+		return
+	}
 	path, err := a.store.dbPath(user, id)
 	if err != nil {
 		fail(w, err)
@@ -552,6 +561,10 @@ func (a *app) dbChanges(w http.ResponseWriter, r *http.Request, user string) {
 // the restored file.
 func (a *app) dbRestore(w http.ResponseWriter, r *http.Request, user string) {
 	id := r.PathValue("id")
+	if _, ok := a.serverItem(user, id); ok {
+		http.Error(w, "Restore is for SQLite databases.", http.StatusBadRequest)
+		return
+	}
 	if _, err := a.store.owns(user, id); err != nil {
 		fail(w, err)
 		return
@@ -628,6 +641,10 @@ func mutates(sql string) bool {
 
 func (a *app) dbImport(w http.ResponseWriter, r *http.Request, user string) {
 	id := r.PathValue("id")
+	if _, ok := a.serverItem(user, id); ok {
+		http.Error(w, "Importing a file is for SQLite databases.", http.StatusBadRequest)
+		return
+	}
 	if _, err := a.store.owns(user, id); err != nil {
 		fail(w, err)
 		return
