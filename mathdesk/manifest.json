@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-mathdesk@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-mathdesk@sha256:aa5fcf236bc317d9d8e3da37b116389eb3529ae925b1bb72ee34aa56e8900815",
       "env": { "MATHDESK_LISTEN": "0.0.0.0:8080", "MATHDESK_STATE": "/data" },
       "ports": [8080],
       "mounts": { "projects": { "path": "/data" } },
