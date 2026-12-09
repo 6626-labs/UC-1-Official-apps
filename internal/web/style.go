@@ -26,6 +26,7 @@ const CSS = `@font-face { font-family: "Archivo"; src: url("uc-fonts/archivo.wof
   --good-dot: #34c759; --bad-dot: #ff3b30; --warn-dot: #ff9500;
   --fill: rgba(120, 120, 128, 0.12); --fill-hover: rgba(120, 120, 128, 0.2);
   --code: rgba(120, 120, 128, 0.08);
+  --tk-keyword: #0000ff; --tk-string: #a31515; --tk-number: #098658; --tk-comment: #008000; --tk-function: #795e26;
   --toolbar: rgba(245, 245, 247, 0.72);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -48,6 +49,7 @@ const CSS = `@font-face { font-family: "Archivo"; src: url("uc-fonts/archivo.wof
     --good-dot: #30d158; --bad-dot: #ff453a; --warn-dot: #ff9f0a;
     --fill: rgba(120, 120, 128, 0.24); --fill-hover: rgba(120, 120, 128, 0.34);
     --code: rgba(120, 120, 128, 0.16);
+    --tk-keyword: #569cd6; --tk-string: #ce9178; --tk-number: #b5cea8; --tk-comment: #6a9955; --tk-function: #dcdcaa;
     --toolbar: rgba(22, 22, 23, 0.72);
     --shadow: none;
     --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);

@@ -286,6 +286,87 @@ Approved with the Music mockups. Use these where a music or audio library needs 
 - **Narrow screens.** The side menu entries wrap into rows; the player bar
   shrinks to cover, title and three buttons.
 
+## 16. Data workspaces
+
+The screen of an app that opens a database or a list of records (Database).
+It uses the editor row of section 12 and adds these patterns; approved from
+mockups on 2026-12-08.
+
+**Layout.** Editor row, then three columns that fill the height: the schema
+tree (the side menu of section 9, 220px, with a search field and group labels
+Tables, Views, Indexes, Triggers), the content (tabs of section 8, then the
+data), and the cell panel (the 300px right panel of section 12, tabs Value
+and Row, hidden with View > Cell panel). A status bar (section 12) closes the
+content column. The editor row menus are plain text buttons with no fill until
+hovered; their commands are also found with Search commands (Ctrl+K).
+
+**One main button.** Export is the main button, as in section 12. Run, Apply
+filter, Cancel and the like are grey. A dialog may have one main button.
+
+**Data grid.**
+- Sticky header: the name in 12px/600, the type under it in 11px muted; click
+  sorts, with an arrow. A row-number column in `--surface-2`.
+- Numbers (and columns declared numeric) are right-aligned.
+- NULL is a small grey italic tag, so it differs from the text "NULL" (plain
+  text) and from an empty string ("empty", muted). A cut value ends in "…"
+  and its size; a value too big to read shows "Text · 3 MB". A blob shows its
+  kind and size ("PNG · 18 KB").
+- A foreign key value is a link to the referenced row.
+- Selection is an accent outline on the cell and `--tint` on a range. Arrow
+  keys move, Shift extends, Ctrl+C copies tab-separated text.
+- Staged edits (write mode): edited `--warn` text with a 3px `--warn-dot`
+  edge on the row number, added `--good` text with a `--good-dot` edge (row
+  number "+"), deleted `--bad` struck through with a `--bad-dot` edge. A cell
+  is changed by Enter or F2 (Escape drops the text), Delete sets NULL.
+- Everything from a file is placed as text. Never as markup.
+
+**Write mode banner.** Under the editor row, full width, `--surface-2`, a 4px
+`--warn-dot` edge on the left, shown only while write mode is on. Read only
+is the default and says so in the editor row.
+
+**Staged bar.** Above the grid, under the filter chips, shown only when
+changes are staged: "N changes staged", then Discard and Review changes
+(both grey). Review opens a dialog that lists the SQL that will run; its one
+main button is Save changes, and a failed save keeps the dialog open with the
+reason in `--bad`.
+
+**Server connections.** A PostgreSQL or MySQL connection opens with the same
+workspace. A production connection shows a red "Production" tag after its
+name (`--bad-dot`, white text) and a red-edged banner under the editor row
+that says it is read only until write mode is on. Turning write mode on for a
+production connection asks for its name to be typed; the server checks it
+too. The vault unlock and the connection form are dialogs (section 16 rules):
+the form's one main button is Save, Test connection is grey, Delete is the
+danger button. A weaker encryption choice shows a warning (`--warn`) in the
+form. A failed test names the step (DNS, TCP, SSH, host key, TLS, login,
+database) in `--bad` text; a host key that is not trusted yet is shown with
+its fingerprint and a grey "Trust this host key" button.
+
+**Filter chips.** Under the tabs: chips (`--tint`, 12px/600, a × to remove),
+"Add filter" (grey) which opens an inline row of column, condition and value
+fields, Columns (grey), then the pager on the right: ‹ Rows 1–200 of N ›.
+
+**Menu popover.** A white `--surface` card with `--shadow-pop`, 8px corners,
+13px entries, hover and selected `--tint`; checkable entries; a rule between
+groups. Closes with Esc or a click outside.
+
+**Dialog.** `--surface`, `--radius`, `--shadow-pop`, 17px display heading, a
+body, and a footer with a rule above: the main button, then the others; the
+main button is red (`button.danger`) when it destroys something. Esc and a
+click outside close it. Fields are filled grey (section 10).
+
+**Messages.** A line under the toolbar using `p.err[role=alert]` or
+`p.ok[role=status]`; plain, from the user's side (section 13).
+
+**Syntax colours.** Code in a definition or editor uses `--tk-keyword`,
+`--tk-string`, `--tk-number`, `--tk-comment`, `--tk-function` from `web.CSS`.
+No other literal colour.
+
+**Narrow screens (about 400px).** The schema tree becomes a button next to the
+tabs that opens the list of tables in a dialog. The editor row keeps Library,
+the name and Export; the menus and Search commands are hidden and "Read only"
+moves to the status bar. The cell panel is hidden.
+
 ## Enforcement
 
 `internal/uicheck` runs with `go test ./...`, so CI fails when:
@@ -310,6 +391,12 @@ The check reads source text. It cannot see layout, order or wording.
 - Docs, Sheets, Slides, Mail, Audio and Vector Editor carry their own copies of
   the toolbar and empty-screen styles instead of the shared classes.
 - To-do keeps its task field and list settings in cards.
+- Dialogs, menus and messages are standardised for data workspaces only (section 16); toasts and tooltips are not.
+- Database: the menus Database, Edit and View, and the narrow-screen menu, hold only a few commands so far.
 - Dialogs, menus, toasts and tooltips are not standardised yet (Photos has
   the patterns above).
 - Dark mode and narrow screens have not been reviewed since the change.
+- Database, server connections: saved queries and history for a server are
+  kept on the device with the library, not in the vault; SQL writes on a
+  server are refused in the SQL tab (changes go through the grid); no CSV import
+  into a server; only the public schema of PostgreSQL is listed.

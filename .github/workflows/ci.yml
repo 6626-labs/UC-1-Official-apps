@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dir: [code/editor, docs/editor, sheets/editor, slides/editor, email/ui]
+        dir: [code/editor, docs/editor, sheets/editor, slides/editor, email/ui, database/editor]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
