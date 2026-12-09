@@ -35,6 +35,8 @@ on:
           - audioeditor
           - vectoreditor
           - database
+          - photos
+          - mathdesk
 
 permissions:
   contents: read

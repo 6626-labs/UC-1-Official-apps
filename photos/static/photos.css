@@ -1,0 +1,80 @@
+/* Photos: layout on top of web.CSS. Colours and fonts are tokens only. */
+.p-count { color: var(--muted); font-weight: 400; }
+.p-muted { color: var(--muted); }
+.p-pad { padding: 10px 28px 0; margin: 0; }
+.p-label { font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.p-day { padding: 22px 28px 8px; }
+.p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 4px; padding: 0 28px 60px; }
+.p-grid.p-albums { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; padding: 18px 28px 60px; }
+.p-tile { position: relative; }
+.p-link { display: block; border-radius: 6px; overflow: hidden; }
+.p-t { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; object-fit: cover; background: var(--fill); }
+.p-albums .p-t { border-radius: 12px; }
+.p-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); padding: 8px; text-align: center; font-size: 12px; overflow: hidden; }
+.p-ph .uc-i { width: 28px; height: 28px; stroke-width: 1.2; }
+.p-phname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.p-pick { position: absolute; top: 6px; left: 6px; z-index: 2; width: 20px; height: 20px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
+.p-pick input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.p-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.p-fav { position: absolute; right: 6px; bottom: 6px; color: var(--surface); }
+.p-fav .uc-i { width: 16px; height: 16px; fill: currentColor; }
+.p-card { display: block; }
+.p-card b { display: block; margin-top: 8px; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.p-card span { font-size: 12px; color: var(--muted); }
+.p-search { margin: 0; }
+.p-search input[type=search] { width: 280px; max-width: 60vw; padding: 5px 12px; }
+.p-selbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 28px; border-bottom: 1px solid var(--separator); margin: 0; font-size: 13px; }
+.p-selbar .p-muted { font-size: 13px; }
+.p-bar-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.p-bar-actions select { width: auto; padding: 5px 10px; font-size: 13px; }
+.p-notice { margin: 0; padding: 0 28px; min-height: 0; font-size: 13px; color: var(--muted); }
+.p-notice:empty { display: none; }
+.p-inline { display: inline; margin: 0; }
+.p-rowact { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.p-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 28px; border-bottom: 1px solid var(--separator); }
+.p-row .p-t { border-radius: 8px; width: 72px; }
+.p-row b { display: block; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-row span { font-size: 13px; color: var(--muted); }
+.p-album-delete { display: flex; gap: 12px; align-items: center; padding: 16px 28px 40px; }
+.p-album-delete .small { font-size: 13px; }
+.p-viewtool { gap: 8px; }
+.p-vname { font-size: 14px; font-weight: 600; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+.p-ib { width: 36px; height: 36px; padding: 0; border-radius: 999px; background: var(--fill); color: var(--text); display: inline-flex; align-items: center; justify-content: center; }
+button.p-ib:hover, a.p-ib:hover { background: var(--fill-hover); text-decoration: none; }
+.p-ib .uc-i { width: 16px; height: 16px; }
+.p-viewmain { min-height: calc(100vh - 107px); display: flex; flex-direction: column; }
+.p-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px 72px; min-height: 0; }
+.p-big { width: min(860px, 100%, calc((100vh - 230px) * 4 / 3)); height: auto; aspect-ratio: 4 / 3; border-radius: 6px; object-fit: contain; background: var(--surface); }
+video.p-big { aspect-ratio: auto; }
+.p-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); text-align: center; padding: 24px; }
+.p-placeholder p { margin: 0; }
+.p-placeholder .uc-i { width: 36px; height: 36px; stroke-width: 1; }
+.p-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-pop); display: inline-flex; align-items: center; justify-content: center; }
+.p-nav.l { left: 20px; }
+.p-nav.r { right: 20px; }
+.p-nav .uc-i { width: 16px; height: 16px; }
+.p-status { padding: 8px 28px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--separator); display: flex; gap: 18px; flex-wrap: wrap; }
+.p-meter { padding: 8px 10px; font-size: 11px; color: var(--muted); }
+.p-meter .p-bar { display: block; height: 4px; border-radius: 4px; background: var(--fill-hover); position: relative; margin: 0 0 5px; }
+.p-meter .p-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); }
+.uc-side a.p-accent { color: var(--accent); }
+.uc-side .end { margin-top: auto; }
+.p-kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 12px; font-size: 13px; margin: 14px 0 0; }
+.p-kv dt { color: var(--muted); }
+.p-kv dd { margin: 0; }
+.p-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 14px 0 0; }
+.p-check input { width: auto; margin-top: 3px; accent-color: var(--accent); }
+.p-dropped { display: none; }
+@media (max-width: 720px) {
+  .p-stage { padding: 8px 8px 60px; }
+  .p-nav { top: auto; bottom: 12px; transform: none; }
+  .p-grid { padding: 0 4px 60px; gap: 3px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .p-day { padding: 14px 12px 6px; }
+  .p-row { padding: 10px 12px; grid-template-columns: 56px minmax(0, 1fr); }
+  .p-rowact { grid-column: 1 / -1; justify-content: flex-start; }
+  .p-selbar { padding: 8px 12px; }
+  .p-search input[type=search] { width: 100%; max-width: 100%; }
+  .p-status { padding: 8px 12px; }
+  .uc-side { flex-direction: row; flex-wrap: wrap; }
+  .uc-side h2, .uc-side .p-meter { display: none; }
+}

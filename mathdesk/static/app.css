@@ -1,0 +1,120 @@
+/* Math Desk. Shared tokens and classes come from /style.css; this file only
+   lays out the workspace and the plot (UI.md section 12 and the approved
+   mockups of 2026-12-08). */
+:root { --plot-1: var(--accent); --plot-2: var(--warn); --plot-3: var(--good); --plot-4: var(--bad);
+  --plot-5: color-mix(in srgb, var(--accent) 50%, var(--bad)); --plot-6: color-mix(in srgb, var(--good) 55%, var(--text)); --plot-7: var(--muted); --plot-c: color-mix(in srgb, var(--accent) 60%, var(--good)); }
+body.editing { overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+body.editing .uc-bar { flex: none; }
+body.editing #app { flex: 1; min-height: 0; }
+html:has(body.editing) { scrollbar-gutter: auto; overflow: hidden; }
+
+/* Library */
+.md-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 0 28px 40px; }
+.md-lib nav.tabs { margin: 12px 28px 16px; }
+.md-grid .card { margin: 0; display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--border); box-shadow: none; }
+.md-grid .card:hover { border-color: var(--accent); }
+.md-grid .open { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.md-grid .open:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 4px; border-radius: 6px; }
+.md-grid .thumb { height: 90px; border-radius: 10px; background: var(--surface-2); margin-bottom: 8px; display: grid; place-items: center; overflow: hidden; color: var(--muted); }
+.md-grid .thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.md-grid strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-grid small { color: var(--muted); font-size: 13px; }
+.md-grid .row { display: flex; gap: 8px; margin-top: 6px; }
+.md-grid .row button { padding: 4px 12px; font-size: 13px; }
+.md-line { text-align: center; color: var(--muted); padding: 48px 16px; margin: 0; grid-column: 1 / -1; }
+
+/* Workspace */
+.md { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+.md-row { display: flex; align-items: center; gap: 10px; padding: 8px 28px; min-height: 53px; border-bottom: 1px solid var(--separator); background: var(--surface); flex: none; }
+.md-row input.name { width: 200px; }
+.md-menus { display: flex; gap: 2px; }
+.md-menus button { background: none; color: var(--text); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 8px; }
+.md-menus button:hover { background: var(--fill); }
+.md-row .sp { flex: 1; }
+.md-save { font-size: 13px; color: var(--muted); }
+.md-save.bad { color: var(--bad); }
+.md-ws { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr) var(--rp, 300px); }
+.md-side { background: var(--surface-2); border-right: 1px solid var(--separator); padding: 10px; overflow: auto; }
+.md-side h2 { margin: 12px 10px 4px; font-family: var(--sans); font-stretch: 100%; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.md-side h2:first-child { margin-top: 4px; }
+.md-side a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.md-side a:hover { background: var(--fill-hover); text-decoration: none; }
+.md-side a.on { background: var(--tint); color: var(--accent); }
+.md-side small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.md-side .none { padding: 4px 10px; color: var(--muted); font-size: 13px; margin: 0; }
+.md-mid { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+.md-pane { display: flex; flex-direction: column; min-height: 0; }
+.md-pane.top { flex: 1.25; border-bottom: 1px solid var(--separator); }
+.md-pane.bot { flex: 1; }
+.md-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px 0; border-bottom: 1px solid var(--separator); min-height: 45px; }
+.md-head nav.tabs { margin: 0; border: 0; padding: 0 0 8px; flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+.md-head nav.tabs a { white-space: nowrap; cursor: pointer; }
+.md-head .r { margin-left: auto; display: flex; gap: 8px; padding-bottom: 8px; flex: none; }
+.md-head .r button { padding: 4px 12px; font-size: 13px; }
+.md-head .label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; padding-bottom: 8px; }
+.md-head input.rename { width: 160px; padding: 3px 8px; font-size: 13px; }
+.md-code { flex: 1; min-height: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); font: 13px/1.6 var(--mono); overflow: hidden; }
+.md-ln { margin: 0; border-radius: 0; border: 0; padding: 10px 10px 10px 0; text-align: right; color: var(--muted); background: var(--surface-2); overflow: hidden; font: inherit; user-select: none; }
+.md-ta { all: unset; display: block; box-sizing: border-box; padding: 10px 14px; white-space: pre; overflow: auto; tab-size: 2; font: inherit; color: var(--text); background: var(--surface); resize: none; }
+.md-ta:focus-visible { box-shadow: inset 0 0 0 2px var(--tint); }
+.md-ta[readonly] { color: var(--muted); }
+.md-out { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px 4px; font: 13px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.md-out .p { color: var(--accent); }
+.md-out .e { color: var(--bad); }
+.md-out .w { color: var(--warn); }
+.md-out .m { color: var(--muted); }
+.md-in { display: flex; align-items: center; gap: 8px; padding: 4px 14px 10px; font: 13px var(--mono); flex: none; }
+.md-in .p { color: var(--accent); }
+.md-in input { font-family: var(--mono); font-size: 13px; padding: 5px 10px; }
+.md-rp { position: relative; border-left: 1px solid var(--separator); background: var(--surface); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.md-grip { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 5; touch-action: none; }
+.md-grip:hover, .md-grip:focus-visible { background: color-mix(in srgb, var(--accent) 60%, transparent); outline: none; }
+.md-rbody { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; }
+.md-plotbox { margin: 10px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); position: relative; overflow: hidden; }
+.md-plotbox svg { display: block; width: 100%; user-select: none; touch-action: none; }
+.md-plotbox .none { margin: 0; padding: 40px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+.md-plotbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.md-plotbtns button { padding: 4px 12px; font-size: 13px; }
+.md-plotbtns button.on { background: var(--tint); }
+.md-rp h3 { margin: 14px 0 6px; font-family: var(--sans); font-stretch: 100%; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.md-vars { width: 100%; border-collapse: collapse; font-size: 13px; }
+.md-vars th { text-align: left; padding: 5px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+.md-vars td { padding: 5px 8px; border-top: 1px solid var(--separator); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-vars tbody tr { cursor: pointer; }
+.md-vars tbody tr:hover td { background: var(--fill); }
+.md-vars tr.on td { background: var(--tint); color: var(--accent); }
+.md-vars td:first-child { font-family: var(--mono); }
+.md-insp { margin: 8px 0 0; padding: 8px 10px; background: var(--code); border-radius: 8px; font: 12px/1.5 var(--mono); white-space: pre; overflow: auto; max-height: 220px; }
+.md-hist a { display: block; padding: 5px 8px; border-radius: 8px; font: 13px var(--mono); color: var(--text); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-hist a:hover { background: var(--fill); text-decoration: none; }
+.md-muted { color: var(--muted); font-size: 13px; margin: 10px 0; }
+.md-status { flex: none; display: flex; gap: 18px; padding: 4px 28px; border-top: 1px solid var(--separator); background: var(--surface); color: var(--muted); font: 12px var(--sans); }
+.md-status .end { margin-left: auto; }
+
+/* Menus and the command search: the same look as the other editors' menus. */
+.md-menu { position: fixed; z-index: 30; display: flex; flex-direction: column; min-width: 240px; max-width: 90vw; padding: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-pop); max-height: 75vh; }
+.md-menu-list { overflow: auto; display: flex; flex-direction: column; }
+.md-menu .item { display: flex; justify-content: space-between; gap: 20px; background: none; color: var(--text); font-size: 13px; font-weight: 400; text-align: left; border-radius: 6px; padding: 5px 10px; }
+.md-menu .item:hover, .md-menu .item:focus-visible { background: var(--tint); color: var(--accent); }
+.md-menu .item.off { color: var(--muted); opacity: .6; cursor: default; }
+.md-menu kbd { font: 11px var(--mono); color: var(--muted); }
+.md-menu hr { width: 100%; border: 0; border-top: 1px solid var(--separator); margin: 4px 0; }
+.md-menu h4 { margin: 8px 10px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+.md-menu input { margin-bottom: 4px; padding: 6px 10px; font-size: 13px; }
+
+#toast { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); max-width: 80vw; margin: 0; padding: 8px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 40; }
+#toast.show { opacity: 1; }
+#toast.bad { background: var(--bad); color: var(--accent-text); }
+
+@media (max-width: 720px) {
+  .md-row { padding: 8px 12px; flex-wrap: wrap; }
+  .md-menus { display: none; }
+  .md-row input.name { width: 140px; }
+  .md-ws { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(220px, 45%); }
+  .md-side { display: none; }
+  .md-rp { border-left: 0; border-top: 1px solid var(--separator); }
+  .md-grip { display: none; }
+  .md-status { padding: 4px 12px; }
+  .md-grid { padding: 0 12px 24px; }
+  .md-lib nav.tabs { margin-left: 12px; margin-right: 12px; }
+}
