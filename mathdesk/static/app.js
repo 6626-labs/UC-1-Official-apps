@@ -2,6 +2,7 @@
 import * as api from "./api.js";
 import { el, button, glyph, toast, pickFiles } from "./ui.js";
 import { workspace, starter } from "./workspace.js";
+import { scriptFromMat } from "./matread.js";
 
 const app = document.getElementById("app");
 let leave = null;
@@ -39,6 +40,8 @@ async function importFiles(files) {
       const parts = await api.putBlob(p.id, f);
       blobs.push(...parts);
       content.data.push({ name: f.name.replace(/[^A-Za-z0-9_.-]/g, "_"), size: f.size, blobs: parts });
+      const mat = await scriptFromMat(f).catch(() => null);
+      if (mat) content.files.push({ name: mat.name, text: mat.text });
     }
   }
   if (!content.files.length && !content.data.length) { await api.update(p.id, { trashed: true }); return; }

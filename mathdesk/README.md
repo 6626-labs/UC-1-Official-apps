@@ -18,6 +18,14 @@ MATLAB belongs to MathWorks.
   (`fminsearch`), integration (`quad`), differential equations (`ode45`),
   FFT (our own `fft`, `ifft`, `fft2`, `ifft2`: the engine has no FFTW), CSV
   (`csvread`, `csvwrite`) and the old `.mat` formats (`-mat`, `-v6`).
+- **Help:** `help NAME` shows the comment block of a function, from its .m file
+  (our own version: Octave's help needs makeinfo, which this build lacks).
+- **Filters:** `butter` (low, high and band pass, Butterworth) and `filtfilt`
+  (zero phase), our own versions of the signal package functions.
+- **MATLAB files, version 7:** a `.mat` file you import is read in the page
+  (the engine has no zlib). Its numbers, text and logical arrays become a script
+  named `<name>_mat.m`; run it to create the variables. Cells, structs and
+  complex numbers are listed as not read.
 - **Plots:** `plot`, `semilogx/y`, `loglog`, `scatter`, `bar`, `hist`,
   `histogram`, `surf`, `mesh`, `contour`, `title`, `xlabel`, `ylabel`,
   `zlabel`, `legend`, `grid`, `axis`, `xlim`, `ylim`, `hold`, `figure`, `clf`,
@@ -27,11 +35,13 @@ MATLAB belongs to MathWorks.
 
 ## What is not built yet
 
-- Built-in help for every function (`help sin`): Octave's help needs
-  `makeinfo`; we will generate our own help text.
-- Reading compressed `-v7` `.mat` files (the MATLAB default).
-- The signal and control toolkits (`butter`), symbolic maths, units, notebook
-  view, several plots (`subplot`), serial data from hardware.
+- Help text for Octave's built-in functions (`help sin`): they are compiled
+  in, with no .m file to read.
+- Writing `.mat` files in version 7, and `load` of version 7 files (the
+  command). Import converts them instead.
+- Cells, structs and complex numbers in `.mat` files.
+- Control toolkit, symbolic maths, units, notebook view, several plots
+  (`subplot`), serial data from hardware.
 - Output without a final newline appears with the next line.
 
 ## How it works

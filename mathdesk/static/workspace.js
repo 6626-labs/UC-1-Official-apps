@@ -4,9 +4,11 @@ import * as api from "./api.js";
 import { Engine } from "./engine.js";
 import { PlotView } from "./plotview.js";
 import { el, button, toast, download, pickFiles, size, menu, closeMenu } from "./ui.js";
+import { scriptFromMat } from "./matread.js";
 
 const SCRIPT = /^[A-Za-z_][A-Za-z0-9_]*\.m$/;
 const encoder = new TextEncoder();
+const matNote = (name, m) => `${name}: ${m.count} variable${m.count === 1 ? "" : "s"} in ${m.name}. Run it to create them.${m.skipped.length ? " Not read: " + m.skipped.join("; ") + "." : ""}`;
 const PANEL_MIN = 240;
 const PANEL_DEFAULT = 300;
 
@@ -411,6 +413,13 @@ export async function workspace(app, id) {
         if (entry) { entry.blobs = parts; entry.size = f.size; } else content.data.push({ name: n, size: f.size, blobs: parts });
         await engine.put([{ name: n, data: new Uint8Array(await f.arrayBuffer()) }]);
         openFile(n);
+        const mat = await scriptFromMat(f).catch(() => null);
+        if (mat) {
+          const have = file(mat.name);
+          if (have) have.text = mat.text; else content.files.push({ name: mat.name, text: mat.text });
+          openFile(mat.name);
+          toast(matNote(f.name, mat));
+        }
       }
     }
     drawSide(); touch();
