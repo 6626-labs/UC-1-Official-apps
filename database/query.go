@@ -25,8 +25,8 @@ import (
 	"github.com/6626-labs/UC-1-Official-apps/internal/web"
 )
 
-// Queries run one at a time, read only, with the same protections as the
-// browser's table view (see lockdown.go). Writing is a later version.
+// Queries run one at a time. Read only, unless the person is in write mode
+// (see write.go), with the protections of lockdown.go either way.
 const (
 	resultRows    = 1000 // rows a query returns to the page
 	maxSQL        = 200_000
@@ -41,9 +41,10 @@ var (
 )
 
 type queryReq struct {
-	SQL     string `json:"sql"`
-	QueryID string `json:"queryId"`
-	Explain bool   `json:"explain"`
+	SQL       string `json:"sql"`
+	QueryID   string `json:"queryId"`
+	Explain   bool   `json:"explain"`
+	Confirmed bool   `json:"confirmed"` // the person accepted a dangerous statement
 }
 
 type queryRes struct {
@@ -59,6 +60,7 @@ type queryErr struct {
 	Message string `json:"message"`
 	Line    int    `json:"line,omitempty"`
 	Column  int    `json:"column,omitempty"`
+	Confirm bool   `json:"confirm,omitempty"` // ask the person, then send confirmed
 }
 
 func normalizeSQL(s string) string {
@@ -296,7 +298,27 @@ func (a *app) dbQuery(w http.ResponseWriter, r *http.Request, user string) {
 	a.track(user, req.QueryID, cancel)
 	defer a.untrack(user, req.QueryID)
 
-	rd, err := openReader(ctx, path)
+	// In write mode the statement runs on a writable connection. A statement
+	// that drops a table or changes every row waits for the person's yes.
+	writing := a.session(user, id, true) != nil
+	if writing && dangerous(req.SQL) && !req.Confirmed {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_ = json.NewEncoder(w).Encode(queryErr{Message: "This drops a table or changes every row. Confirm it to run.", Confirm: true})
+		return
+	}
+	var rd *reader
+	if writing {
+		if mutates(req.SQL) {
+			if err := a.snapshot(user, id, path); err != nil {
+				fail(w, err)
+				return
+			}
+		}
+		rd, err = openWriter(ctx, path)
+	} else {
+		rd, err = openReader(ctx, path)
+	}
 	if err != nil {
 		fail(w, friendly(err))
 		return

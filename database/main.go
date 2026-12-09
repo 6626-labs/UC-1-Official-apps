@@ -74,6 +74,7 @@ type app struct {
 	store   *store
 	uploads *uploads
 	slot    chan struct{} // one query at a time
+	writes  writeSessions // write mode, by user and database
 	qmu     sync.Mutex
 	running map[string]context.CancelFunc // by user and query id, for cancel
 	trimMu  sync.Mutex
@@ -130,8 +131,9 @@ func (a *app) routes() http.Handler {
 		write := !strings.HasPrefix(pattern, "GET ")
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			web.Headers(w, csp)
-			if write && !(r.Method == http.MethodPut && strings.HasPrefix(r.Header.Get("Content-Type"), "application/octet-stream")) &&
-				!strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+			ct := r.Header.Get("Content-Type")
+			if write && !(r.Method == http.MethodPut && strings.HasPrefix(ct, "application/octet-stream")) &&
+				!strings.HasPrefix(ct, "application/json") && !strings.HasPrefix(ct, "text/csv") {
 				http.Error(w, "send application/json", http.StatusUnsupportedMediaType)
 				return
 			}
@@ -192,6 +194,11 @@ func (a *app) routes() http.Handler {
 	handle("POST /api/db/{id}/saved", a.dbSaveQuery)
 	handle("DELETE /api/db/{id}/saved/{sid}", a.dbDeleteSaved)
 	handle("DELETE /api/db/{id}/history", a.dbClearHistory)
+	handle("GET /api/db/{id}/mode", a.dbModeState)
+	handle("POST /api/db/{id}/mode", a.dbSetMode)
+	handle("POST /api/db/{id}/changes", a.dbChanges)
+	handle("POST /api/db/{id}/restore", a.dbRestore)
+	handle("POST /api/db/{id}/import", a.dbImport)
 	return mux
 }
 

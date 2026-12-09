@@ -43,8 +43,24 @@ type reader struct {
 }
 
 // openReader opens the database file read-only with every protection on.
+// A file left with a hot journal by a power cut is first brought back to
+// its last complete state, which needs one writable open.
 func openReader(ctx context.Context, path string) (*reader, error) {
-	db, err := sql.Open("sqlite", dsn(path, true))
+	if _, err := os.Stat(path + "-journal"); err == nil {
+		if err := recoverFile(ctx, path); err != nil {
+			return nil, err
+		}
+	}
+	return openConn(ctx, path, false)
+}
+
+// openWriter opens the file for a writable session with the same limits.
+func openWriter(ctx context.Context, path string) (*reader, error) {
+	return openConn(ctx, path, true)
+}
+
+func openConn(ctx context.Context, path string, write bool) (*reader, error) {
+	db, err := sql.Open("sqlite", dsn(path, !write))
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +70,7 @@ func openReader(ctx context.Context, path string) (*reader, error) {
 		db.Close()
 		return nil, err
 	}
-	if err := lockdown(conn); err != nil {
+	if err := lockdown(conn, write); err != nil {
 		conn.Close()
 		db.Close()
 		return nil, err
@@ -67,6 +83,17 @@ func openReader(ctx context.Context, path string) (*reader, error) {
 		return nil, err
 	}
 	return &reader{db: db, conn: conn}, nil
+}
+
+// recoverFile opens the file writable once, so SQLite rolls back an
+// unfinished write, and closes it again.
+func recoverFile(ctx context.Context, path string) error {
+	rw, err := openWriter(ctx, path)
+	if err != nil {
+		return friendly(err)
+	}
+	rw.close()
+	return nil
 }
 
 func (r *reader) close() {

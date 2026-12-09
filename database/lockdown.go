@@ -57,6 +57,25 @@ func authorize(tls *libc.TLS, _ uintptr, code int32, a, _, _, _ uintptr) int32 {
 	return lib.SQLITE_DENY
 }
 
+// authorizeWrite is the authorizer of a writable session: rows and tables
+// of this file may change. Views, triggers, ATTACH, DETACH, VACUUM and
+// extensions stay refused, and so does everything not listed.
+func authorizeWrite(tls *libc.TLS, _ uintptr, code int32, a, _, _, _ uintptr) int32 {
+	switch code {
+	case lib.SQLITE_SELECT, lib.SQLITE_READ, lib.SQLITE_FUNCTION, lib.SQLITE_RECURSIVE,
+		lib.SQLITE_TRANSACTION, lib.SQLITE_SAVEPOINT,
+		lib.SQLITE_INSERT, lib.SQLITE_UPDATE, lib.SQLITE_DELETE,
+		lib.SQLITE_CREATE_TABLE, lib.SQLITE_DROP_TABLE, lib.SQLITE_ALTER_TABLE,
+		lib.SQLITE_CREATE_INDEX, lib.SQLITE_DROP_INDEX:
+		return lib.SQLITE_OK
+	case lib.SQLITE_PRAGMA:
+		if allowedPragma[strings.ToLower(libc.GoString(a))] {
+			return lib.SQLITE_OK
+		}
+	}
+	return lib.SQLITE_DENY
+}
+
 // funcPointer turns a Go function into a C function pointer, the way the
 // driver itself registers its callbacks.
 func funcPointer[T any](f T) uintptr {
@@ -84,8 +103,9 @@ func handle(c *sql.Conn) (uintptr, error) {
 	return h, err
 }
 
-// lockdown applies the limits and the authorizer to a fresh connection.
-func lockdown(c *sql.Conn) error {
+// lockdown applies the limits and the authorizer to a fresh connection. A
+// writable session gets the write authorizer.
+func lockdown(c *sql.Conn, write bool) error {
 	if _, err := sqlite.Limit(c, lib.SQLITE_LIMIT_ATTACHED, 0); err != nil {
 		return err
 	}
@@ -98,7 +118,11 @@ func lockdown(c *sql.Conn) error {
 	}
 	tls := libc.NewTLS()
 	defer tls.Close()
-	if rc := lib.Xsqlite3_set_authorizer(tls, h, funcPointer(authorize), 0); rc != lib.SQLITE_OK {
+	auth := authorize
+	if write {
+		auth = authorizeWrite
+	}
+	if rc := lib.Xsqlite3_set_authorizer(tls, h, funcPointer(auth), 0); rc != lib.SQLITE_OK {
 		return errors.New("cannot set the SQLite authorizer")
 	}
 	return nil
