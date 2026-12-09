@@ -113,6 +113,10 @@ export async function showWorkspace(root, id, route, go) {
       drawMid();
       drawRight();
     },
+    names: () => [
+      ...(S.schema ? [...S.schema.tables, ...S.schema.views].map((o) => o.name) : []),
+      ...(S.info ? S.info.columns.map((c) => c.name) : []),
+    ],
     loadMeta: async () => {
       try {
         Q.meta = await api("GET", dbUrl(id, "meta"));

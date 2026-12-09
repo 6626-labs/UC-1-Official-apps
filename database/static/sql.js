@@ -54,21 +54,36 @@ function errorLine(f) {
 // sqlMain draws the editor, its buttons and the result. ctx: {id, rerender,
 // loadMeta}.
 export function sqlMain(Q, ctx) {
-  const box = h("textarea", { class: "sqlbox", spellcheck: "false", "aria-label": "SQL", placeholder: "SELECT * FROM …" }, Q.text);
-  box.addEventListener("input", () => (Q.text = box.value));
-  box.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      run(false);
-    } else if (e.key === "Escape" && Q.running) {
-      e.preventDefault();
-      cancel();
-    }
-  });
+  // The editor is CodeMirror when its script loaded; otherwise a plain text area.
+  const host = h("div", { class: "sqlhost" });
+  let box = null;
+  if (window.SqlEditor) {
+    window.SqlEditor.create(host, {
+      doc: Q.text,
+      names: ctx.names || (() => []),
+      onChange: (text) => (Q.text = text),
+      onRun: () => run(false),
+      onCancel: () => cancel(),
+    });
+  } else {
+    box = h("textarea", { class: "sqlbox", spellcheck: "false", "aria-label": "SQL", placeholder: "SELECT * FROM …" }, Q.text);
+    box.addEventListener("input", () => (Q.text = box.value));
+    box.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        run(false);
+      } else if (e.key === "Escape" && Q.running) {
+        e.preventDefault();
+        cancel();
+      }
+    });
+    host.append(box);
+  }
+  const current = () => (box ? box.value : Q.text);
 
   async function run(explain) {
     if (Q.running) return;
-    Q.text = box.value;
+    Q.text = current();
     if (!Q.text.trim()) {
       Q.result = null;
       Q.error = { message: "Write a statement first." };
@@ -97,7 +112,7 @@ export function sqlMain(Q, ctx) {
   };
 
   const saveQuery = async () => {
-    const text = box.value.trim();
+    const text = current().trim();
     if (!text) return say("Write a query first.", "err");
     const name = await ask({ title: "Save query", label: "Name", value: firstWords(text), ok: "Save" });
     if (!name) return;
@@ -139,7 +154,7 @@ export function sqlMain(Q, ctx) {
   }
   const status = h("div", { class: "status" }, left.map((x) => h("span", null, x)), h("span", { class: "sp" }, Q.error ? "Not run" : ""));
 
-  return [bar, box, h("div", { class: "sqlout" }, out), status];
+  return [bar, host, h("div", { class: "sqlout" }, out), status];
 }
 
 // sqlSide draws the saved queries and the history: click one to put it in

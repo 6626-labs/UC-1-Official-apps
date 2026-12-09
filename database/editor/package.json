@@ -1,0 +1,20 @@
+{
+  "name": "uc1-database-editor",
+  "private": true,
+  "description": "Browser bundle for the UC-1 Database app: the SQL editor (CodeMirror 6).",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --global-name=SqlEditor --target=es2020 --legal-comments=none --outfile=../static/sql-editor.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-sql": "^6.8.0",
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.36.0",
+    "@lezer/highlight": "^1.2.5"
+  }
+}
