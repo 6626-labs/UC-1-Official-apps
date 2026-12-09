@@ -23,7 +23,7 @@ func fakeManifest(id string, icon bool) string {
   ` + iconField + `
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-` + id + `@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-` + id + `@sha256:1111111111111111111111111111111111111111111111111111111111111111",
       "ports": [8080],
       "memoryLimitMiB": 64
     }
@@ -122,5 +122,23 @@ func TestGenerateRejectsMissingIconFile(t *testing.T) {
 	os.Remove(filepath.Join(root, "zeta", "icon.svg"))
 	if _, err := Generate(root); err == nil {
 		t.Fatal("expected an error for a missing icon file")
+	}
+}
+
+// An app whose image is still the all-zero placeholder is kept out of the
+// catalog until its real digest is pinned.
+func TestPlaceholderDigestIsLeftOut(t *testing.T) {
+	root := fakeRoot(t)
+	write(t, filepath.Join(root, "beta", "manifest.json"),
+		strings.Replace(fakeManifest("beta", false), "1111111111111111111111111111111111111111111111111111111111111111", "0000000000000000000000000000000000000000000000000000000000000000", 1))
+	out, err := Generate(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), `"id": "beta"`) || strings.Contains(string(out), `uc1-beta`) {
+		t.Fatal("placeholder app was listed")
+	}
+	if !strings.Contains(string(out), `uc1-alpha`) {
+		t.Fatal("real app missing")
 	}
 }
