@@ -60,6 +60,9 @@ export function sqlMain(Q, ctx) {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
       run(false);
+    } else if (e.key === "Escape" && Q.running) {
+      e.preventDefault();
+      cancel();
     }
   });
 
