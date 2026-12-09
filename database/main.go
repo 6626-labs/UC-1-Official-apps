@@ -267,7 +267,8 @@ func fail(w http.ResponseWriter, err error) {
 		if errors.As(err, &pe) {
 			status, msg = http.StatusRequestEntityTooLarge, "That is too large to send in one piece."
 		} else {
-			log.Printf("request failed: %v", err)
+			// The text can hold a value or a host name: only the kind is logged.
+			log.Printf("request failed: %T", err)
 		}
 	}
 	http.Error(w, msg, status)

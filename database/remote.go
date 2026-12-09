@@ -66,6 +66,7 @@ func (e *hostKeyError) Error() string { return "host key " + e.fingerprint }
 
 // remote is one open server connection.
 type remote struct {
+	timer  *time.Timer // closes the connection once it has been idle
 	engine string
 	schema string // PostgreSQL schema the page shows; the database name for MySQL
 	link   link
@@ -77,6 +78,9 @@ type remote struct {
 func (r *remote) close() {
 	if r == nil {
 		return
+	}
+	if r.timer != nil {
+		r.timer.Stop()
 	}
 	if r.link != nil {
 		r.link.Close()
@@ -395,6 +399,25 @@ func (a *app) remoteFor(ctx context.Context, id string, c connection) (*remote, 
 		return nil, err
 	}
 	a.remotes[id] = r
+	// One timer per open connection, armed now: it closes the connection
+	// once the last use is remoteIdle ago, and then it is not armed again.
+	var arm func(d time.Duration)
+	arm = func(d time.Duration) {
+		r.timer = time.AfterFunc(d, func() {
+			a.rmu.Lock()
+			defer a.rmu.Unlock()
+			if a.remotes[id] != r {
+				return
+			}
+			if left := remoteIdle - time.Since(r.used); left > 0 {
+				arm(left)
+				return
+			}
+			r.close()
+			delete(a.remotes, id)
+		})
+	}
+	arm(remoteIdle)
 	return r, nil
 }
 

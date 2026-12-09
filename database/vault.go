@@ -136,8 +136,15 @@ func (a *app) vaultCreate(w http.ResponseWriter, r *http.Request, user string) {
 		fail(w, fmt.Errorf("%w: %s", errBadInput, err.Error()))
 		return
 	}
-	a.vaults.Start(w, key)
+	a.startVault(w, key)
 	reply(w, map[string]any{"exists": true, "unlocked": true}, nil)
+}
+
+// startVault opens the session and arms one timer that drops it when it has
+// been idle. Nothing runs while the vault is closed.
+func (a *app) startVault(w http.ResponseWriter, key []byte) {
+	a.vaults.Start(w, key)
+	time.AfterFunc(vaultIdle+time.Second, func() { a.vaults.Sweep() })
 }
 
 func (a *app) vaultUnlock(w http.ResponseWriter, r *http.Request, user string) {
@@ -166,7 +173,7 @@ func (a *app) vaultUnlock(w http.ResponseWriter, r *http.Request, user string) {
 		fail(w, fmt.Errorf("%w: the vault file cannot be read", errBadInput))
 		return
 	}
-	a.vaults.Start(w, key)
+	a.startVault(w, key)
 	reply(w, map[string]any{"exists": true, "unlocked": true}, nil)
 }
 
