@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-photos@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-photos@sha256:844dfd979fb65da5f18fc362fe374cd65ee9c4c5a29825a98f83644ff2bd7010",
       "env": {
         "PHOTOS_LISTEN": "0.0.0.0:8080",
         "PHOTOS_STATE": "/data",
