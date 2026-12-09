@@ -270,7 +270,7 @@ export function exportItems(Q, id, source, downloadFile) {
     "-",
     { label: "Protect spreadsheets from formulas", checkbox: true, checked: Q.formulaSafe, run: (v) => (Q.formulaSafe = v) },
     "-",
-    { label: "Download the SQLite file", run: downloadFile },
+    ...(downloadFile ? [{ label: "Download the SQLite file", run: downloadFile }] : []),
   ];
 }
 

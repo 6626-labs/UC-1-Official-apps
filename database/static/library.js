@@ -1,6 +1,7 @@
 // The library: databases kept on this device, folders, import, Recently deleted.
 import { api, importFile } from "./api.js";
 import { h, clear, button, icon, say, unsay, dialog, ask, confirmBox, popup, bytes, when } from "./dom.js";
+import { vaultStatus, ensureVault, lockVault, connectionDialog } from "./connections.js";
 
 const ACCEPT = ".db,.sqlite,.sqlite3,application/vnd.sqlite3,application/x-sqlite3";
 
@@ -23,6 +24,37 @@ export async function showLibrary(root, view, go) {
 
   const refresh = () => showLibrary(root, view, go);
   const fail = (e) => say(e.message, "err");
+  const vault = await vaultStatus().catch(() => ({ exists: false, unlocked: false }));
+
+  // A server connection opens once the vault is unlocked.
+  const openItem = async (it) => {
+    if (it.kind === "server" && !(await ensureVault().catch(() => false))) return;
+    go("db/" + encodeURIComponent(it.id));
+  };
+  const newConnection = async () => {
+    if (!(await ensureVault().catch(() => false))) return;
+    connectionDialog(null, refresh);
+  };
+  const settings = async (it) => {
+    if (!(await ensureVault().catch(() => false))) return;
+    try {
+      const { connections } = await api("GET", "api/connections");
+      const c = connections.find((x) => x.id === it.id);
+      if (!c) return say("That connection is not in the vault.", "err");
+      connectionDialog(c, refresh);
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const toggleVault = async () => {
+    try {
+      if (vault.unlocked) await lockVault();
+      else if (!(await ensureVault())) return;
+      refresh();
+    } catch (e) {
+      fail(e);
+    }
+  };
 
   const search = h("input", { type: "search", placeholder: "Search databases", "aria-label": "Search databases", oninput: () => draw() });
   const picker = h("input", { type: "file", accept: ACCEPT, multiple: true, class: "hide", onchange: () => startImports([...picker.files]) });
@@ -99,6 +131,19 @@ export async function showLibrary(root, view, go) {
   }
 
   function menuFor(it, anchor) {
+    if (it.kind === "server" && !trash) {
+      return popup(
+        anchor,
+        [
+          { label: "Open", run: () => openItem(it) },
+          { label: "Connection settings…", run: () => settings(it) },
+          { label: "Move to folder", run: () => move(it) },
+          "-",
+          { label: "Delete connection…", run: () => settings(it) },
+        ],
+        { align: "right" },
+      );
+    }
     const items = trash
       ? [
           { label: "Restore", run: () => act(() => api("PATCH", "api/library/items/" + it.id, { deleted: false })) },
@@ -110,7 +155,7 @@ export async function showLibrary(root, view, go) {
           },
         ]
       : [
-          { label: "Open", run: () => go("db/" + encodeURIComponent(it.id)) },
+          { label: "Open", run: () => openItem(it) },
           { label: "Rename", run: () => rename(it) },
           { label: "Duplicate", run: () => act(() => api("POST", "api/library/items/" + it.id + "/duplicate", {})) },
           { label: "Move to folder", run: () => move(it) },
@@ -138,7 +183,7 @@ export async function showLibrary(root, view, go) {
             { class: "uc-blank" },
             icon("box"),
             h("p", null, "No databases here yet."),
-            h("div", { class: "actions" }, button("New database", { onclick: newDatabase }), button("Import", { class: "quiet", onclick: () => picker.click() })),
+            h("div", { class: "actions" }, button("New database", { onclick: newDatabase }), button("New connection", { class: "quiet", onclick: newConnection }), button("Import", { class: "quiet", onclick: () => picker.click() })),
             h("p", { class: "small" }, "Drop a .db, .sqlite or .sqlite3 file here to import it."),
           ),
         );
@@ -158,10 +203,10 @@ export async function showLibrary(root, view, go) {
             const more = button("•••", { class: "quiet icon", "aria-label": "More actions for " + it.name, onclick: (e) => (e.stopPropagation(), menuFor(it, more)) });
             const tr = h(
               "tr",
-              { tabindex: 0, onclick: () => !trash && go("db/" + encodeURIComponent(it.id)), onkeydown: (e) => e.key === "Enter" && !trash && go("db/" + encodeURIComponent(it.id)) },
+              { tabindex: 0, onclick: () => !trash && openItem(it), onkeydown: (e) => e.key === "Enter" && !trash && openItem(it) },
               h("td", null, h("span", { class: "name" }, it.name), it.folder && view === "all" ? h("span", { class: "tag", style: "margin-left:8px" }, folderName(it.folder)) : null),
-              h("td", { class: "wide muted" }, "SQLite file"),
-              h("td", { class: "wide muted" }, bytes(it.size)),
+              h("td", { class: "wide muted" }, it.kind === "server" ? "Server connection" : "SQLite file"),
+              h("td", { class: "wide muted" }, it.kind === "server" ? "" : bytes(it.size)),
               h("td", { class: "wide muted" }, when(trash ? it.deleted : it.opened)),
               h("td", { class: "more" }, more),
             );
@@ -210,7 +255,11 @@ export async function showLibrary(root, view, go) {
       }),
     );
   }
-  if (!trash) actions.push(button("Import", { class: "quiet", onclick: () => picker.click() }, icon("import")), button("New database", { onclick: newDatabase }, icon("new")));
+  if (!trash) {
+    if (vault.exists) actions.push(button(vault.unlocked ? "Lock vault" : "Unlock vault", { class: "quiet", onclick: toggleVault }, icon("box")));
+    actions.push(button("New connection", { class: "quiet", onclick: newConnection }));
+    actions.push(button("Import", { class: "quiet", onclick: () => picker.click() }, icon("import")), button("New database", { onclick: newDatabase }, icon("new")));
+  }
 
   clear(
     root,

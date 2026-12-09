@@ -244,6 +244,18 @@ changes are staged: "N changes staged", then Discard and Review changes
 main button is Save changes, and a failed save keeps the dialog open with the
 reason in `--bad`.
 
+**Server connections.** A PostgreSQL or MySQL connection opens with the same
+workspace. A production connection shows a red "Production" tag after its
+name (`--bad-dot`, white text) and a red-edged banner under the editor row
+that says it is read only until write mode is on. Turning write mode on for a
+production connection asks for its name to be typed; the server checks it
+too. The vault unlock and the connection form are dialogs (section 15 rules):
+the form's one main button is Save, Test connection is grey, Delete is the
+danger button. A weaker encryption choice shows a warning (`--warn`) in the
+form. A failed test names the step (DNS, TCP, SSH, host key, TLS, login,
+database) in `--bad` text; a host key that is not trusted yet is shown with
+its fingerprint and a grey "Trust this host key" button.
+
 **Filter chips.** Under the tabs: chips (`--tint`, 12px/600, a × to remove),
 "Add filter" (grey) which opens an inline row of column, condition and value
 fields, Columns (grey), then the pager on the right: ‹ Rows 1–200 of N ›.
@@ -296,3 +308,7 @@ The check reads source text. It cannot see layout, order or wording.
 - Dialogs, menus and messages are standardised for data workspaces only (section 15); toasts and tooltips are not.
 - Database: the menus Database, Edit and View, and the narrow-screen menu, hold only a few commands so far.
 - Dark mode and narrow screens have not been reviewed since the change.
+- Database, server connections: saved queries and history for a server are
+  kept on the device with the library, not in the vault; SQL writes on a
+  server are refused in the SQL tab (changes go through the grid); no CSV import
+  into a server; only the public schema of PostgreSQL is listed.

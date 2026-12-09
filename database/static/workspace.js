@@ -6,6 +6,7 @@ import { h, clear, button, icon, say, unsay, dialog, popup, confirmBox, bytes, p
 import { createGrid, copyText, cellText, describe, tsv } from "./grid.js";
 import { highlight, prettyJson, hexDump } from "./ddl.js";
 import { newSqlState, sqlMain, sqlSide, exportItems } from "./sql.js";
+import { ensureVault, connectionDialog } from "./connections.js";
 
 const OPS = [
   ["eq", "equals"],
@@ -80,11 +81,21 @@ export async function showWorkspace(root, id, route, go) {
     gen: 0,
     write: false, // write mode, as the server has it
     stage: new Map(), // table name -> {updates: Map, deletes: Map, inserts: []}
+    conn: null, // a server connection as the vault shows it (no secrets)
   };
   let ctl = null;
   let countCtl = null;
   let grid = null;
-  const fail = (e) => e.name !== "AbortError" && say(e.message, "err");
+  const isServer = item.kind === "server";
+  // A locked vault answers 423: ask for the passphrase, then load again.
+  const fail = (e) => {
+    if (e.status === 423) return relock();
+    if (e.name !== "AbortError") say(e.message, "err");
+  };
+  const relock = async () => {
+    say("The vault is locked. Unlock it to continue.", "err");
+    if (await ensureVault().catch(() => false)) init(true);
+  };
 
   // ---- parts ------------------------------------------------------------------
   const nameInput = h("input", {
@@ -111,12 +122,18 @@ export async function showWorkspace(root, id, route, go) {
     return b;
   };
   const viewBtn = menuBtn("View", () => viewMenu());
-  const dbMenu = () => [
-    { label: "Download the SQLite file", run: download },
-    { label: "Import CSV…", disabled: !S.schema, run: importCsv },
-    ...(S.write ? [{ label: "Restore the copy from before changes…", run: restoreCopy }] : []),
-    { label: "Refresh", run: () => init(true) },
-  ];
+  const dbMenu = () =>
+    isServer
+      ? [
+          { label: "Connection settings…", run: openSettings },
+          { label: "Refresh", run: () => init(true) },
+        ]
+      : [
+          { label: "Download the SQLite file", run: download },
+          { label: "Import CSV…", disabled: !S.schema, run: importCsv },
+          ...(S.write ? [{ label: "Restore the copy from before changes…", run: restoreCopy }] : []),
+          { label: "Refresh", run: () => init(true) },
+        ];
   const editMenu = () => [
     { label: "Copy selection", small: "Ctrl+C", disabled: !S.selection, run: copySelection },
     "-",
@@ -167,7 +184,7 @@ export async function showWorkspace(root, id, route, go) {
       title: "Export",
       onclick: () => {
         const source = S.tab === "sql" ? () => ({ source: "query", sql: Q.text }) : () => ({ source: "table", table: S.sel?.name || "", filters: S.filters, sort: S.sort });
-        popup(exportBtn, exportItems(Q, id, source, download), { align: "right" });
+        popup(exportBtn, exportItems(Q, id, source, isServer ? null : download), { align: "right" });
       },
     },
     icon("export"),
@@ -176,11 +193,13 @@ export async function showWorkspace(root, id, route, go) {
   const stateEl = h("span", { class: "state" }, "Read only");
   const writeBtn = button("Write mode", { class: "quiet", title: "Allow changes to this file", onclick: () => toggleWrite() });
   const banner = h("div", { class: "banner", role: "status", hidden: true });
+  const prodTag = h("span", { class: "tag prod", hidden: true }, "Production");
   const edRow = h(
     "div",
     { class: "ed" },
     button("Library", { class: "quiet", onclick: () => go("") }, icon("back")),
     nameInput,
+    prodTag,
     menuBtn("Database", dbMenu),
     menuBtn("Edit", editMenu),
     viewBtn,
@@ -197,6 +216,27 @@ export async function showWorkspace(root, id, route, go) {
   drawEd();
 
   const download = () => (location.href = dbUrl(id, "download"));
+
+  // The connection's settings. Saving or deleting reloads or leaves.
+  async function openSettings() {
+    if (!(await ensureVault().catch(() => false))) return;
+    let c;
+    try {
+      c = (await api("GET", "api/connections")).connections.find((x) => x.id === id);
+    } catch (e) {
+      return fail(e);
+    }
+    if (!c) return go("");
+    connectionDialog(c, async () => {
+      try {
+        const left = (await api("GET", "api/connections")).connections.some((x) => x.id === id);
+        if (!left) return go("");
+        init(true);
+      } catch (e) {
+        fail(e);
+      }
+    });
+  }
   const copySelection = async () => {
     const s = grid?.selection();
     if (!s) return;
@@ -590,11 +630,16 @@ export async function showWorkspace(root, id, route, go) {
   // by rowid when the table has none.
 
   function drawEd() {
-    stateEl.textContent = S.write ? "Write mode" : "Read only";
+    const prod = !!S.conn?.production;
+    prodTag.hidden = !prod;
+    stateEl.textContent = S.write ? (prod ? "Production, write mode" : "Write mode") : "Read only";
     writeBtn.textContent = S.write ? "Leave write mode" : "Write mode";
     clear(banner);
-    banner.hidden = !S.write;
-    if (S.write) banner.append(h("span", null, "Write mode is on. Changes are staged until you review and save them. A copy of the file is kept before the first change."));
+    banner.className = "banner" + (prod ? " prod" : "");
+    banner.hidden = !S.write && !prod;
+    if (prod && !S.write) banner.append(h("span", null, "Production database. It is read only until you turn on write mode."));
+    else if (prod) banner.append(h("span", null, "Production database. Changes are staged until you review and save them."));
+    else banner.append(h("span", null, "Write mode is on. Changes are staged until you review and save them" + (isServer ? "." : ". A copy of the file is kept before the first change.")));
   }
 
   function stageFor(table) {
@@ -810,6 +855,33 @@ export async function showWorkspace(root, id, route, go) {
     drawMid();
   }
 
+  // Turning writes on for a production connection needs its name typed.
+  function confirmProduction() {
+    return new Promise((resolve) => {
+      const name = h("input", { "aria-label": "Connection name", spellcheck: "false", autocomplete: "off" });
+      const err = h("p", { class: "err", role: "alert", hidden: true }, "That is not the name of this connection.");
+      dialog({
+        title: "Turn on write mode for a production database?",
+        onClose: () => resolve(false),
+        body: [h("p", { class: "small" }, "Changes you save will be written to " + S.conn.name + ". Type its name to confirm."), name, err],
+        actions: [
+          { label: "Cancel", kind: "quiet" },
+          {
+            label: "Turn on",
+            run: () => {
+              if (name.value !== S.conn.name) {
+                err.hidden = false;
+                return false;
+              }
+              resolve(name.value);
+              return true;
+            },
+          },
+        ],
+      });
+    });
+  }
+
   async function toggleWrite() {
     if (S.write) {
       if (stageCount() && !(await confirmBox({ title: "Leave write mode?", text: "Changes that are staged and not saved are thrown away.", ok: "Leave", danger: true }))) return;
@@ -821,9 +893,13 @@ export async function showWorkspace(root, id, route, go) {
       }
       S.write = false;
     } else {
-      if (!(await confirmBox({ title: "Turn on write mode?", text: "Changes are saved to this database file when you review and save them. A copy of the file is kept before the first change, so Restore can undo the session.", ok: "Turn on" }))) return;
+      let confirm = "";
+      if (S.conn?.production) {
+        confirm = await confirmProduction();
+        if (!confirm) return;
+      } else if (!(await confirmBox({ title: "Turn on write mode?", text: isServer ? "Changes are applied in one transaction when you save them." : "Changes are saved to this database file when you review and save them. A copy of the file is kept before the first change, so Restore can undo the session.", ok: "Turn on" }))) return;
       try {
-        await api("POST", dbUrl(id, "mode"), { write: true });
+        await api("POST", dbUrl(id, "mode"), { write: true, confirm });
       } catch (e) {
         return fail(e);
       }
@@ -962,6 +1038,7 @@ export async function showWorkspace(root, id, route, go) {
     try {
       // The page may be reloaded while the server still holds write mode.
       S.write = !!(await api("GET", dbUrl(id, "mode"))).write;
+      if (isServer) S.conn = (await api("GET", "api/connections")).connections.find((c) => c.id === id) || null;
       drawEd();
     } catch (e) {
       fail(e);

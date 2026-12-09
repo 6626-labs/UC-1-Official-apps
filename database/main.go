@@ -89,8 +89,13 @@ type app struct {
 	assets  http.Handler
 }
 
+// defaultPolicy is the address policy of the device. Only the end-to-end
+// build (tag e2e) changes it, so that the browser test can reach a database
+// on this computer; the device build never does.
+var defaultPolicy addressPolicy = deviceAddressPolicy
+
 func newHandler(state string) (http.Handler, error) {
-	return newHandlerWith(state, deviceAddressPolicy)
+	return newHandlerWith(state, defaultPolicy)
 }
 
 // newHandlerWith is newHandler with the address policy for server
