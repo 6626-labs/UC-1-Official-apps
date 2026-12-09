@@ -200,6 +200,26 @@ say what is missing. Errors say what to do. Sentence case everywhere.
    400px wide.
 3. `go test ./...` (includes the UI check).
 
+## Photo patterns (approved 2026-12-08)
+
+Approved with the Photos mockups. Use these where a photo app needs them:
+
+- **Photo tiles.** Square thumbnails in a grid with 4px gaps, a small
+  checkbox at the top left that appears on every tile, and a heart at the
+  bottom right for favourites. Day labels are 11px uppercase section labels.
+- **Selection bar.** Under the toolbar, a row of buttons that act on the
+  ticked photos: grey Export, the album picker and Add to album, Favourite,
+  and the one red Delete. The main blue button stays in the toolbar.
+- **Viewer.** The editor row from section 12 for one photo: a back button,
+  the name, the date, a favourite toggle, a details button and the main
+  Export. A status line at the bottom gives the position, camera and size.
+  Previous and next are round buttons on the photo's edges.
+- **Dialogs.** The space warning ("Not enough space") and the export choice
+  are centred cards over a dimmed page, with the main button first. A
+  details page is a centred card, not a dialog.
+- **Unfinished panel.** A card at the top of the timeline, shown until the
+  files are chosen again or discarded.
+
 ## Enforcement
 
 `internal/uicheck` runs with `go test ./...`, so CI fails when:
@@ -224,5 +244,6 @@ The check reads source text. It cannot see layout, order or wording.
 - Docs, Sheets, Slides, Mail, Audio and Vector Editor carry their own copies of
   the toolbar and empty-screen styles instead of the shared classes.
 - To-do keeps its task field and list settings in cards.
-- Dialogs, menus, toasts and tooltips are not standardised yet.
+- Dialogs, menus, toasts and tooltips are not standardised yet (Photos has
+  the patterns above).
 - Dark mode and narrow screens have not been reviewed since the change.
