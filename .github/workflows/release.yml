@@ -34,6 +34,7 @@ on:
           - slides
           - audioeditor
           - vectoreditor
+          - photos
 
 permissions:
   contents: read
