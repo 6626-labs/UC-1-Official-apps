@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/6626-labs/UC-1-Official-apps/internal/hold"
+	"github.com/6626-labs/UC-1-Official-apps/internal/vault"
 	"github.com/6626-labs/UC-1-Official-apps/internal/web"
 )
 
@@ -75,6 +76,8 @@ type app struct {
 	uploads *uploads
 	slot    chan struct{} // one query at a time
 	writes  writeSessions // write mode, by user and database
+	vmu     sync.Mutex    // the vault file and its connections
+	vaults  *vault.Sessions
 	qmu     sync.Mutex
 	running map[string]context.CancelFunc // by user and query id, for cancel
 	trimMu  sync.Mutex
@@ -100,6 +103,7 @@ func newHandler(state string) (http.Handler, error) {
 		store:   s,
 		uploads: newUploads(s),
 		slot:    make(chan struct{}, 1),
+		vaults:  &vault.Sessions{Cookie: "uc1_database_vault", Path: web.EnvOr("DATABASE_BASE", "/apps/database/"), Idle: vaultIdle},
 		page:    []byte(strings.Replace(string(index), "<!--bar-->", web.BarHTML("Database", "./"), 1)),
 		assets:  http.StripPrefix("/static/", http.FileServerFS(files)),
 	}
@@ -194,6 +198,14 @@ func (a *app) routes() http.Handler {
 	handle("POST /api/db/{id}/saved", a.dbSaveQuery)
 	handle("DELETE /api/db/{id}/saved/{sid}", a.dbDeleteSaved)
 	handle("DELETE /api/db/{id}/history", a.dbClearHistory)
+	handle("GET /api/vault", a.vaultStatus)
+	handle("POST /api/vault/create", a.vaultCreate)
+	handle("POST /api/vault/unlock", a.vaultUnlock)
+	handle("POST /api/vault/lock", a.vaultLock)
+	handle("GET /api/connections", a.listConnections)
+	handle("POST /api/connections", a.createConnection)
+	handle("PUT /api/connections/{id}", a.updateConnection)
+	handle("DELETE /api/connections/{id}", a.deleteConnection)
 	handle("GET /api/db/{id}/mode", a.dbModeState)
 	handle("POST /api/db/{id}/mode", a.dbSetMode)
 	handle("POST /api/db/{id}/changes", a.dbChanges)

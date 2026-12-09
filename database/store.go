@@ -251,6 +251,35 @@ func (s *store) add(user, id, name, folderID string) (item, error) {
 	return it, err
 }
 
+// addServer lists a server connection in the library. Its details are in the
+// vault, so the library holds only the name and the id.
+func (s *store) addServer(user, id, name string) (item, error) {
+	var it item
+	err := s.update(user, func(lf *libraryFile) error {
+		if len(lf.Items) >= maxItems {
+			return errFull
+		}
+		now := time.Now().UTC()
+		it = item{ID: id, Kind: "server", Name: name, Created: now, Opened: now}
+		lf.Items = append(lf.Items, it)
+		return nil
+	})
+	return it, err
+}
+
+// removeItem takes a server connection out of the library at once. Files
+// are never removed this way: they go to Recently deleted first.
+func (s *store) removeItem(user, id string) error {
+	return s.update(user, func(lf *libraryFile) error {
+		i := slices.IndexFunc(lf.Items, func(it item) bool { return it.ID == id && it.Kind == "server" })
+		if i < 0 {
+			return errNotFound
+		}
+		lf.Items = slices.Delete(lf.Items, i, i+1)
+		return nil
+	})
+}
+
 // create makes a new empty database.
 func (s *store) create(user, name, folderID string) (item, error) {
 	name, err := cleanName(name)
@@ -349,6 +378,9 @@ func (s *store) change(user, id string, c itemChange) (item, error) {
 			return errNotFound
 		}
 		it := &lf.Items[i]
+		if it.Kind == "server" && c.Deleted != nil {
+			return fmt.Errorf("%w: remove the connection in its settings", errConflict)
+		}
 		if c.Name != nil {
 			n, err := cleanName(*c.Name)
 			if err != nil {
