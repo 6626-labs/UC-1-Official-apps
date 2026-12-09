@@ -147,7 +147,7 @@ type pgLink struct {
 }
 
 type pgRows struct {
-	rows pgx.Rows
+	rows   pgx.Rows
 	unlock func()
 	once   sync.Once
 }

@@ -26,10 +26,10 @@ import (
 // was checked, so a name cannot be changed to a refused address in between.
 
 const (
-	remoteIdle   = 5 * time.Minute
-	maxRemotes   = 2
-	dialTimeout  = 10 * time.Second
-	sshTimeout   = 15 * time.Second
+	remoteIdle  = 5 * time.Minute
+	maxRemotes  = 2
+	dialTimeout = 10 * time.Second
+	sshTimeout  = 15 * time.Second
 )
 
 // addressPolicy decides whether a resolved address may be used.
@@ -417,4 +417,3 @@ func (a *app) closeRemotes() {
 		delete(a.remotes, k)
 	}
 }
-
