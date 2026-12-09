@@ -159,6 +159,10 @@ func (a *app) dbModeState(w http.ResponseWriter, r *http.Request, user string) {
 		fail(w, err)
 		return
 	}
+	if _, ok := a.serverItem(user, id); ok {
+		reply(w, map[string]bool{"write": false}, nil)
+		return
+	}
 	reply(w, map[string]bool{"write": a.session(user, id, false) != nil}, nil)
 }
 

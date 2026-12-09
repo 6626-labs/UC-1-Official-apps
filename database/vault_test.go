@@ -3,8 +3,8 @@ package main
 import (
 	"crypto/ed25519"
 	"crypto/rand"
-	"encoding/pem"
 	"encoding/json"
+	"encoding/pem"
 	"os"
 	"strings"
 	"testing"

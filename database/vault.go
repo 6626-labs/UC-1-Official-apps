@@ -171,6 +171,7 @@ func (a *app) vaultUnlock(w http.ResponseWriter, r *http.Request, user string) {
 
 func (a *app) vaultLock(w http.ResponseWriter, r *http.Request, _ string) {
 	a.vaults.End(w, r)
+	a.closeRemotes()
 	reply(w, map[string]any{"unlocked": false}, nil)
 }
 
@@ -424,6 +425,7 @@ func (a *app) updateConnection(w http.ResponseWriter, r *http.Request, user stri
 		fail(w, err)
 		return
 	}
+	a.forgetRemote(id)
 	reply(w, viewOf(c), nil)
 }
 
@@ -445,6 +447,7 @@ func (a *app) deleteConnection(w http.ResponseWriter, r *http.Request, user stri
 		fail(w, err)
 		return
 	}
+	a.forgetRemote(id)
 	_ = a.store.removeItem(user, id)
 	w.WriteHeader(http.StatusNoContent)
 }

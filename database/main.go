@@ -78,6 +78,9 @@ type app struct {
 	writes  writeSessions // write mode, by user and database
 	vmu     sync.Mutex    // the vault file and its connections
 	vaults  *vault.Sessions
+	rmu     sync.Mutex         // open server connections
+	remotes map[string]*remote // by item id, at most maxRemotes
+	policy  addressPolicy
 	qmu     sync.Mutex
 	running map[string]context.CancelFunc // by user and query id, for cancel
 	trimMu  sync.Mutex
@@ -87,6 +90,12 @@ type app struct {
 }
 
 func newHandler(state string) (http.Handler, error) {
+	return newHandlerWith(state, deviceAddressPolicy)
+}
+
+// newHandlerWith is newHandler with the address policy for server
+// connections. Tests may use another policy; the device uses the default.
+func newHandlerWith(state string, pol addressPolicy) (http.Handler, error) {
 	s, err := openStore(state)
 	if err != nil {
 		return nil, err
@@ -104,6 +113,7 @@ func newHandler(state string) (http.Handler, error) {
 		uploads: newUploads(s),
 		slot:    make(chan struct{}, 1),
 		vaults:  &vault.Sessions{Cookie: "uc1_database_vault", Path: web.EnvOr("DATABASE_BASE", "/apps/database/"), Idle: vaultIdle},
+		policy:  pol,
 		page:    []byte(strings.Replace(string(index), "<!--bar-->", web.BarHTML("Database", "./"), 1)),
 		assets:  http.StripPrefix("/static/", http.FileServerFS(files)),
 	}
@@ -458,6 +468,10 @@ func (a *app) read(w http.ResponseWriter, r *http.Request, user string, limit ti
 }
 
 func (a *app) dbSchema(w http.ResponseWriter, r *http.Request, user string) {
+	if _, ok := a.serverItem(user, r.PathValue("id")); ok {
+		a.serverSchema(w, r, user, r.PathValue("id"))
+		return
+	}
 	a.read(w, r, user, queryTimeout, func(ctx context.Context, rd *reader) (any, error) {
 		_, _ = a.store.change(user, r.PathValue("id"), itemChange{Opened: ptr(true)})
 		return rd.schema(ctx)
@@ -467,6 +481,10 @@ func (a *app) dbSchema(w http.ResponseWriter, r *http.Request, user string) {
 func ptr[T any](v T) *T { return &v }
 
 func (a *app) dbTable(w http.ResponseWriter, r *http.Request, user string) {
+	if _, ok := a.serverItem(user, r.PathValue("id")); ok {
+		a.serverTable(w, r, user, r.PathValue("id"))
+		return
+	}
 	name := r.URL.Query().Get("name")
 	a.read(w, r, user, queryTimeout, func(ctx context.Context, rd *reader) (any, error) {
 		return rd.structure(ctx, name)
@@ -482,6 +500,10 @@ func (a *app) dbObject(w http.ResponseWriter, r *http.Request, user string) {
 }
 
 func (a *app) dbRows(w http.ResponseWriter, r *http.Request, user string) {
+	if _, ok := a.serverItem(user, r.PathValue("id")); ok {
+		a.serverRows(w, r, user, r.PathValue("id"))
+		return
+	}
 	var req rowsReq
 	if !decode(w, r, &req) {
 		return
@@ -492,6 +514,10 @@ func (a *app) dbRows(w http.ResponseWriter, r *http.Request, user string) {
 }
 
 func (a *app) dbCount(w http.ResponseWriter, r *http.Request, user string) {
+	if _, ok := a.serverItem(user, r.PathValue("id")); ok {
+		a.serverCount(w, r, user, r.PathValue("id"))
+		return
+	}
 	var req rowsReq
 	if !decode(w, r, &req) {
 		return

@@ -282,6 +282,10 @@ func (a *app) dbQuery(w http.ResponseWriter, r *http.Request, user string) {
 		fail(w, err)
 		return
 	}
+	if _, ok := a.serverItem(user, id); ok {
+		a.serverQuery(w, r, user, id, req)
+		return
+	}
 	path, err := a.store.dbPath(user, id)
 	if err != nil {
 		fail(w, err)
@@ -487,6 +491,10 @@ func (a *app) dbExport(w http.ResponseWriter, r *http.Request, user string) {
 		fail(w, err)
 		return
 	}
+	if _, ok := a.serverItem(user, id); ok {
+		a.serverExport(w, r, user, id, req)
+		return
+	}
 	path, err := a.store.dbPath(user, id)
 	if err != nil {
 		fail(w, err)
@@ -531,7 +539,7 @@ func (a *app) dbExport(w http.ResponseWriter, r *http.Request, user string) {
 	}
 }
 
-func openExport(ctx context.Context, rd *reader, req exportReq) (*sql.Rows, []string, string, error) {
+func openExport(ctx context.Context, rd *reader, req exportReq) (rowSet, []string, string, error) {
 	var q string
 	var args []any
 	table := "query_result"
@@ -577,10 +585,10 @@ func openExport(ctx context.Context, rd *reader, req exportReq) (*sql.Rows, []st
 		rows.Close()
 		return nil, nil, "", err
 	}
-	return rows, cols, table, nil
+	return sqlRows{rows: rows}, cols, table, nil
 }
 
-func streamExport(w io.Writer, rows *sql.Rows, cols []string, req exportReq, table string) error {
+func streamExport(w io.Writer, rows rowSet, cols []string, req exportReq, table string) error {
 	flusher, _ := w.(http.Flusher)
 	bw := bufio.NewWriterSize(w, 64<<10)
 	flush := func() {
@@ -590,17 +598,13 @@ func streamExport(w io.Writer, rows *sql.Rows, cols []string, req exportReq, tab
 		}
 	}
 	vals := make([]any, len(cols))
-	dest := make([]any, len(cols))
-	for i := range vals {
-		dest[i] = &vals[i]
-	}
 	n := 0
 	switch req.Format {
 	case "csv":
 		cw := csv.NewWriter(bw)
 		_ = cw.Write(cols)
 		for rows.Next() {
-			if err := rows.Scan(dest...); err != nil {
+			if err := scanTo(rows, vals); err != nil {
 				return err
 			}
 			rec := make([]string, len(vals))
@@ -624,7 +628,7 @@ func streamExport(w io.Writer, rows *sql.Rows, cols []string, req exportReq, tab
 			keys[i] = string(k)
 		}
 		for rows.Next() {
-			if err := rows.Scan(dest...); err != nil {
+			if err := scanTo(rows, vals); err != nil {
 				return err
 			}
 			if n > 0 {
@@ -652,7 +656,7 @@ func streamExport(w io.Writer, rows *sql.Rows, cols []string, req exportReq, tab
 		}
 		head := "INSERT INTO " + quote(table) + " (" + strings.Join(quoted, ", ") + ") VALUES ("
 		for rows.Next() {
-			if err := rows.Scan(dest...); err != nil {
+			if err := scanTo(rows, vals); err != nil {
 				return err
 			}
 			parts := make([]string, len(vals))

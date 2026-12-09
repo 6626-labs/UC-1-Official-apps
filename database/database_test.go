@@ -67,6 +67,18 @@ func newTestApp(t *testing.T) *testApp {
 	return &testApp{t: t, h: web.Guard(h), state: state}
 }
 
+// newTestAppWith is newTestApp with another address policy. Only the
+// server tests use it, to reach a PostgreSQL server on this computer.
+func newTestAppWith(t *testing.T, pol addressPolicy) *testApp {
+	t.Helper()
+	state := t.TempDir()
+	h, err := newHandlerWith(state, pol)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &testApp{t: t, h: web.Guard(h), state: state}
+}
+
 func (a *testApp) do(user, method, path string, body any, headers ...string) *httptest.ResponseRecorder {
 	a.t.Helper()
 	var rdr io.Reader
