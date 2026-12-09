@@ -69,8 +69,9 @@ type libraryFile struct {
 // store holds everything on the volume. One lock guards the library files;
 // database reads do not take it.
 type store struct {
-	root string
-	mu   sync.Mutex
+	root   string
+	mu     sync.Mutex
+	metaMu sync.Mutex
 }
 
 func openStore(root string) (*store, error) {
@@ -655,4 +656,73 @@ func (up *upload) status() uploadView {
 	up.mu.Lock()
 	defer up.mu.Unlock()
 	return uploadView{ID: up.id, Name: up.name, Size: up.size, Received: up.received, State: up.state, Error: up.err, Item: up.item}
+}
+
+// ---- per-database notes: saved queries and history ---------------------------
+
+type savedQuery struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	SQL  string `json:"sql"`
+}
+
+type historyEntry struct {
+	SQL   string    `json:"sql"`
+	At    time.Time `json:"at"`
+	Rows  int       `json:"rows"`
+	Ms    int64     `json:"ms"`
+	Error string    `json:"error,omitempty"`
+}
+
+// dbMeta is kept beside the database file, on the device only.
+type dbMeta struct {
+	Saved   []savedQuery   `json:"saved"`
+	History []historyEntry `json:"history"`
+}
+
+func (s *store) loadMeta(user, id string) (*dbMeta, error) {
+	p, err := s.dbPath(user, id)
+	if err != nil {
+		return nil, err
+	}
+	m := &dbMeta{Saved: []savedQuery{}, History: []historyEntry{}}
+	raw, err := os.ReadFile(filepath.Join(filepath.Dir(p), "meta.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return m, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(raw, m); err != nil {
+		return nil, fmt.Errorf("the notes for this database are damaged: %w", err)
+	}
+	if m.Saved == nil {
+		m.Saved = []savedQuery{}
+	}
+	if m.History == nil {
+		m.History = []historyEntry{}
+	}
+	return m, nil
+}
+
+// updateMeta runs fn on the notes and saves them atomically.
+func (s *store) updateMeta(user, id string, fn func(*dbMeta) error) (*dbMeta, error) {
+	s.metaMu.Lock()
+	defer s.metaMu.Unlock()
+	m, err := s.loadMeta(user, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := fn(m); err != nil {
+		return nil, err
+	}
+	raw, err := json.Marshal(m)
+	if err != nil {
+		return nil, err
+	}
+	p, _ := s.dbPath(user, id)
+	if err := web.AtomicWrite(filepath.Join(filepath.Dir(p), "meta.json"), raw, 0o600); err != nil {
+		return nil, err
+	}
+	return m, nil
 }

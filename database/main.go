@@ -74,6 +74,8 @@ type app struct {
 	store   *store
 	uploads *uploads
 	slot    chan struct{} // one query at a time
+	qmu     sync.Mutex
+	running map[string]context.CancelFunc // by user and query id, for cancel
 	trimMu  sync.Mutex
 	trim    *time.Timer
 	page    []byte
@@ -183,6 +185,13 @@ func (a *app) routes() http.Handler {
 	handle("POST /api/db/{id}/count", a.dbCount)
 	handle("POST /api/db/{id}/cell", a.dbCell)
 	handle("GET /api/db/{id}/download", a.dbDownload)
+	handle("POST /api/db/{id}/query", a.dbQuery)
+	handle("POST /api/db/{id}/cancel", a.dbCancel)
+	handle("POST /api/db/{id}/export", a.dbExport)
+	handle("GET /api/db/{id}/meta", a.dbMeta)
+	handle("POST /api/db/{id}/saved", a.dbSaveQuery)
+	handle("DELETE /api/db/{id}/saved/{sid}", a.dbDeleteSaved)
+	handle("DELETE /api/db/{id}/history", a.dbClearHistory)
 	return mux
 }
 
