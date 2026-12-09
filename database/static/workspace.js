@@ -5,6 +5,7 @@ import { api, dbUrl } from "./api.js";
 import { h, clear, button, icon, say, unsay, dialog, popup, bytes, plural } from "./dom.js";
 import { createGrid, copyText, cellText, describe, tsv } from "./grid.js";
 import { highlight, prettyJson, hexDump } from "./ddl.js";
+import { newSqlState, sqlMain, sqlSide, exportItems } from "./sql.js";
 
 const OPS = [
   ["eq", "equals"],
@@ -21,7 +22,7 @@ const WHOLE = 1 << 20;
 // route: {kind: "t"|"o"|"", name, tab: "data"|"structure"}
 export function routeHash(id, r) {
   let s = "db/" + encodeURIComponent(id);
-  if (r?.kind) s += "/" + r.kind + "/" + encodeURIComponent(r.name) + (r.tab === "structure" ? "/structure" : "");
+  if (r?.kind) s += "/" + r.kind + "/" + encodeURIComponent(r.name) + (r.tab === "structure" || r.tab === "sql" ? "/" + r.tab : "");
   return s;
 }
 
@@ -105,7 +106,32 @@ export async function showWorkspace(root, id, route, go) {
     { label: "Columns…", disabled: S.sel?.kind !== "t", run: columnsPopup },
     { label: "Clear sort", disabled: !S.sort, run: () => ((S.sort = null), (S.offset = 0), loadRows()) },
   ];
-  const exportBtn = button("Export", { title: "Export", onclick: () => popup(exportBtn, [{ label: "Download the SQLite file", run: download }], { align: "right" }) }, icon("export"));
+  const Q = newSqlState();
+  const sctx = {
+    id,
+    rerender: () => {
+      drawMid();
+      drawRight();
+    },
+    loadMeta: async () => {
+      try {
+        Q.meta = await api("GET", dbUrl(id, "meta"));
+      } catch (e) {
+        say(e.message, "err");
+      }
+    },
+  };
+  const exportBtn = button(
+    "Export",
+    {
+      title: "Export",
+      onclick: () => {
+        const source = S.tab === "sql" ? () => ({ source: "query", sql: Q.text }) : () => ({ source: "table", table: S.sel?.name || "", filters: S.filters, sort: S.sort });
+        popup(exportBtn, exportItems(Q, id, source, download), { align: "right" });
+      },
+    },
+    icon("export"),
+  );
   const searchBtn = button("Search commands", { class: "quiet search", title: "Search commands (Ctrl+K)", onclick: () => palette("commands") }, icon("search"));
   const edRow = h(
     "div",
@@ -169,6 +195,7 @@ export async function showWorkspace(root, id, route, go) {
       { class: "tabs", "aria-label": "View" },
       t("data", "Data"),
       t("structure", "Structure"),
+      t("sql", "SQL"),
       h("span", { class: "spacer" }),
       button(S.sel.name, { class: "quiet narrow-only", onclick: () => palette("tables") }, icon("table")),
     );
@@ -183,6 +210,13 @@ export async function showWorkspace(root, id, route, go) {
     if (S.sel.kind === "o") return drawObject();
     mid.append(tabs());
     if (S.tab === "structure") return drawStructure();
+    if (S.tab === "sql") {
+      if (!Q.meta && !Q.loading) {
+        Q.loading = true;
+        sctx.loadMeta().then(() => ((Q.loading = false), drawRight()));
+      }
+      return mid.append(...sqlMain(Q, sctx));
+    }
     drawData();
   }
 
@@ -413,8 +447,13 @@ export async function showWorkspace(root, id, route, go) {
 
   // ---- cell panel -------------------------------------------------------------
   function drawRight() {
-    right.classList.toggle("hide", !S.panel || S.sel?.kind !== "t" || S.tab !== "data");
+    const showing = S.tab === "sql" || (S.panel && S.sel?.kind === "t" && S.tab === "data");
+    right.classList.toggle("hide", !showing);
     clear(right);
+    if (S.tab === "sql") {
+      right.append(...sqlSide(Q, sctx));
+      return;
+    }
     if (right.classList.contains("hide")) return;
     const tab = (key, label) => button(label, { class: S.rightTab === key ? "on" : "", onclick: () => ((S.rightTab = key), drawRight()) });
     right.append(h("nav", { class: "tabs" }, tab("value", "Value"), tab("row", "Row")));
@@ -570,7 +609,7 @@ export async function showWorkspace(root, id, route, go) {
     }
     const changed = !S.sel || S.sel.name !== name || S.sel.kind !== kind;
     S.sel = { kind, name };
-    S.tab = tab === "structure" && kind === "t" ? "structure" : "data";
+    S.tab = kind === "t" && (tab === "structure" || tab === "sql") ? tab : "data";
     if (changed) {
       ctl?.abort();
       S.page = S.info = S.obj = null;
@@ -604,7 +643,7 @@ export async function showWorkspace(root, id, route, go) {
       fail(e);
       return;
     }
-    if (S.tab === "structure") drawMid();
+    if (S.tab === "structure" || S.tab === "sql") drawMid();
     await loadRows();
   }
 

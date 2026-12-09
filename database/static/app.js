@@ -28,7 +28,7 @@ async function route() {
   const mine = ++turn;
   const parts = parse();
   if (parts[0] === "db" && parts[1]) {
-    const r = parts[2] ? { kind: parts[2], name: parts[3] || "", tab: parts[4] === "structure" ? "structure" : "data" } : {};
+    const r = parts[2] ? { kind: parts[2], name: parts[3] || "", tab: ["structure", "sql"].includes(parts[4]) ? parts[4] : "data" } : {};
     if (ws && ws.id === parts[1]) return ws.goto(r);
     ws?.destroy();
     ws = null;
