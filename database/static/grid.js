@@ -71,15 +71,19 @@ function fill(td, cell, link) {
   if (k === "t" && cell[2]) td.append(h("span", { class: "dim" }, "… " + bytes(cell[2])));
 }
 
-// createGrid returns {el, focus, selection}. Options: columns [{name,type}],
-// rows, offset (first row number - 1), sort {col, desc}, fk {column: {table,to}},
-// onSort(col), onSelect(sel), onFollow(column, cell), onPage(delta).
+// createGrid returns {el, focus, selection, pick}. Options: columns
+// [{name,type}], rows, offset (first row number - 1), sort {col, desc},
+// fk {column: {table,to}}, onSort(col), onSelect(sel), onFollow(column, cell),
+// onPage(delta). Editing (write mode only): canEdit(r, c) decides whether a
+// cell can change; onEdit(r, c, text) gets the typed text, or null for NULL.
+// rowState(r) is "new" or "deleted" for a staged row; cellEdited(r, c) marks
+// a staged value.
 export function createGrid(o) {
   const { columns, rows } = o;
   const scroll = h("div", { class: "scroll", tabindex: 0, role: "grid", "aria-label": "Rows" });
   if (!rows.length) {
     scroll.append(h("p", { class: "empty-note" }, o.emptyText || "No rows."));
-    return { el: scroll, focus() {}, selection: () => null };
+    return { el: scroll, focus() {}, selection: () => null, pick() {} };
   }
   const numeric = columns.map((c) => NUMERIC.test(c.type));
   const head = h("tr", null, h("th", { class: "rn" }));
@@ -94,15 +98,23 @@ export function createGrid(o) {
       ),
     );
   });
+  const linkFor = (r, c) => {
+    const target = o.fk?.[columns[c].name];
+    const cell = rows[r][c];
+    return target && cell[0] !== "n" ? () => o.onFollow?.(columns[c].name, cell) : null;
+  };
   const tbody = h("tbody");
   const cells = [];
   rows.forEach((row, r) => {
-    const tr = h("tr", null, h("td", { class: "rn" }, String(o.offset + r + 1)));
+    const state = o.rowState?.(r) || "";
+    const tr = h("tr", { class: state === "deleted" ? "gone" : state === "new" ? "r-new" : null });
+    const dirty = row.some((_, c) => o.cellEdited?.(r, c));
+    tr.append(h("td", { class: "rn " + (state || (dirty ? "edited" : "")), "data-rn": r }, state === "new" ? "+" : String(o.offset + r + 1)));
     const line = [];
     row.forEach((cell, c) => {
-      const td = h("td", { class: numeric[c] || cell[0] === "i" || cell[0] === "r" ? "n" : "", "data-r": r, "data-c": c });
-      const target = o.fk?.[columns[c].name];
-      fill(td, cell, target && cell[0] !== "n" ? () => o.onFollow?.(columns[c].name, cell) : null);
+      const cls = [numeric[c] || cell[0] === "i" || cell[0] === "r" ? "n" : "", o.cellEdited?.(r, c) ? "edited" : ""].join(" ").trim();
+      const td = h("td", { class: cls, "data-r": r, "data-c": c });
+      fill(td, cell, linkFor(r, c));
       tr.append(td);
       line.push(td);
     });
@@ -136,10 +148,49 @@ export function createGrid(o) {
     if (!extend || !anchor) anchor = { r, c };
     paint();
   }
+
+  // startEdit puts a text field in the cell. Enter keeps the text, Escape
+  // drops it, leaving the field keeps it.
+  function startEdit(r, c) {
+    const td = cells[r]?.[c];
+    if (!td || td.querySelector("input") || !o.canEdit?.(r, c)) return;
+    const cur = rows[r][c];
+    const input = h("input", { class: "cell-edit", "aria-label": columns[c].name, spellcheck: "false", value: cur[0] === "n" ? "" : String(cur[1]) });
+    let done = false;
+    const finish = (commit) => {
+      if (done) return;
+      done = true;
+      const text = input.value;
+      input.remove();
+      td.replaceChildren();
+      fill(td, rows[r][c], linkFor(r, c));
+      scroll.focus({ preventScroll: true });
+      if (commit) o.onEdit?.(r, c, text);
+    };
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        finish(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
+    td.replaceChildren(input);
+    input.focus();
+    input.select();
+  }
+
   tbody.addEventListener("click", (e) => {
     const td = e.target.closest("td[data-r]");
     if (td) pick(+td.dataset.r, +td.dataset.c, e.shiftKey);
     scroll.focus({ preventScroll: true });
+  });
+  tbody.addEventListener("dblclick", (e) => {
+    const td = e.target.closest("td[data-r]");
+    if (td) startEdit(+td.dataset.r, +td.dataset.c);
   });
   scroll.addEventListener("keydown", (e) => {
     const f = focus || { r: 0, c: 0 };
@@ -151,6 +202,8 @@ export function createGrid(o) {
     else if (e.key === "PageUp" && f.r === 0) return o.onPage?.(-1);
     else if (e.key === "PageDown") pick(f.r + 10, f.c, e.shiftKey);
     else if (e.key === "PageUp") pick(f.r - 10, f.c, e.shiftKey);
+    else if ((e.key === "Enter" || e.key === "F2") && focus) startEdit(f.r, f.c);
+    else if (e.key === "Delete" && focus && o.canEdit?.(f.r, f.c)) o.onEdit?.(f.r, f.c, null);
     else return;
     e.preventDefault();
   });

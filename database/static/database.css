@@ -139,3 +139,16 @@ body.drop .uc-main { outline: 2px dashed var(--accent); outline-offset: -8px; }
 .listrow small { flex: none; }
 .sqlhost { height: 260px; min-height: 160px; max-height: 40vh; resize: vertical; overflow: hidden; border-bottom: 1px solid var(--separator); }
 .sqlhost .cm-editor { height: 100%; }
+
+/* Write mode and staged changes, as UI.md section 15 */
+.banner { display: flex; align-items: center; gap: 12px; padding: 8px 14px; font-size: 13px; background: var(--surface-2); border-bottom: 1px solid var(--separator); border-left: 4px solid var(--warn-dot); color: var(--text); }
+.banner[hidden] { display: none; }
+.stagebar .sp { margin-left: auto; }
+.g td.edited { color: var(--warn); font-weight: 600; }
+.g tr.gone td { color: var(--bad); text-decoration: line-through; }
+.g tr.r-new td { color: var(--good); }
+.g td.rn.edited { box-shadow: inset 3px 0 var(--warn-dot); }
+.g td.rn.new { box-shadow: inset 3px 0 var(--good-dot); }
+.g td.rn.deleted { box-shadow: inset 3px 0 var(--bad-dot); }
+.cell-edit { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 1px 6px; border: 2px solid var(--accent); border-radius: 4px; background: var(--surface); color: var(--text); }
+pre.stmts { white-space: pre; overflow: auto; max-height: 40vh; font-size: 12px; background: var(--code); padding: 10px 12px; border-radius: var(--radius-sm); margin: 0 0 10px; }

@@ -228,9 +228,21 @@ filter, Cancel and the like are grey. A dialog may have one main button.
 - A foreign key value is a link to the referenced row.
 - Selection is an accent outline on the cell and `--tint` on a range. Arrow
   keys move, Shift extends, Ctrl+C copies tab-separated text.
-- Staged edits (later milestone): edited `--warn`, added `--good`, deleted
-  `--bad` and struck through, each with a 3px edge on the row number.
+- Staged edits (write mode): edited `--warn` text with a 3px `--warn-dot`
+  edge on the row number, added `--good` text with a `--good-dot` edge (row
+  number "+"), deleted `--bad` struck through with a `--bad-dot` edge. A cell
+  is changed by Enter or F2 (Escape drops the text), Delete sets NULL.
 - Everything from a file is placed as text. Never as markup.
+
+**Write mode banner.** Under the editor row, full width, `--surface-2`, a 4px
+`--warn-dot` edge on the left, shown only while write mode is on. Read only
+is the default and says so in the editor row.
+
+**Staged bar.** Above the grid, under the filter chips, shown only when
+changes are staged: "N changes staged", then Discard and Review changes
+(both grey). Review opens a dialog that lists the SQL that will run; its one
+main button is Save changes, and a failed save keeps the dialog open with the
+reason in `--bad`.
 
 **Filter chips.** Under the tabs: chips (`--tint`, 12px/600, a × to remove),
 "Add filter" (grey) which opens an inline row of column, condition and value

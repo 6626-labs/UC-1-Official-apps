@@ -94,8 +94,17 @@ export function sqlMain(Q, ctx) {
     Q.error = null;
     ctx.rerender();
     const started = Date.now();
+    const send = (confirmed) => call("POST", dbUrl(ctx.id, "query"), { sql: Q.text, queryId: qid, explain, confirmed });
     try {
-      Q.result = await call("POST", dbUrl(ctx.id, "query"), { sql: Q.text, queryId: qid, explain });
+      try {
+        Q.result = await send(false);
+      } catch (e) {
+        // A statement that drops a table or changes every row runs only on a yes.
+        if (!e.failure?.confirm) throw e;
+        const yes = await confirmBox({ title: "Run this statement?", text: e.failure.message + " It is saved to the file when it runs.", ok: "Run", danger: true });
+        if (!yes) throw Object.assign(new Error("Not run."), { failure: { message: "Not run." } });
+        Q.result = await send(true);
+      }
       Q.result.clientMs = Date.now() - started;
     } catch (e) {
       Q.result = null;
@@ -104,6 +113,7 @@ export function sqlMain(Q, ctx) {
       Q.running = null;
     }
     await ctx.loadMeta();
+    await ctx.afterRun?.();
     ctx.rerender();
   }
 

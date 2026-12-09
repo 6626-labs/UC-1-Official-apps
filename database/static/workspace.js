@@ -2,7 +2,7 @@
 // grid or the structure of the chosen table in the middle, the chosen cell on
 // the right.
 import { api, dbUrl } from "./api.js";
-import { h, clear, button, icon, say, unsay, dialog, popup, bytes, plural } from "./dom.js";
+import { h, clear, button, icon, say, unsay, dialog, popup, confirmBox, bytes, plural } from "./dom.js";
 import { createGrid, copyText, cellText, describe, tsv } from "./grid.js";
 import { highlight, prettyJson, hexDump } from "./ddl.js";
 import { newSqlState, sqlMain, sqlSide, exportItems } from "./sql.js";
@@ -18,6 +18,23 @@ const OPS = [
 const OP_NAME = Object.fromEntries(OPS);
 const IMAGES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 const WHOLE = 1 << 20;
+
+// Wire cell <-> the typed value the server takes. A null value is NULL.
+const toIn = (cell) => (cell[0] === "n" ? null : { k: cell[0], v: cell[1] });
+const fromIn = (v) => (v == null ? ["n"] : [v.k, v.v]);
+const INT = /^[-+]?\d+$/;
+const REAL = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+
+// typed turns text typed into a cell into the value SQLite will store for
+// the column's declared type; anything else is text. Null stays null.
+export function typed(text, type) {
+  if (text === null) return null;
+  const t = (type || "").toUpperCase();
+  const s = text.trim();
+  if (/INT/.test(t) && INT.test(s)) return { k: "i", v: s };
+  if (/REAL|FLOA|DOUB|NUM|DEC/.test(t) && REAL.test(s)) return { k: "r", v: s };
+  return { k: "t", v: text };
+}
 
 // route: {kind: "t"|"o"|"", name, tab: "data"|"structure"}
 export function routeHash(id, r) {
@@ -61,6 +78,8 @@ export async function showWorkspace(root, id, route, go) {
     adding: false,
     find: "",
     gen: 0,
+    write: false, // write mode, as the server has it
+    stage: new Map(), // table name -> {updates: Map, deletes: Map, inserts: []}
   };
   let ctl = null;
   let countCtl = null;
@@ -94,10 +113,17 @@ export async function showWorkspace(root, id, route, go) {
   const viewBtn = menuBtn("View", () => viewMenu());
   const dbMenu = () => [
     { label: "Download the SQLite file", run: download },
+    { label: "Import CSV…", disabled: !S.schema, run: importCsv },
+    ...(S.write ? [{ label: "Restore the copy from before changes…", run: restoreCopy }] : []),
     { label: "Refresh", run: () => init(true) },
   ];
   const editMenu = () => [
     { label: "Copy selection", small: "Ctrl+C", disabled: !S.selection, run: copySelection },
+    "-",
+    { label: "New row", disabled: !canWrite(), run: newRow },
+    { label: selectedDeleted() ? "Undo delete row" : "Delete row", disabled: !canWrite() || !S.selection, run: deleteRow },
+    { label: "Review changes…", disabled: !stageCount(), run: review },
+    { label: "Discard changes", disabled: !stageCount(), run: discardStage },
     "-",
     { label: "Clear filters", disabled: !S.filters.length, run: () => setFilters([]) },
   ];
@@ -124,6 +150,16 @@ export async function showWorkspace(root, id, route, go) {
         say(e.message, "err");
       }
     },
+    // A statement in write mode may have changed tables: reread the tree.
+    afterRun: async () => {
+      if (!S.write) return;
+      try {
+        S.schema = await api("GET", dbUrl(id, "schema"));
+        drawSide();
+      } catch (e) {
+        fail(e);
+      }
+    },
   };
   const exportBtn = button(
     "Export",
@@ -137,6 +173,9 @@ export async function showWorkspace(root, id, route, go) {
     icon("export"),
   );
   const searchBtn = button("Search commands", { class: "quiet search", title: "Search commands (Ctrl+K)", onclick: () => palette("commands") }, icon("search"));
+  const stateEl = h("span", { class: "state" }, "Read only");
+  const writeBtn = button("Write mode", { class: "quiet", title: "Allow changes to this file", onclick: () => toggleWrite() });
+  const banner = h("div", { class: "banner", role: "status", hidden: true });
   const edRow = h(
     "div",
     { class: "ed" },
@@ -146,20 +185,22 @@ export async function showWorkspace(root, id, route, go) {
     menuBtn("Edit", editMenu),
     viewBtn,
     h("span", { class: "sp" }),
-    h("span", { class: "state" }, "Read only"),
+    stateEl,
+    writeBtn,
     searchBtn,
     exportBtn,
   );
   const side = h("nav", { class: "uc-side", "aria-label": "Tables" });
   const mid = h("div", { class: "mid" });
   const right = h("aside", { class: "right opt", "aria-label": "Cell" });
-  clear(root, edRow, h("div", { class: "body" }, side, mid, right));
+  clear(root, edRow, banner, h("div", { class: "body" }, side, mid, right));
+  drawEd();
 
   const download = () => (location.href = dbUrl(id, "download"));
   const copySelection = async () => {
     const s = grid?.selection();
     if (!s) return;
-    await copyText(tsv(S.page.rows, s));
+    await copyText(tsv(viewRows().rows, s));
     say("Copied.");
   };
 
@@ -336,16 +377,23 @@ export async function showWorkspace(root, id, route, go) {
   }
 
   function drawData() {
+    // An edit redraws the same rows and keeps the selected cell; other
+    // redraws start with no selection.
+    const keep = S.keepSel ? S.selection : null;
+    S.keepSel = false;
     S.selection = null;
     mid.append(filterBar());
+    const staged = stageCount();
+    if (staged) mid.append(h("div", { class: "bar2 stagebar", role: "status" }, plural(staged, "change", "changes") + " staged", h("span", { class: "sp" }), button("Discard", { class: "quiet", onclick: discardStage }), button("Review changes", { class: "quiet", onclick: review })));
     if (!S.page) {
       mid.append(h("p", { class: "empty-note" }, S.loadError || "Loading…"));
     } else {
       const fk = {};
       for (const k of S.info?.foreignKeys || []) fk[k.from] = k;
+      const view = viewRows();
       grid = createGrid({
         columns: S.page.columns,
-        rows: S.page.rows,
+        rows: view.rows,
         offset: S.offset,
         sort: S.sort,
         fk,
@@ -358,8 +406,13 @@ export async function showWorkspace(root, id, route, go) {
         onSelect: (sel) => ((S.selection = sel), (S.full = null), drawRight()),
         onFollow: (col, cell) => follow(fk[col], cell),
         onPage: (d) => (d > 0 ? S.page.more && page(1) : S.offset > 0 && page(-1)),
+        rowState: (r) => view.states[r],
+        cellEdited: (r, c) => view.edited[r].has(c),
+        canEdit: (r, c) => canEditCell(r, c),
+        onEdit: (r, c, text) => editCell(r, c, text),
       });
       mid.append(grid.el);
+      if (keep && keep.row < view.rows.length) grid.pick(keep.row, keep.col);
       if (S.page.truncated) mid.append(h("p", { class: "small muted", style: "padding:4px 12px" }, "Some values are large, so this page shows fewer rows. Use the next page for more."));
     }
     const left = [];
@@ -467,7 +520,7 @@ export async function showWorkspace(root, id, route, go) {
   }
 
   function drawRow(sel) {
-    const row = S.page.rows[sel.row];
+    const row = viewRows().rows[sel.row];
     const body = h("div", { class: "pad" });
     S.page.columns.forEach((c, i) => body.append(h("div", { class: "cap" }, c.name), h("div", { class: "small", style: "overflow-wrap:anywhere" }, describe(row[i]))));
     right.append(body);
@@ -475,7 +528,7 @@ export async function showWorkspace(root, id, route, go) {
 
   function drawValue(sel) {
     const col = S.page.columns[sel.col];
-    const cell = S.page.rows[sel.row][sel.col];
+    const cell = viewRows().rows[sel.row][sel.col];
     const key = S.page.keys?.[sel.row];
     const body = h("div", { class: "pad" }, h("div", { class: "cap" }, "Column"), h("div", null, col.name, " · ", col.type || "no type"), h("div", { class: "cap" }, "Value"));
     const area = h("div");
@@ -530,6 +583,325 @@ export async function showWorkspace(root, id, route, go) {
   }
 
   const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (b) => parseInt(b, 16));
+
+  // ---- write mode and staged changes ------------------------------------------
+  // Edits are staged per table and laid over the page; Review changes shows
+  // the SQL and Save sends it as one batch. Rows are found by primary key, or
+  // by rowid when the table has none.
+
+  function drawEd() {
+    stateEl.textContent = S.write ? "Write mode" : "Read only";
+    writeBtn.textContent = S.write ? "Leave write mode" : "Write mode";
+    clear(banner);
+    banner.hidden = !S.write;
+    if (S.write) banner.append(h("span", null, "Write mode is on. Changes are staged until you review and save them. A copy of the file is kept before the first change."));
+  }
+
+  function stageFor(table) {
+    let st = S.stage.get(table);
+    if (!st) S.stage.set(table, (st = { updates: new Map(), deletes: new Map(), inserts: [] }));
+    return st;
+  }
+
+  function stageCount() {
+    let n = 0;
+    for (const st of S.stage.values()) n += st.updates.size + st.deletes.size + st.inserts.length;
+    return n;
+  }
+
+  function tidy() {
+    for (const [table, st] of S.stage) if (!st.updates.size && !st.deletes.size && !st.inserts.length) S.stage.delete(table);
+  }
+
+  const canWrite = () => S.write && S.tab === "data" && S.sel?.kind === "t" && !!S.page;
+
+  // rowIdent names row r of the page: its primary key, or its rowid. Null
+  // when neither identifies it (a blob or a cut text in the key).
+  function rowIdent(r) {
+    const pk = (S.info?.columns || []).filter((c) => c.pk).sort((a, b) => a.pk - b.pk);
+    if (pk.length) {
+      const key = {};
+      let ok = true;
+      for (const c of pk) {
+        const i = S.page.columns.findIndex((p) => p.name === c.name);
+        const cell = i < 0 ? null : S.page.rows[r][i];
+        if (!cell || cell[0] === "b" || cell.length > 2) {
+          ok = false;
+          break;
+        }
+        key[c.name] = toIn(cell);
+      }
+      if (ok) return { k: JSON.stringify(key), ident: { key } };
+    }
+    if (S.info?.rowid && S.page.keys?.[r]) return { k: "rowid " + S.page.keys[r], ident: { rowid: { k: "i", v: S.page.keys[r] } } };
+    return null;
+  }
+
+  function selectedDeleted() {
+    const s = S.selection;
+    if (!s || !S.sel || !S.page) return false;
+    const ident = s.row < S.page.rows.length ? rowIdent(s.row) : null;
+    return !!(ident && S.stage.get(S.sel.name)?.deletes.has(ident.k));
+  }
+
+  function canEditCell(r, c) {
+    if (!canWrite()) return false;
+    const col = S.page.columns[c];
+    if (!col || S.info.columns.find((x) => x.name === col.name)?.generated) return false;
+    if (r >= S.page.rows.length) return true;
+    const cell = S.page.rows[r][c];
+    if (cell[0] === "b" || cell.length > 2) return false;
+    const ident = rowIdent(r);
+    return !!ident && !S.stage.get(S.sel.name)?.deletes.has(ident.k);
+  }
+
+  // viewRows is the page with the staged changes laid over it, and the new
+  // rows after it. states: "new", "deleted" or null per row.
+  function viewRows() {
+    const st = (S.sel && S.stage.get(S.sel.name)) || { updates: new Map(), deletes: new Map(), inserts: [] };
+    const rows = [];
+    const states = [];
+    const edited = [];
+    if (!S.page) return { rows, states, edited };
+    S.page.rows.forEach((row, r) => {
+      const ident = rowIdent(r);
+      const marks = new Set();
+      let cells = row;
+      const u = ident && st.updates.get(ident.k);
+      if (u) {
+        cells = row.slice();
+        for (const [col, v] of Object.entries(u.set)) {
+          const i = S.page.columns.findIndex((c) => c.name === col);
+          if (i >= 0) {
+            cells[i] = fromIn(v);
+            marks.add(i);
+          }
+        }
+      }
+      rows.push(cells);
+      states.push(ident && st.deletes.has(ident.k) ? "deleted" : null);
+      edited.push(marks);
+    });
+    for (const ins of st.inserts) {
+      const marks = new Set();
+      rows.push(
+        S.page.columns.map((c, i) => {
+          if (ins.values[c.name]) marks.add(i);
+          return fromIn(ins.values[c.name]);
+        }),
+      );
+      states.push("new");
+      edited.push(marks);
+    }
+    return { rows, states, edited };
+  }
+
+  function editCell(r, c, text) {
+    if (!canEditCell(r, c)) return;
+    const st = stageFor(S.sel.name);
+    const col = S.page.columns[c];
+    const v = typed(text, S.info.columns.find((x) => x.name === col.name)?.type);
+    const nb = S.page.rows.length;
+    if (r >= nb) {
+      const ins = st.inserts[r - nb];
+      if (!ins) return;
+      if (v === null) delete ins.values[col.name];
+      else ins.values[col.name] = v;
+    } else {
+      const ident = rowIdent(r);
+      if (!ident) return;
+      const base = S.page.rows[r][c];
+      const same = v === null ? base[0] === "n" : base[0] === v.k && base[1] === v.v;
+      const cur = st.updates.get(ident.k) || { ident: ident.ident, set: {} };
+      if (same) delete cur.set[col.name];
+      else cur.set[col.name] = v;
+      if (Object.keys(cur.set).length) st.updates.set(ident.k, cur);
+      else st.updates.delete(ident.k);
+    }
+    tidy();
+    S.keepSel = true;
+    drawMid();
+    grid?.focus();
+  }
+
+  function newRow() {
+    if (!S.page) return;
+    const st = stageFor(S.sel.name);
+    st.inserts.push({ values: {} });
+    S.selection = { row: S.page.rows.length + st.inserts.length - 1, col: 0 };
+    S.keepSel = true;
+    drawMid();
+    grid?.focus();
+  }
+
+  function deleteRow() {
+    const s = S.selection;
+    if (!s || !S.sel || !S.page) return;
+    const st = stageFor(S.sel.name);
+    const nb = S.page.rows.length;
+    if (s.row >= nb) st.inserts.splice(s.row - nb, 1);
+    else {
+      const ident = rowIdent(s.row);
+      if (!ident) return say("This row has no key, so it cannot be deleted here.", "err");
+      if (st.deletes.has(ident.k)) st.deletes.delete(ident.k);
+      else {
+        st.updates.delete(ident.k);
+        st.deletes.set(ident.k, { ident: ident.ident });
+      }
+    }
+    tidy();
+    S.keepSel = true;
+    drawMid();
+  }
+
+  function wireChanges() {
+    const out = [];
+    for (const [table, st] of S.stage) {
+      for (const u of st.updates.values()) out.push({ op: "update", table, ...u.ident, values: u.set });
+      for (const d of st.deletes.values()) out.push({ op: "delete", table, ...d.ident });
+      for (const i of st.inserts) out.push({ op: "insert", table, values: i.values });
+    }
+    return out;
+  }
+
+  async function review() {
+    const changes = wireChanges();
+    if (!changes.length) return say("Nothing is staged.");
+    let shown;
+    try {
+      shown = await api("POST", dbUrl(id, "changes"), { changes, preview: true });
+    } catch (e) {
+      return fail(e);
+    }
+    const err = h("p", { class: "err", role: "alert", hidden: true });
+    dialog({
+      title: plural(changes.length, "change", "changes") + " to save",
+      body: [
+        h("p", { class: "small muted" }, "Each change must touch exactly one row. If one does not, nothing is saved."),
+        h("pre", { class: "val stmts" }, shown.statements.map((x) => x + ";").join("\n")),
+        err,
+      ],
+      actions: [
+        { label: "Keep editing", kind: "quiet" },
+        {
+          label: "Save changes",
+          run: async () => {
+            try {
+              const res = await api("POST", dbUrl(id, "changes"), { changes });
+              S.stage.clear();
+              S.countKey = "";
+              await loadRows(); // clears the message box, so the message comes after
+              say("Saved " + plural(res.applied, "change", "changes") + ".");
+              return true;
+            } catch (e) {
+              err.textContent = e.message;
+              err.hidden = false;
+              return false;
+            }
+          },
+        },
+      ],
+    });
+  }
+
+  async function discardStage() {
+    if (!(await confirmBox({ title: "Discard the staged changes?", text: plural(stageCount(), "change", "changes") + " will be thrown away. Nothing has been saved.", ok: "Discard", danger: true }))) return;
+    S.stage.clear();
+    drawMid();
+  }
+
+  async function toggleWrite() {
+    if (S.write) {
+      if (stageCount() && !(await confirmBox({ title: "Leave write mode?", text: "Changes that are staged and not saved are thrown away.", ok: "Leave", danger: true }))) return;
+      S.stage.clear();
+      try {
+        await api("POST", dbUrl(id, "mode"), { write: false });
+      } catch (e) {
+        return fail(e);
+      }
+      S.write = false;
+    } else {
+      if (!(await confirmBox({ title: "Turn on write mode?", text: "Changes are saved to this database file when you review and save them. A copy of the file is kept before the first change, so Restore can undo the session.", ok: "Turn on" }))) return;
+      try {
+        await api("POST", dbUrl(id, "mode"), { write: true });
+      } catch (e) {
+        return fail(e);
+      }
+      S.write = true;
+    }
+    drawEd();
+    drawMid();
+  }
+
+  async function restoreCopy() {
+    if (!(await confirmBox({ title: "Restore the copy from before changes?", text: "The file goes back to how it was before the first change of this session. Later changes are lost.", ok: "Restore", danger: true }))) return;
+    try {
+      await api("POST", dbUrl(id, "restore"));
+      S.stage.clear();
+      await init(true);
+      say("Restored the copy from before changes.");
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function importCsv() {
+    if (!S.write) {
+      await toggleWrite();
+      if (!S.write) return;
+    }
+    const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "CSV file" });
+    const target = h("select", { "aria-label": "Import into" }, h("option", { value: "" }, "A new table"), (S.schema?.tables || []).map((t) => h("option", { value: t.name }, t.name)));
+    const name = h("input", { placeholder: "Name of the new table", "aria-label": "Name of the new table", spellcheck: "false" });
+    const err = h("p", { class: "err", role: "alert", hidden: true });
+    const reject = (m) => {
+      err.textContent = m;
+      err.hidden = false;
+      return false;
+    };
+    dialog({
+      title: "Import a CSV file",
+      body: [
+        h("p", { class: "small muted" }, "The first line names the columns. In a new table every column is text, and an empty field stays empty. The import is saved in one step: all of the rows or none."),
+        h("label", null, "File"),
+        file,
+        h("label", null, "Import into"),
+        target,
+        h("label", null, "New table name"),
+        name,
+        err,
+      ],
+      actions: [
+        { label: "Cancel", kind: "quiet" },
+        {
+          label: "Import",
+          run: async () => {
+            const f = file.files[0];
+            if (!f) return reject("Choose a CSV file.");
+            const create = !target.value;
+            const table = (create ? name.value : target.value).trim();
+            if (!table) return reject("Name the new table.");
+            try {
+              const res = await fetch(dbUrl(id, "import") + "?table=" + encodeURIComponent(table) + "&create=" + (create ? "1" : "0"), {
+                method: "POST",
+                headers: { "Content-Type": "text/csv" },
+                body: f,
+                cache: "no-store",
+              });
+              if (!res.ok) return reject((await res.text()).trim() || "The import failed.");
+              const out = await res.json();
+              await init(true);
+              open("t", table);
+              say("Imported " + plural(out.rows, "row", "rows") + " into " + table + ".");
+              return true;
+            } catch (e) {
+              return reject(e.message);
+            }
+          },
+        },
+      ],
+    });
+  }
 
   // ---- commands ---------------------------------------------------------------
   function commands(kind) {
@@ -587,6 +959,13 @@ export async function showWorkspace(root, id, route, go) {
   }
 
   async function init(force) {
+    try {
+      // The page may be reloaded while the server still holds write mode.
+      S.write = !!(await api("GET", dbUrl(id, "mode"))).write;
+      drawEd();
+    } catch (e) {
+      fail(e);
+    }
     try {
       S.schema = await api("GET", dbUrl(id, "schema"));
     } catch (e) {
