@@ -22,6 +22,7 @@ device and is opened from the UC-1 dashboard in the host computer's browser.
 | [Slides](slides/) | Presentations with themes, animations, presenter view and .pptx import/export | 64 MiB | No |
 | [Audio Editor](audioeditor/) | Waveform editing, restoration, loudness (EBU R128) and speech tools; audio work runs in the browser | 64 MiB | No |
 | [Vector Editor](vectoreditor/) | Vector drawing: pen, shapes, booleans, type, symbols; SVG, PDF and DXF files | 64 MiB | No |
+| [Database](database/) | Browse SQLite databases kept on the device: tables, structure, sorting and filters, pictures and JSON in cells | 64 MiB | No |
 
 ## Layout
 

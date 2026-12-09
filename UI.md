@@ -200,6 +200,63 @@ say what is missing. Errors say what to do. Sentence case everywhere.
    400px wide.
 3. `go test ./...` (includes the UI check).
 
+## 15. Data workspaces
+
+The screen of an app that opens a database or a list of records (Database).
+It uses the editor row of section 12 and adds these patterns; approved from
+mockups on 2026-12-08.
+
+**Layout.** Editor row, then three columns that fill the height: the schema
+tree (the side menu of section 9, 220px, with a search field and group labels
+Tables, Views, Indexes, Triggers), the content (tabs of section 8, then the
+data), and the cell panel (the 300px right panel of section 12, tabs Value
+and Row, hidden with View > Cell panel). A status bar (section 12) closes the
+content column. The editor row menus are plain text buttons with no fill until
+hovered; their commands are also found with Search commands (Ctrl+K).
+
+**One main button.** Export is the main button, as in section 12. Run, Apply
+filter, Cancel and the like are grey. A dialog may have one main button.
+
+**Data grid.**
+- Sticky header: the name in 12px/600, the type under it in 11px muted; click
+  sorts, with an arrow. A row-number column in `--surface-2`.
+- Numbers (and columns declared numeric) are right-aligned.
+- NULL is a small grey italic tag, so it differs from the text "NULL" (plain
+  text) and from an empty string ("empty", muted). A cut value ends in "…"
+  and its size; a value too big to read shows "Text · 3 MB". A blob shows its
+  kind and size ("PNG · 18 KB").
+- A foreign key value is a link to the referenced row.
+- Selection is an accent outline on the cell and `--tint` on a range. Arrow
+  keys move, Shift extends, Ctrl+C copies tab-separated text.
+- Staged edits (later milestone): edited `--warn`, added `--good`, deleted
+  `--bad` and struck through, each with a 3px edge on the row number.
+- Everything from a file is placed as text. Never as markup.
+
+**Filter chips.** Under the tabs: chips (`--tint`, 12px/600, a × to remove),
+"Add filter" (grey) which opens an inline row of column, condition and value
+fields, Columns (grey), then the pager on the right: ‹ Rows 1–200 of N ›.
+
+**Menu popover.** A white `--surface` card with `--shadow-pop`, 8px corners,
+13px entries, hover and selected `--tint`; checkable entries; a rule between
+groups. Closes with Esc or a click outside.
+
+**Dialog.** `--surface`, `--radius`, `--shadow-pop`, 17px display heading, a
+body, and a footer with a rule above: the main button, then the others; the
+main button is red (`button.danger`) when it destroys something. Esc and a
+click outside close it. Fields are filled grey (section 10).
+
+**Messages.** A line under the toolbar using `p.err[role=alert]` or
+`p.ok[role=status]`; plain, from the user's side (section 13).
+
+**Syntax colours.** Code in a definition or editor uses `--tk-keyword`,
+`--tk-string`, `--tk-number`, `--tk-comment`, `--tk-function` from `web.CSS`.
+No other literal colour.
+
+**Narrow screens (about 400px).** The schema tree becomes a button next to the
+tabs that opens the list of tables in a dialog. The editor row keeps Library,
+the name and Export; the menus and Search commands are hidden and "Read only"
+moves to the status bar. The cell panel is hidden.
+
 ## Enforcement
 
 `internal/uicheck` runs with `go test ./...`, so CI fails when:
@@ -224,5 +281,6 @@ The check reads source text. It cannot see layout, order or wording.
 - Docs, Sheets, Slides, Mail, Audio and Vector Editor carry their own copies of
   the toolbar and empty-screen styles instead of the shared classes.
 - To-do keeps its task field and list settings in cards.
-- Dialogs, menus, toasts and tooltips are not standardised yet.
+- Dialogs, menus and messages are standardised for data workspaces only (section 15); toasts and tooltips are not.
+- Database: the menus Database, Edit and View, and the narrow-screen menu, hold only a few commands so far.
 - Dark mode and narrow screens have not been reviewed since the change.
