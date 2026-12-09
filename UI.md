@@ -220,6 +220,36 @@ Approved with the Photos mockups. Use these where a photo app needs them:
 - **Unfinished panel.** A card at the top of the timeline, shown until the
   files are chosen again or discarded.
 
+## Music patterns (approved 2026-12-08)
+
+Approved with the Music mockups. Use these where a music or audio library needs them:
+
+- **Player bar.** Fixed to the bottom of the window, above the content. Left:
+  the cover and title. Centre: shuffle, previous, the one blue round play
+  button, next, repeat; under them the position, a seek bar and the length.
+  Right: volume, the queue and a secondary "Pop out" button. Its state text
+  (playing in another window) is accent colour.
+- **Album covers.** Cover grid with 4px gaps; an album page shows the cover
+  large, its title, artist, year and length, and a grey Play button.
+- **Song table.** Title with a small cover, artist, album, length and a row
+  menu. The playing row's title is accent colour. A song this computer cannot
+  play says so in a red line under its title.
+- **Shuffle all.** A grey toolbar button with the shuffle icon, beside the blue
+  "Add music". Not the main button.
+- **Selection bar.** Under the toolbar when songs are ticked: the count, then
+  grey buttons, with the one red Delete.
+- **Side menu playlists.** Playlists are listed in the side menu with their
+  counts; "New playlist" is the last entry of that group, in accent colour.
+- **Dialogs.** Details, New playlist, Add to playlist and the import summary
+  are centred cards over a dimmed page, with the main button first. A
+  duplicate song asks "Add again" or "Skip".
+- **Pop-out window.** The player only, without the top bar; it is a player,
+  not a page to leave from.
+- **Storage meter.** At the foot of the side menu, under Recently deleted: a
+  thin bar and one line of used and free space.
+- **Narrow screens.** The side menu entries wrap into rows; the player bar
+  shrinks to cover, title and three buttons.
+
 ## Enforcement
 
 `internal/uicheck` runs with `go test ./...`, so CI fails when:
