@@ -76,6 +76,11 @@ func Generate(root string) ([]byte, error) {
 		if m.ID != d.Name() {
 			return nil, fmt.Errorf("%s: manifest id %q does not match its folder", d.Name(), m.ID)
 		}
+		if placeholderImage(m) {
+			// Not built yet: listing it would offer an install of an image that
+			// does not exist. It joins the catalog once its real digest is pinned.
+			continue
+		}
 		var compact bytes.Buffer
 		if err := json.Compact(&compact, raw); err != nil {
 			return nil, fmt.Errorf("%s: %w", d.Name(), err)
@@ -161,4 +166,16 @@ func main() {
 		os.Exit(1)
 	}
 	fmt.Println("wrote", path)
+}
+
+// placeholderImage reports whether any container still names the all-zero
+// digest used before an image is built.
+func placeholderImage(m manifestcheck.Manifest) bool {
+	zero := "@sha256:" + strings.Repeat("0", 64)
+	for _, c := range m.Containers {
+		if strings.HasSuffix(c.Image, zero) {
+			return true
+		}
+	}
+	return false
 }
