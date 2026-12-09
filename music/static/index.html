@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<body>
+<!--bar-->
+<div id="app" class="uc-shell"></div>
+<div id="player" class="player" hidden></div>
+<div id="dialog" class="scrim" hidden></div>
+<input type="file" id="files" multiple accept="audio/*,.mp3,.m4a,.mp4,.aac,.flac,.wav,.ogg,.oga,.opus,.aif,.aiff,.webm,.wma,.m4p,.alac" hidden>
+<input type="file" id="folder" webkitdirectory directory multiple hidden>
+<p id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>
