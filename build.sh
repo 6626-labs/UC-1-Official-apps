@@ -15,7 +15,7 @@
 # (binfmt) for whichever of arm64/amd64 is not the build host's.
 set -euo pipefail
 
-APPS=(authenticator pgp code git filetools notepad todo files markup keyvault email docs sheets slides audioeditor vectoreditor photos)
+APPS=(authenticator pgp code git filetools notepad todo files markup keyvault email docs sheets slides audioeditor vectoreditor photos mathdesk)
 REGISTRY=ghcr.io/6626-labs
 
 usage() {

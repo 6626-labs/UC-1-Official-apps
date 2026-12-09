@@ -200,6 +200,42 @@ say what is missing. Errors say what to do. Sentence case everywhere.
    400px wide.
 3. `go test ./...` (includes the UI check).
 
+## 15. Workspace screens
+
+The screen where a project with scripts, results and a plot is worked on, as in
+Math Desk (approved from mockups on 2026-12-08). It is an editor screen
+(section 12) with these parts:
+
+```
+[ ‹ Library ] [ name ]  File Edit View Help       Saved [ Search commands ] [ ↑ Export ]
+┌ files 220px ┬ editor tabs + Run, Stop ─────────────┬ Plot | History ┐
+│ Scripts     │ line numbers, text                    │ plot           │
+│ Data        ├───────────────────────────────────────┤ Zoom PNG SVG   │
+│             │ COMMAND WINDOW  >> input              │ Variables      │
+└─────────────┴───────────────────────────────────────┴────────────────┘
+Status bar: state, last run, engine memory, line and column
+```
+
+- Left: side menu (section 9) with Scripts and Data groups, size in muted text.
+- Middle: editor tabs (section 8) with **Run** and **Stop** as secondary
+  buttons at the right of the tab row (Export stays the one main button). Under
+  it the command window: output in `--mono`, prompt `--accent`, errors `--bad`,
+  warnings `--warn`, notes `--muted`.
+- Right panel: 300px by default, resizable by a 6px handle on its left edge
+  (240px up to 60% of the window; arrow keys when focused; double-click resets;
+  the width is kept on the device). The handle shows the accent colour on hover
+  and focus, nothing moves. Tabs as in section 8. Plots are redrawn at the new
+  size and keep their text size.
+- Menus under the menu names use one style: `--surface`, 10px corners,
+  `--shadow-pop`, entries 13px, shortcuts in `--mono` muted at the right.
+  "Search commands" opens the same menu with a search field.
+- Plot colours come from `--plot-1` to `--plot-7` (accent, warn, good, bad and
+  mixes of the tokens); never literal colours.
+- Under 720px the file list is hidden and the right panel moves below the
+  command window so plots stay visible.
+- Names of things that need a text box (a script name) are edited in place, not
+  in a dialog.
+
 ## Photo patterns (approved 2026-12-08)
 
 Approved with the Photos mockups. Use these where a photo app needs them:
