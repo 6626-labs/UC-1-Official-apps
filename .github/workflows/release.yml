@@ -37,6 +37,8 @@ on:
           - database
           - photos
           - mathdesk
+          - music
+          - pixeleditor
 
 permissions:
   contents: read

@@ -161,6 +161,59 @@
     {
       "manifest": {
         "schemaVersion": 1,
+        "id": "database",
+        "name": "Database",
+        "version": "0.1.0",
+        "description": "Browse SQLite databases kept on this device: tables, structure, sorting and filters, in any computer's browser. Your files never leave this device. No network, no AI.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-database@sha256:f1bc9ca681ca79e9fc468895d634d34ff8f72d14ff163933d086d00968a7ecbf",
+            "env": {
+              "DATABASE_LISTEN": "0.0.0.0:8080",
+              "DATABASE_STATE": "/data",
+              "SQLITE_TMPDIR": "/data/tmp",
+              "GOMEMLIMIT": "40MiB"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "databases": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 64
+          }
+        },
+        "volumes": {
+          "databases": {
+            "description": "SQLite databases you created or imported."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMzNDUwNmIiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIxOCIgcng9IjE3IiByeT0iNi41IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTE1IDE4djEyYzAgMy42IDcuNiA2LjUgMTcgNi41czE3LTIuOTAwIDE3LTYuNTAwVjE4YzAgMy42MDAtNy42MDAgNi41MDAtMTcgNi41MDBTMTUgMjEuNjAwIDE1IDE4eiIgZmlsbD0iI2NmZGJlOCIvPjxwYXRoIGQ9Ik0xNSAzMHYxMmMwIDMuNjAwIDcuNjAwIDYuNTAwIDE3IDYuNTAwczE3LTIuOTAwIDE3LTYuNTAwVjMwYzAgMy42MDAtNy42MDAgNi41MDAtMTcgNi41MDBTMTUgMzMuNjAwIDE1IDMweiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPgo=",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/database"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
         "id": "docs",
         "name": "Docs",
         "version": "0.2.0",
@@ -574,6 +627,58 @@
     {
       "manifest": {
         "schemaVersion": 1,
+        "id": "music",
+        "name": "Music",
+        "version": "0.1.0",
+        "description": "Your own songs and playlists, kept on this device and played in any browser. Originals are kept unchanged. No streaming, no network.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-music@sha256:7ba00506643a2207759bc0d6099def40e4e8d46c7460798abc706507c1907b01",
+            "env": {
+              "MUSIC_LISTEN": "0.0.0.0:8080",
+              "MUSIC_STATE": "/data",
+              "GOMEMLIMIT": "40MiB"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "music": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 64
+          }
+        },
+        "volumes": {
+          "music": {
+            "description": "Your songs, covers and playlists. Deleting this volume deletes all of them."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwMDcxZTMiLz48cGF0aCBkPSJNMjYgNDRWMThsMjAtNHYyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjIxIiBjeT0iNDQiIHI9IjYiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjQwIiByPSI2IiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg==",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/music"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
         "id": "notepad",
         "name": "Notepad",
         "version": "0.2.0",
@@ -724,6 +829,57 @@
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwMDcxZTMiLz48cmVjdCB4PSIxMiIgeT0iMTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMiIgcng9IjQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTYgNDJsMTAtMTAgNyA2IDYtNSA5IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwNzFlMyIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjI2IiByPSIzLjUiIGZpbGw9IiMwMDcxZTMiLz48L3N2Zz4K",
       "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/photos"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "pixeleditor",
+        "name": "Pixel Editor",
+        "version": "0.1.0",
+        "description": "Pixel art with frames, layers and animation export to GIF, APNG and sprite sheets. Drawing happens in your browser; sprites stay on this device. No network, no AI.",
+        "icon": "icon.svg",
+        "containers": {
+          "web": {
+            "image": "ghcr.io/6626-labs/uc1-pixeleditor@sha256:05b6c8335db57665aef2a9ae8be2e7be29f4de322ffba67a96278d713b050004",
+            "env": {
+              "PIXELEDITOR_LISTEN": "0.0.0.0:8080",
+              "PIXELEDITOR_STATE": "/data"
+            },
+            "ports": [
+              8080
+            ],
+            "mounts": {
+              "sprites": {
+                "path": "/data"
+              }
+            },
+            "health": {
+              "command": [
+                "/app",
+                "--health"
+              ],
+              "intervalSeconds": 15,
+              "timeoutSeconds": 3,
+              "retries": 3
+            },
+            "memoryLimitMiB": 64
+          }
+        },
+        "volumes": {
+          "sprites": {
+            "description": "Your sprites, with their frames and layers."
+          }
+        },
+        "route": {
+          "container": "web",
+          "port": 8080
+        },
+        "lifecycle": {
+          "minPlatformVersion": "0.1.0"
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiM3MjA5YjciLz48ZyBmaWxsPSIjZmZmIj48cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjxyZWN0IHg9IjI0IiB5PSIyNCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PHJlY3QgeD0iMzQiIHk9IjE0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiLz48cmVjdCB4PSIxNCIgeT0iMzQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjxyZWN0IHg9IjQ0IiB5PSIzNCIgd2lkdGg9IjYiIGhlaWdodD0iNiIvPjxyZWN0IHg9IjM0IiB5PSI0NCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjYiLz48L2c+PC9zdmc+Cg==",
+      "homepage": "https://github.com/6626-labs/UC-1-Official-apps/tree/main/pixeleditor"
     },
     {
       "manifest": {
