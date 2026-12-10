@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Books</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<body>
+<!--bar-->
+<div class="uc-tool" id="tool">
+  <input type="search" id="q" placeholder="Search books" aria-label="Search books">
+  <div class="r">
+    <select id="sort" aria-label="Sort books">
+      <option value="title">Title</option>
+      <option value="author">Author</option>
+      <option value="added">Recently added</option>
+      <option value="read">Recently read</option>
+    </select>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" class="seg-btn" id="view-grid" aria-label="Grid view" title="Grid">
+        <svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>
+      </button>
+      <button type="button" class="seg-btn" id="view-list" aria-label="List view" title="List">
+        <svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      </button>
+    </div>
+    <a class="button quiet" id="export" href="api/export" download>
+      <svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V4M4.5 7.5 8 4l3.5 3.5M3 2.5h10"/></svg>
+      Export library
+    </a>
+    <button type="button" id="trash-empty" class="danger" hidden>Empty trash</button>
+    <button type="button" id="add">
+      <svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+      Add books
+    </button>
+  </div>
+</div>
+<div id="msg" class="msg"></div>
+<div id="selbar" class="selbar" hidden></div>
+<div id="app" class="uc-shell">
+  <aside class="uc-side" id="side" aria-label="Library"></aside>
+  <main class="uc-main"><div class="wrap" id="main"></div></main>
+</div>
+<input type="file" id="files" accept=".epub,application/epub+zip" multiple hidden>
+<div id="dialog" class="scrim" hidden></div>
+</body>
+</html>
