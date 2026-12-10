@@ -183,6 +183,9 @@ The screen where one file is edited, as in Audio and Vector Editor.
 - Right panel 300px; its headings 11px uppercase; its tabs as in section 8.
 - Status bar 12px `--sans`, muted.
 - Tool rail buttons are rounded squares (8px), not pills.
+- On screens under 720px wide the right panel moves under the model, and the
+  model keeps a fixed 300px height. Approved with the Model Library mockups
+  (2026-12-09).
 
 Library and Export are required wherever the app has a file list and an export.
 Shortcuts go in the button's tooltip, not in its label.
