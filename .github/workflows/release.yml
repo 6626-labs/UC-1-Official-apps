@@ -39,6 +39,7 @@ on:
           - mathdesk
           - music
           - pixeleditor
+          - journal
 
 permissions:
   contents: read
