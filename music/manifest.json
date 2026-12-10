@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-music@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-music@sha256:7ba00506643a2207759bc0d6099def40e4e8d46c7460798abc706507c1907b01",
       "env": {
         "MUSIC_LISTEN": "0.0.0.0:8080",
         "MUSIC_STATE": "/data",

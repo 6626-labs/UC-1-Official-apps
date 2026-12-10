@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-pixeleditor@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-pixeleditor@sha256:05b6c8335db57665aef2a9ae8be2e7be29f4de322ffba67a96278d713b050004",
       "env": { "PIXELEDITOR_LISTEN": "0.0.0.0:8080", "PIXELEDITOR_STATE": "/data" },
       "ports": [8080],
       "mounts": { "sprites": { "path": "/data" } },
