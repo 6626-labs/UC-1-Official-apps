@@ -25,6 +25,7 @@ device and is opened from the UC-1 dashboard in the host computer's browser.
 | [Pixel Editor](pixeleditor/) | Pixel art with frames, layers and animation export to GIF, APNG and sprite sheets | 64 MiB | No |
 | [Database](database/) | Browse SQLite databases kept on the device: tables, structure, sorting and filters, pictures and JSON in cells | 64 MiB | No |
 | [Math Desk](mathdesk/) | Technical computing: matrices, scripts, plots, Octave-style language; calculations run in the browser | 64 MiB | No |
+| [Journal](journal/) | Private daily journal: encrypted entries with photos, layouts for each weekday, moods, habits, scales, prompts and statistics | 64 MiB | No |
 
 ## Layout
 
