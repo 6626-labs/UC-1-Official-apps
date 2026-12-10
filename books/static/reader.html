@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="static/app.css">
+<link rel="stylesheet" href="static/reader.css">
+<script type="module" src="static/reader.js"></script>
+</head>
+<body class="reader-page">
+<!--bar-->
+<div class="uc-tool editor-row" id="row">
+  <a class="button quiet" href="./" id="library-link">
+    <svg class="uc-i" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Library
+  </a>
+  <input type="text" id="title" class="name" readonly aria-label="Book title">
+  <details class="uc-pop menu">
+    <summary class="menu-name">Book</summary>
+    <div class="menu-pop">
+      <button type="button" id="m-bookmark">Bookmark this place</button>
+      <button type="button" id="m-details">Details</button>
+      <button type="button" id="m-fav">Favourite</button>
+      <button type="button" id="m-done">Mark finished</button>
+      <a class="menu-link" id="m-download" href="#" download>Download EPUB</a>
+    </div>
+  </details>
+  <details class="uc-pop menu">
+    <summary class="menu-name">View</summary>
+    <div class="menu-pop">
+      <div class="size-row">
+        <span class="muted small">Text size</span>
+        <button type="button" class="quiet" id="size-down" aria-label="Smaller text">A−</button>
+        <span id="size-now" class="muted small"></span>
+        <button type="button" class="quiet" id="size-up" aria-label="Larger text">A+</button>
+      </div>
+      <div class="size-row">
+        <span class="muted small">Column</span>
+        <button type="button" class="quiet" id="w-narrow">Narrow</button>
+        <button type="button" class="quiet" id="w-wide">Wide</button>
+      </div>
+    </div>
+  </details>
+  <span class="uc-spacer"></span>
+  <span id="save-state" class="muted small" role="status" aria-live="polite"></span>
+  <button type="button" class="quiet" id="search-commands">Search commands</button>
+  <a class="button" id="export" href="#" download>
+    <svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V4M4.5 7.5 8 4l3.5 3.5M3 2.5h10"/></svg>
+    Export notes
+  </a>
+</div>
+<div id="msg" class="msg"></div>
+<div class="reader-layout">
+  <section class="reading" aria-label="Book text">
+    <article id="text" class="chapter-text" aria-live="off"><p class="muted">Loading…</p></article>
+    <nav class="pager" aria-label="Chapters">
+      <button type="button" class="quiet" id="prev">‹ Previous chapter</button>
+      <button type="button" class="quiet" id="next">Next chapter ›</button>
+    </nav>
+  </section>
+  <aside class="panel" aria-label="Contents, bookmarks and highlights">
+    <nav class="tabs" id="tabs">
+      <a href="#" data-tab="contents" class="on">Contents</a>
+      <a href="#" data-tab="bookmarks">Bookmarks</a>
+      <a href="#" data-tab="highlights">Highlights</a>
+    </nav>
+    <div id="panel-body"></div>
+  </aside>
+</div>
+<footer class="status" id="status"></footer>
+<div id="selpop" class="selpop" hidden role="group" aria-label="Highlight colour"></div>
+<div id="dialog" class="scrim" hidden></div>
+</body>
+</html>
