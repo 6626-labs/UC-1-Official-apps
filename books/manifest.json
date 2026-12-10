@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-books@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-books@sha256:f818bbdcff2c1a82ad36ea2d1416d2caaf6b9bcf6f79820becd6551de9f90c62",
       "env": {
         "BOOKS_LISTEN": "0.0.0.0:8080",
         "BOOKS_STATE": "/data",
