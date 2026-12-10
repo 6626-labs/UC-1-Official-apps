@@ -367,6 +367,33 @@ tabs that opens the list of tables in a dialog. The editor row keeps Library,
 the name and Export; the menus and Search commands are hidden and "Read only"
 moves to the status bar. The cell panel is hidden.
 
+## Pixel patterns (approved 2026-12-09)
+
+Approved with the Pixel Editor mockups. Use these where a drawing or
+animation app needs them:
+
+- **Tool rail.** A narrow column at the left of the canvas, 56 px wide, with
+  36 px rounded squares (8px corners), no labels. The active tool is
+  `--tint` with accent icon. Groups are split by a short separator line. Under
+  720px it becomes a row that wraps.
+- **Canvas.** Pixels are drawn at a whole-number zoom with nearest-neighbour
+  scaling; the canvas sits on a checkerboard drawn from `--fill` and
+  `--surface`, so transparency shows. The pixel grid is a 1 px line in
+  `--separator`, shown from 4× zoom. A selection is a dashed `--accent` box.
+- **Palette.** A grid of eight square swatches per row, 6px apart; the chosen
+  swatch has a 2px accent ring. The colour in use shows as a large square
+  beside its hex field.
+- **Timeline strip.** Under the canvas, one row of frame cards: a small
+  picture of the frame, its number beneath, the selected card with a 2px
+  accent border on a `--surface` card. A grey "Frame" button follows the last
+  card. Play, speed, loop and onion skin sit on one row above it, with the
+  duration in muted text at the right.
+- **Export choice.** Formats are radio cards (section 10 fields), one per
+  format, each with a line of plain description. The chosen card has the tint
+  and an accent ring.
+- **Command search.** "Search commands" opens a centred card with a search
+  field and a list; Enter runs the top match, Escape closes it.
+
 ## Enforcement
 
 `internal/uicheck` runs with `go test ./...`, so CI fails when:

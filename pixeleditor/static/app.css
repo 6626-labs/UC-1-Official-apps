@@ -1,0 +1,138 @@
+/* Pixel Editor: layout only. Colours, fonts and buttons come from web.CSS. */
+[hidden] { display: none !important; }
+#app { min-height: calc(100vh - 53px); }
+
+/* Toolbar (UI.md section 4). */
+.px-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 28px; border-bottom: 1px solid var(--separator); min-height: 53px; }
+.px-tool .r { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.px-search { width: 280px; max-width: 60vw; padding: 5px 12px; }
+.px-select { width: auto; padding: 5px 10px; font-size: 13px; }
+.px-seg { display: inline-flex; background: var(--fill); border-radius: 999px; padding: 2px; }
+.px-seg button { background: none; color: var(--muted); padding: 5px 10px; border-radius: 999px; font-size: 13px; }
+.px-seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.px-seg button .uc-i { width: 14px; height: 14px; }
+.px-hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* Library grid and rows. */
+.px-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; padding: 20px 28px 80px; }
+.px-grid.rows { grid-template-columns: 1fr; gap: 6px; }
+.px-card { background: var(--surface); border: 1px solid transparent; border-radius: 12px; padding: 10px; box-shadow: var(--shadow); cursor: pointer; text-align: left; color: var(--text); font: inherit; display: block; width: 100%; }
+.px-card:hover { border-color: var(--accent); }
+.px-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.px-thumb-box { width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--fill); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.px-thumb-box canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+.px-card b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.px-card span { font-size: 12px; color: var(--muted); }
+.px-row-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) 140px 90px 160px; gap: 14px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid transparent; border-radius: 10px; color: var(--text); font: inherit; text-align: left; width: 100%; cursor: pointer; }
+.px-row-item:hover { border-color: var(--accent); }
+.px-row-item .px-thumb-box { width: 48px; border-radius: 6px; }
+.px-row-item span { font-size: 13px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.px-row-item b { font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Editor row (UI.md section 12). */
+.px-editor-row { padding: 8px 28px; }
+.px-name { width: 200px; padding: 6px 12px; }
+.px-menus { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+.px-menus details { position: relative; }
+.px-menus summary { list-style: none; cursor: pointer; padding: 5px 8px; border-radius: 8px; font-size: 13px; color: var(--text); }
+.px-menus summary::-webkit-details-marker { display: none; }
+.px-menus summary:hover { background: var(--fill); }
+.px-drop { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; min-width: 220px; padding: 6px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 2px; }
+.px-item { display: flex; justify-content: space-between; gap: 18px; align-items: center; background: none; color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 400; width: 100%; text-align: left; }
+.px-item:hover { background: var(--fill); }
+.px-item:disabled { opacity: .4; cursor: default; }
+.px-item kbd { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.px-item.danger { color: var(--bad); }
+.px-save { font-size: 13px; color: var(--muted); }
+.px-save.bad { color: var(--bad); }
+
+/* Workspace: tool rail, canvas, panel, timeline, status bar. */
+.px-ws { display: grid; height: calc(100vh - 107px); min-height: 640px; grid-template-columns: 56px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) 196px 30px; grid-template-areas: "rail canvas panel" "time time time" "status status status"; }
+.px-rail { grid-area: rail; display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 10px 0; border-right: 1px solid var(--separator); background: var(--surface-2); }
+.px-rail button { background: none; color: var(--text); padding: 0; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.px-rail button.on { background: var(--tint); color: var(--accent); }
+.px-rail button .uc-i { width: 16px; height: 16px; }
+.px-stage { grid-area: canvas; position: relative; overflow: auto; display: flex; align-items: center; justify-content: center; background: var(--bg); min-width: 0; }
+.px-checker { background-color: var(--surface); background-image: linear-gradient(45deg, var(--fill) 25%, transparent 25%), linear-gradient(-45deg, var(--fill) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--fill) 75%), linear-gradient(-45deg, transparent 75%, var(--fill) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.px-art { position: relative; margin: 18px; box-shadow: var(--shadow-pop); flex: none; }
+.px-layer-cv { display: block; position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.px-art { background-size: 16px 16px; }
+#onion { opacity: .3; }
+.px-over { pointer-events: auto; cursor: crosshair; }
+.px-zoom { position: absolute; left: 14px; bottom: 10px; font-size: 12px; color: var(--muted); background: var(--surface); padding: 2px 8px; border-radius: 999px; }
+.px-panel { grid-area: panel; border-left: 1px solid var(--separator); background: var(--surface); padding: 12px 16px; overflow: auto; min-width: 0; }
+.px-panel h3 { font-family: var(--sans); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; font-weight: 600; }
+.px-cur { display: flex; gap: 12px; align-items: center; }
+.px-cur i { width: 56px; height: 56px; border-radius: 12px; display: block; box-shadow: inset 0 0 0 1px var(--border); }
+.px-hex { width: 130px; font-family: var(--mono); font-size: 13px; }
+.px-row2 { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.px-picker { margin: 0; font-size: 13px; display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.px-picker input { width: 40px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.px-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.px-sw button { aspect-ratio: 1; width: 100%; border-radius: 6px; padding: 0; box-shadow: inset 0 0 0 1px var(--border); background-clip: padding-box; }
+.px-sw button[aria-selected="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.px-sw button:focus-visible { outline: 3px solid var(--accent); }
+.px-layer { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; font-size: 13px; margin-bottom: 4px; }
+.px-layer button.name { flex: 1; text-align: left; background: none; color: var(--text); padding: 4px 6px; font-size: 13px; font-weight: 500; border-radius: 6px; }
+.px-layer.on { background: var(--tint); }
+.px-layer.on button.name { color: var(--accent); font-weight: 600; }
+.px-layer button.eye { background: none; color: var(--muted); padding: 4px; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.px-layer button.eye[aria-pressed="false"] { opacity: .45; }
+.px-layer button.eye .uc-i { width: 15px; height: 15px; }
+.px-tool-name { font-weight: 600; margin: 0 0 4px; }
+.px-tabpane .inline { display: flex; margin: 8px 0; }
+.px-time { grid-area: time; border-top: 1px solid var(--separator); background: var(--surface); padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: hidden; }
+.px-tbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.px-tbar button.quiet { display: inline-flex; gap: 6px; align-items: center; }
+.px-tbar button .uc-i { width: 12px; height: 12px; }
+.px-inline { margin: 0 !important; display: inline-flex !important; gap: 6px; align-items: center; font-size: 13px; }
+.px-inline select { width: auto; padding: 5px 10px; font-size: 13px; }
+.px-inline input[type=checkbox] { width: auto; }
+.px-tbar .px-save { margin-left: auto; }
+.px-frames { display: flex; gap: 8px; overflow-x: auto; align-items: flex-start; padding-bottom: 4px; }
+.px-fr { flex: none; width: 78px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; background: var(--fill); }
+.px-fr button.pick { background: none; color: var(--text); padding: 0; border-radius: 6px; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
+.px-fr.on { background: var(--surface); }
+.px-fr.on button.pick { border-color: var(--accent); }
+.px-fr canvas { image-rendering: pixelated; background: var(--surface); border-radius: 4px; }
+.px-fr span { font-size: 12px; color: var(--muted); }
+.px-fr-add { align-self: center; }
+.px-status { grid-area: status; display: flex; gap: 18px; align-items: center; padding: 0 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--separator); background: var(--surface-2); white-space: nowrap; overflow: hidden; }
+.px-status span:last-child { margin-left: auto; }
+
+/* Dialogs (UI.md dialogs, as in Photos). */
+.px-dim { position: fixed; inset: 0; background: var(--toolbar); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 40; }
+.px-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; z-index: 41; padding: 24px; box-shadow: var(--shadow-pop); margin: 0; }
+.px-dialog h2 { font-size: 19px; margin: 0 0 6px; }
+.px-dialog .muted { font-size: 13px; margin: 0; }
+.px-dialog .actions { justify-content: flex-start; }
+.px-opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--fill); margin-top: 8px; cursor: pointer; }
+.px-opt.on { background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); }
+.px-opt b { display: block; font-size: 14px; }
+.px-opt span { font-size: 12px; color: var(--muted); }
+.px-opt input { margin-top: 3px; }
+.px-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.px-prev { display: flex; gap: 16px; align-items: center; margin-top: 14px; padding: 14px; border-radius: var(--radius-sm); background: var(--fill); }
+.px-prev canvas { image-rendering: pixelated; background: var(--surface); border-radius: 6px; }
+.px-prev div { font-size: 13px; color: var(--muted); }
+.px-prev b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+.px-cmd-list { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; margin-top: 10px; }
+.px-cmd-list .px-item { padding: 8px 10px; }
+.px-cmd-list .px-item[aria-selected="true"] { background: var(--tint); color: var(--accent); }
+.px-toast-note { font-size: 13px; }
+
+/* Toast line, like the other apps. */
+#toast { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); margin: 0; background: var(--surface); box-shadow: var(--shadow-pop); padding: 10px 16px; border-radius: 14px; font-size: 13px; max-width: calc(100vw - 32px); z-index: 50; }
+#toast:empty { display: none; }
+
+@media (max-width: 800px) { .px-search { width: 100%; max-width: none; } .px-editor-row { padding: 8px 12px; } .px-tool { padding: 8px 12px; } .px-grid { padding: 14px 12px 60px; } .px-row-item { grid-template-columns: 40px minmax(0, 1fr) 90px; } .px-row-item span:nth-of-type(n+2) { display: none; } }
+@media (max-width: 720px) {
+  .px-ws { height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "rail" "canvas" "panel" "time" "status"; }
+  .px-rail { flex-direction: row; flex-wrap: wrap; justify-content: center; border-right: 0; border-bottom: 1px solid var(--separator); padding: 8px; }
+  .px-stage { min-height: 360px; }
+  .px-panel { border-left: 0; border-top: 1px solid var(--separator); }
+  .px-status { overflow: auto; }
+  .px-name { width: 100%; }
+  .px-dialog { padding: 18px; }
+  .px-two { grid-template-columns: 1fr; }
+}

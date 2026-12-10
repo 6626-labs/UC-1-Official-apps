@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Editor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<body>
+<!--bar-->
+<main id="app">
+  <section id="library" hidden>
+    <div class="px-tool">
+      <input type="search" id="search" placeholder="Search sprites" aria-label="Search sprites" class="px-search">
+      <div class="r">
+        <select id="sort" aria-label="Sort sprites" class="px-select">
+          <option value="recent">Sort: Recent</option>
+          <option value="name">Sort: Name</option>
+        </select>
+        <div class="px-seg" role="group" aria-label="View">
+          <button type="button" id="view-grid" class="on" aria-label="Grid view" aria-pressed="true"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/></svg></button>
+          <button type="button" id="view-list" aria-label="List view" aria-pressed="false"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4h8.5M5 8h8.5M5 12h8.5M2.5 4h.5M2.5 8h.5M2.5 12h.5"/></svg></button>
+        </div>
+        <button type="button" class="quiet" id="import-btn"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Import</button>
+        <button type="button" id="new-btn"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New sprite</button>
+        <input type="file" id="import-file" accept="image/png,image/gif,image/webp" hidden>
+      </div>
+    </div>
+    <div id="grid" class="px-grid"></div>
+    <div id="blank" class="uc-blank" hidden>
+      <svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5 8 2.5 13.5 5v6L8 13.5 2.5 11z M2.5 5 8 7.5 13.5 5M8 7.5v6"/></svg>
+      <p id="blank-text">No sprites here yet.</p>
+      <div class="actions" id="blank-actions"></div>
+      <p class="px-hint" id="blank-hint"></p>
+    </div>
+  </section>
+
+  <section id="editor" hidden>
+    <div class="px-tool px-editor-row">
+      <button type="button" class="quiet" id="to-library"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg>Library</button>
+      <input type="text" id="name" class="px-name" aria-label="Sprite name" maxlength="80">
+      <nav class="px-menus" aria-label="Menus" id="menus"></nav>
+      <div class="r">
+        <span class="px-save" id="save-state" role="status">Saved</span>
+        <button type="button" class="quiet" id="cmd-btn">Search commands</button>
+        <button type="button" id="export-btn"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M3 13.5h10"/></svg>Export</button>
+      </div>
+    </div>
+    <div class="px-ws">
+      <nav class="px-rail" id="rail" aria-label="Tools"></nav>
+      <section class="px-stage" id="stage">
+        <div class="px-art px-checker" id="art">
+          <canvas id="onion" class="px-layer-cv" aria-hidden="true"></canvas>
+          <canvas id="main" class="px-layer-cv" aria-label="Drawing"></canvas>
+          <canvas id="overlay" class="px-layer-cv px-over" aria-hidden="true"></canvas>
+        </div>
+        <span class="px-zoom" id="zoom-label"></span>
+      </section>
+      <aside class="px-panel" aria-label="Properties">
+        <nav class="tabs" role="tablist" id="tabs">
+          <a href="#" role="tab" data-tab="colour" class="on">Colour</a>
+          <a href="#" role="tab" data-tab="layers">Layers</a>
+          <a href="#" role="tab" data-tab="tool">Tool</a>
+        </nav>
+        <div id="tab-colour" class="px-tabpane">
+          <div class="px-cur"><i id="cur-swatch"></i>
+            <div><label for="hex">Hex</label><input type="text" id="hex" maxlength="7" class="px-hex"></div>
+          </div>
+          <div class="px-row2">
+            <label class="px-picker">Pick colour <input type="color" id="picker" aria-label="Pick colour"></label>
+            <button type="button" class="quiet" id="set-swatch">Replace swatch</button>
+          </div>
+          <h3>Palette</h3>
+          <div class="px-sw" id="palette" role="listbox" aria-label="Palette"></div>
+        </div>
+        <div id="tab-layers" class="px-tabpane" hidden>
+          <div id="layer-list"></div>
+          <div class="actions"><button type="button" class="quiet" id="add-layer">New layer</button></div>
+        </div>
+        <div id="tab-tool" class="px-tabpane" hidden>
+          <p id="tool-name" class="px-tool-name"></p>
+          <p class="muted small" id="tool-help"></p>
+          <label class="inline"><input type="checkbox" id="opt-grid" checked> Pixel grid</label>
+          <label class="inline"><input type="checkbox" id="opt-onion" checked> Onion skin</label>
+          <h3>Keys</h3>
+          <p class="muted small">P pencil, E eraser, G fill, I pick, L line, R rectangle, O ellipse, M select, V move, Z zoom. Ctrl+Z undoes, Ctrl+Shift+Z redoes, Delete clears the selection, Space plays.</p>
+        </div>
+      </aside>
+      <section class="px-time" aria-label="Timeline">
+        <div class="px-tbar">
+          <button type="button" class="quiet" id="play"><svg class="uc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z"/></svg><span id="play-label">Play</span></button>
+          <label class="inline px-inline">Speed <select id="fps" class="px-select"></select></label>
+          <label class="inline px-inline"><input type="checkbox" id="onion-tb"> Onion skin</label>
+          <label class="inline px-inline">Loop <select id="loop" class="px-select"><option value="forever">Forever</option><option value="once">Once</option></select></label>
+          <span class="px-save" id="frame-count"></span>
+        </div>
+        <div class="px-frames" id="frames"></div>
+      </section>
+      <footer class="px-status" id="status"></footer>
+    </div>
+  </section>
+</main>
+
+<div id="scrim" class="px-dim" hidden></div>
+<section id="dialog" class="card px-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+  <h2 id="dialog-title"></h2>
+  <div id="dialog-body"></div>
+  <div class="actions" id="dialog-actions"></div>
+</section>
+<p id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>
