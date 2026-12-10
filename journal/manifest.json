@@ -7,7 +7,7 @@
   "icon": "icon.svg",
   "containers": {
     "web": {
-      "image": "ghcr.io/6626-labs/uc1-journal@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image": "ghcr.io/6626-labs/uc1-journal@sha256:f62ca7d5c7c8f395a77d54d07df5a2dc372fdd76106a3198a9f9b1e641969985",
       "env": {
         "JOURNAL_LISTEN": "0.0.0.0:8080",
         "JOURNAL_STATE": "/data",
