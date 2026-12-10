@@ -1,0 +1,116 @@
+Fonts for the UC-1 colour schemes (subset to Latin; converted to WOFF2 without changes to the outlines).
+
+== IBM Plex (Serif, Mono): SIL Open Font License 1.1 ==
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: IBM Plex
+Source: https://github.com/IBM/plex
+Disclaimer:
+ IBM releases Plex as "open source", but unfortunately the freedom status of
+ the font is less than ideal, as it requires non-free software to be built
+ from source (see README.md, Requirements section, and [0]). The problematic
+ step is the hinting, which is done with FontLab Studio, which is proprietary
+ software. There is currently no Free Software program that is able to work
+ with the high-level hinting command language used by FontLab Studio.
+ .
+ Moreover, the license Plex is released with includes a "Reserved Font Name"
+ clause for the "Plex" name, stating that:
+ .
+  No Modified Version of the Font Software may use the Reserved Font
+  Name(s) unless explicit written permission is granted by the corresponding
+  Copyright Holder.
+ .
+ According to the Open Font License FAQ ([1], Question 5.9), a rebuilt font is
+ considered a "Modified Version", and requires a name change to be distributed.
+ .
+ For these two reasons Plex is not distributed in "main" section of the Debian
+ archive, but in the "contrib" section.
+ .
+ [0] https://github.com/IBM/plex/issues/98
+ [1] https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=ofl-faq_web
+     The OFL-FAQ is at version 1.1-update5 at the time of writing.
+Comment:
+ "IBM" and "IBM Plex" are trademarks of IBM Corp.
+ .
+ The short-lived upstream version v1.1.4 was dual-licensed as "OFL-1.1
+ or Apache-2.0". The Apache license has been pulled from v1.1.5 because
+ of a request of the IBM legal team. There is an upstream issue where these
+ licensing changes are discussed: https://github.com/IBM/plex/issues/190.
+
+Files: *
+Copyright: 2017-2018 IBM Corporation
+License: OFL-1.1
+Comment: OFL licensed with Reserved Font Name "Plex".
+
+Files: debian/*
+Copyright: 2018-2022 Paride Legovini <paride@debian.org>
+License: ISC
+
+Files: debian/*.metainfo.xml
+Copyright: 2018-2019 Paride Legovini <paride@debian.org>
+License: CC0-1.0
+
+License: OFL-1.1
+ Reserved Font Name "Plex"
+ .
+ This Font Software is licensed under the SIL Open Font License,
+ Version 1.1.
+ .
+ This license is copied below, and is also available with a FAQ at:
+ http://scripts.sil.org/OFL
+ .
+ -----------------------------------------------------------
+ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+ -----------------------------------------------------------
+ .
+ PREAMBLE
+ The goals of the Open Font License (OFL) are to stimulate worldwide
+ development of collaborative font projects, to support the font creation
+ efforts of academic and linguistic communities, and to provide a free and
+ open framework in which fonts may be shared and improved in partnership
+ with others.
+ .
+ The OFL allows the licensed fonts to be used, studied, modified and
+ redistributed freely as long as they are not sold by themselves. The
+ fonts, including any derivative works, can be bundled, embedded,
+ redistributed and/or sold with any software provided that any reserved
+ names are not used by derivative works. The fonts and derivatives,
+ however, cannot be released under any other type of license. The
+ requirement for fonts to remain under this license does not apply
+ to any document created using the fonts or their derivatives.
+ .
+ DEFINITIONS
+ "Font Software" refers to the set of files released by the Copyright
+ Holder(s) under this license and clearly marked as such. This may
+
+== Open Sans: Apache License 2.0 ==
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Open Sans
+Source: https://www.opensans.com/
+
+Files: *
+Copyright:
+ Digitized data copyright (c) 2010-2011, Google Corporation.
+License: Apache-2.0
+
+Files: debian/*
+Copyright:
+ Copyright (c) 2017, Gregor Riepl <onitake@gmail.com>
+License: Apache-2.0
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+ .
+       http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache License Version 2.0
+ can be found in `/usr/share/common-licenses/Apache-2.0'.
+
+== Space Grotesk: SIL Open Font License 1.1 (copyright Florian Karsten) ==

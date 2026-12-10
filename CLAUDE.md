@@ -11,6 +11,11 @@ page scripts, labels or empty states. It is the approved design.
   any code. Add the approved pattern to UI.md in the same change.
 - Use the tokens and shared classes in `internal/web`. No new fonts, literal
   colours, hover movement or page titles.
+- Colour schemes (UI.md "Colour schemes"): dark mode and fonts come from the
+  scheme on `<html data-scheme>`, never from `prefers-color-scheme` or a
+  literal font. A new colour token must be set in every scheme in
+  `internal/web/schemes.go`; the test enforces it. Never add a scheme without
+  a mockup and the owner's approval.
 - No title under the top bar. Toolbar: search left, main button last. Empty
   screen: icon, "No <things> here yet.", main button first.
 - Never edit `internal/uicheck/baseline.json` to make a failing check pass.

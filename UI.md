@@ -57,6 +57,30 @@ uses `--sans`, not monospace.
 
 Apps **never** add a typeface or write a font name; use the tokens.
 
+### Colour schemes
+
+The dashboard offers five schemes (Settings > Colour scheme): **light**,
+**dark**, and three themed ones. Apps show the scheme the dashboard chose:
+`internal/web` reads the `uc_scheme` cookie the dashboard sets and puts it on
+`<html data-scheme="…">` for every page (`Guard`, `schemes.go`).
+
+| Scheme | Look | Text fonts |
+|---|---|---|
+| `light` (default) | Apple-like light grey | Instrument Sans, Archivo |
+| `dark` | Apple-like black | Instrument Sans, Archivo |
+| `sage` | Relaxing: warm paper, sage green | UC Plex Serif |
+| `dusk` | Relaxing: dark plum, soft lavender | UC Open Sans |
+| `terminal` | Techy: phosphor green on black | UC Plex Mono body, UC Space Grotesk headings |
+
+- A UI file **never** uses `prefers-color-scheme`. Dark mode is the scheme's
+  tokens, which is what the `prefers-color-scheme` rule in `uicheck` checks.
+- Every scheme sets every colour token of the light `:root`, and the themed
+  schemes also set `--sans`, `--display` and `--mono`. A token added to the
+  base needs a value in each scheme in `schemes.go`; `TestEverySchemeDefinesEveryToken`
+  fails otherwise.
+- New fonts are bundled in `internal/web/fonts`, named in `schemes.go`, and
+  licensed in `LICENSE-schemes.txt`. They are subset to Latin.
+
 ### Shape
 
 - Buttons: fully rounded (`border-radius: 999px`).
@@ -426,6 +450,12 @@ The check reads source text. It cannot see layout, order or wording.
 - Dialogs, menus, toasts and tooltips are not standardised yet (Photos has
   the patterns above).
 - Dark mode and narrow screens have not been reviewed since the change.
+- Colour schemes: the pages built from `internal/web` follow the dashboard's
+  scheme. The stylesheets of the bundled editors (Sheets, Slides, Docs, Code,
+  Email) and of Key Vault, Audio Editor, Vector Editor and Math Desk still
+  read `prefers-color-scheme` and their own colours. They follow the system,
+  not the chosen scheme, until they use the tokens. The `scheme` rule in
+  `uicheck` records them; lower the count as each one moves over.
 - Database, server connections: saved queries and history for a server are
   kept on the device with the library, not in the vault; SQL writes on a
   server are refused in the SQL tab (changes go through the grid); no CSV import

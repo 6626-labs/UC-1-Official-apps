@@ -8,16 +8,17 @@ import (
 // CSS is the base stylesheet shared by the official apps. It mirrors the
 // UC-1 dashboard (platform web/shell/src/styles.css): the system font, a soft
 // grey canvas with white rounded cards, pill buttons, filled inputs and a
-// translucent top bar. Light and dark follow the host.
+// translucent top bar. The colour scheme is the one the dashboard chose
+// (schemes.go): every page carries it as data-scheme on <html>.
 //
 // Every app page starts with the same top bar (see Bar):
 //
 //	{{bar "App name" "./"}} … app actions … {{barEnd}}
 //	<main class="wrap"> … </main>
-const CSS = `@font-face { font-family: "Archivo"; src: url("uc-fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+const cssBase = `@font-face { font-family: "Archivo"; src: url("uc-fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Instrument Sans"; src: url("uc-fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f5f5f7; --surface: #ffffff; --surface-2: #f2f2f7;
   --text: #1d1d1f; --muted: #6e6e73;
   --border: rgba(60, 60, 67, 0.14); --separator: rgba(60, 60, 67, 0.12);
@@ -38,22 +39,6 @@ const CSS = `@font-face { font-family: "Archivo"; src: url("uc-fonts/archivo.wof
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "Liberation Mono", monospace;
   font-family: var(--sans); font-size: 15px; line-height: 1.47;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e;
-    --text: #f5f5f7; --muted: #98989d;
-    --border: rgba(84, 84, 88, 0.6); --separator: rgba(84, 84, 88, 0.45);
-    --accent: #0a84ff; --accent-hover: #409cff;
-    --good: #30d158; --bad: #ff453a; --warn: #ff9f0a;
-    --good-dot: #30d158; --bad-dot: #ff453a; --warn-dot: #ff9f0a;
-    --fill: rgba(120, 120, 128, 0.24); --fill-hover: rgba(120, 120, 128, 0.34);
-    --code: rgba(120, 120, 128, 0.16);
-    --tk-keyword: #569cd6; --tk-string: #ce9178; --tk-number: #b5cea8; --tk-comment: #6a9955; --tk-function: #dcdcaa;
-    --toolbar: rgba(22, 22, 23, 0.72);
-    --shadow: none;
-    --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 * { box-sizing: border-box; }
@@ -183,6 +168,11 @@ code { font-family: var(--mono); font-size: 0.88em; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
 @media (max-width: 800px) { .uc-bar-in { padding: 8px 12px; } .wrap { padding: 22px 16px 56px; } }
 `
+
+// CSS is the base stylesheet plus every colour scheme (schemes.go). The
+// light tokens above are the default; the dark and themed schemes override
+// them by the data-scheme attribute that Guard sets on <html>.
+var CSS = cssBase + schemesCSS
 
 // Style is CSS ready for a template.
 var Style = template.CSS(CSS)
