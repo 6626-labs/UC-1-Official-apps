@@ -31,6 +31,8 @@ var rules = []struct {
 		regexp.MustCompile(`(?:color|background|border|fill|stroke|shadow|outline)[a-z-]*\s*:\s*[^;{}\n"]*(?:#[0-9a-fA-F]{3,8}\b|rgba?\()`)},
 	{"motion", "nothing moves or changes size on hover or press",
 		regexp.MustCompile(`:(?:hover|active)[^{}\n]*\{[^}]*(?:transform\s*:\s*(?:scale|translate)|[^-]scale\s*:)`)},
+	{"scheme", "dark mode comes from the dashboard's colour scheme (data-scheme on <html>), never prefers-color-scheme",
+		regexp.MustCompile(`prefers-color-scheme`)},
 	{"title", "no page titles under the top bar",
 		regexp.MustCompile(`<h1[\s>]|(?:\bh|\bel)\(\s*["']h1["'.#]|className:\s*["']led["']`)},
 }

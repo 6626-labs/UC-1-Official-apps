@@ -106,8 +106,10 @@ func Guard(next http.Handler) http.Handler {
 				return
 			}
 		}
-		if r.Header.Get("Sec-Fetch-Dest") == "iframe" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
-			ew := &embedWriter{ResponseWriter: w}
+		embed := r.Header.Get("Sec-Fetch-Dest") == "iframe" && (r.Method == http.MethodGet || r.Method == http.MethodPost)
+		scheme := SchemeFromRequest(r)
+		if embed || scheme != "" {
+			ew := &embedWriter{ResponseWriter: w, embed: embed, scheme: scheme}
 			next.ServeHTTP(ew, r)
 			ew.finish()
 			return
@@ -120,10 +122,13 @@ type guardedKey struct{}
 
 // embedWriter marks HTML pages shown inside the dashboard (an iframe) with
 // <body data-embed>, so the shared style hides the app's own way back to the
-// dashboard: the dashboard's bar is already above it. Other responses pass
-// through untouched.
+// dashboard: the dashboard's bar is already above it. It also puts the
+// dashboard's colour scheme on <html data-scheme> (schemes.go). Other
+// responses pass through untouched.
 type embedWriter struct {
 	http.ResponseWriter
+	embed   bool
+	scheme  string
 	status  int
 	html    bool
 	decided bool
@@ -175,7 +180,13 @@ func (e *embedWriter) finish() {
 	if !e.html {
 		return
 	}
-	out := bytes.Replace(e.buf, []byte("<body"), []byte("<body data-embed"), 1)
+	out := e.buf
+	if e.embed {
+		out = bytes.Replace(out, []byte("<body"), []byte("<body data-embed"), 1)
+	}
+	if e.scheme != "" {
+		out = bytes.Replace(out, []byte("<html"), []byte(`<html data-scheme="`+e.scheme+`"`), 1)
+	}
 	if e.status != 0 {
 		e.ResponseWriter.WriteHeader(e.status)
 	}
