@@ -21,6 +21,10 @@ page scripts, labels or empty states. It is the approved design.
 
 ## Other
 
+- An app merge request must include the app's `manifest.json` with a pushed
+  image digest (never the all-zero placeholder), the regenerated
+  `catalog.json`, and `build.sh` plus the release workflow's app list when the
+  app is new. Do not open or merge an app MR without them.
 - Rebuild a bundled app's `static/` after changing its `editor/` or `ui/`
   sources (`npm run build`); CI checks this.
 - This repository is public.
